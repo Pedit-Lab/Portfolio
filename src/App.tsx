@@ -89,7 +89,7 @@ function Portfolio() {
     <a className="skip-link" href="#main">Skip to content</a>
     <ParticleTransition ref={particleRef} />
     <Navbar activeSection={activeSection} onOpenQuote={goToContact} />
-    <main id="main">
+    <main id="main" className="portfolio-main">
       <Hero onOpenQuote={goToContact} />
       <AboutUs />
       <Services onSelectService={setService} />

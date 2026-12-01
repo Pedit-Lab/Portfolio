@@ -31,8 +31,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
       id="hero"
       className="premium-section hero-section"
       style={{
-        paddingTop: '140px',
-        paddingBottom: '90px',
         position: 'relative',
         overflow: 'hidden',
         background: `radial-gradient(ellipse at 50% 0%, ${colors.glowPrimary} 0%, transparent 70%)`,

@@ -263,7 +263,6 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       id="services"
       className="premium-section services-section"
       style={{
-        padding: '100px 0',
         position: 'relative',
         background: colors.bgPrimary,
       }}
@@ -271,7 +270,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       <AnimatedBackground />
       <div className="container-custom">
         {/* Section Header */}
-        <div className="section-intro" style={{ textAlign: 'center', maxWidth: '750px', margin: '0 auto 60px auto' }}>
+        <div className="section-intro">
           <div
             style={{
               display: 'inline-flex',

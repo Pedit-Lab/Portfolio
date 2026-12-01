@@ -103,20 +103,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
               <span style={{ fontWeight: 800, fontSize: '1.35rem', letterSpacing: '-0.5px', color: colors.textPrimary }}>
                 PEDIT<span style={{ color: colors.primary }}> LAB</span>
               </span>
-              <span
-                style={{
-                  background: 'rgba(0, 240, 255, 0.15)',
-                  color: colors.primary,
-                  border: `1px solid ${colors.primary}`,
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
-                  padding: '2px 6px',
-                  borderRadius: '6px',
-                  textTransform: 'uppercase',
-                }}
-              >
-                2026
-              </span>
             </div>
             <p style={{ fontSize: '0.7rem', color: colors.textSecondary, letterSpacing: '0.5px', margin: 0, marginTop: '-2px' }}>
               Software, Design & Technology

@@ -1,5 +1,5 @@
-.pentagon-showcase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;align-items:center}
-.pentagon-stage{position:relative;width:min(100%,510px);height:510px;justify-self:center;isolation:isolate;background:radial-gradient(ellipse,var(--color-glow-primary),transparent 65%)}
+.pentagon-showcase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--section-gap);align-items:center}
+.pentagon-stage{position:relative;width:min(100%,440px);aspect-ratio:1;justify-self:center;isolation:isolate;background:radial-gradient(ellipse,var(--color-glow-primary),transparent 65%)}
 .pentagon-connections{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--color-border-glow);stroke-width:1.4}
 .pentagon-connections line{stroke-dasharray:4 9;opacity:.65}
 .pentagon-connections .pentagon-inner{stroke-dasharray:3 7;opacity:.5}
@@ -24,11 +24,10 @@
 .pentagon-node:focus-visible .pentagon-face{background:white}
 .pentagon-panel[hidden]{display:none!important}
 .pentagon-panel:not([hidden]){animation:none}
-.pentagon-showcase .service-card,.pentagon-showcase .concept-project{display:flex!important;flex-direction:column!important;width:100%;height:510px;padding:22px!important;gap:0!important;transform:none!important;grid-column:auto;border-color:var(--color-border-glow);overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:var(--color-border-glow) transparent}
+.pentagon-showcase .service-card,.pentagon-showcase .concept-project{display:flex!important;flex-direction:column!important;width:100%;padding:22px!important;gap:0!important;transform:none!important;grid-column:auto;border-color:var(--color-border-glow);overflow:hidden!important}
 .pentagon-showcase .service-card>.service-art{width:calc(100% + 44px)!important;height:190px!important;flex:0 0 190px;max-height:none;margin:-22px -22px 18px!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;grid-column:auto;grid-row:auto}
 .pentagon-showcase .service-card>div,.pentagon-showcase .service-card>button{grid-column:auto}
 .pentagon-showcase .service-card>button{margin-top:auto!important}
-.pentagon-showcase .service-card.service-2>div>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .pentagon-showcase .software-delivery{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
 .pentagon-showcase .software-delivery>div{padding-top:10px}
 .pentagon-showcase .concept-project{padding:0!important;background:var(--editorial-card)}
@@ -38,9 +37,9 @@
 .pentagon-showcase .concept-project .concept-details{padding:22px 28px!important}
 .pentagon-showcase .concept-project .concept-details h3{font-size:1.6rem!important}
 .pentagon-showcase .concept-project>div:last-child{padding:0 28px 28px!important}
-.pentagon-showcase .concept-project .concept-details>p:last-of-type{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-bottom:0!important}
+.pentagon-showcase .concept-project .concept-details>p:last-of-type{margin-bottom:0!important}
 .pentagon-showcase .concept-feature-preview{display:none!important}
 @keyframes pentagon-detail-in{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:1000px){.pentagon-showcase{grid-template-columns:minmax(0,1fr);gap:28px}.pentagon-stage{position:relative;top:auto;width:min(100%,540px);height:auto;aspect-ratio:1;margin:0 auto}.pentagon-details{max-width:750px;width:100%;margin:auto}.pentagon-showcase .service-card,.pentagon-showcase .concept-project{height:auto;max-height:none;overflow:visible!important}.pentagon-label{font-size:1rem}}
-@media(max-width:600px){.pentagon-showcase{gap:16px}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:24px!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 48px)!important;height:180px!important;margin:-24px -24px 22px!important}.pentagon-showcase .concept-project .concept-preview{height:210px!important}.pentagon-showcase .concept-project .concept-details{padding:24px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 24px 24px!important}}
+@media(max-width:1000px){.pentagon-showcase{grid-template-columns:minmax(0,1fr)}.pentagon-stage{width:min(100%,380px)}.pentagon-label{font-size:1rem}}
+@media(max-width:600px){.pentagon-stage{width:min(100%,320px)}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:24px!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 48px)!important;height:180px!important;margin:-24px -24px 22px!important}.pentagon-showcase .concept-project .concept-preview{height:210px!important}.pentagon-showcase .concept-project .concept-details{padding:24px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 24px 24px!important}}
 @media(prefers-reduced-motion:reduce){.pentagon-node,.pentagon-face::before,.pentagon-face img{transition:none}.pentagon-panel:not([hidden]){animation:none}}

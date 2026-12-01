@@ -20,7 +20,6 @@ export const AboutUs: React.FC = () => {
       id="about"
       className="premium-section about-section"
       style={{
-        padding: '100px 0',
         position: 'relative',
         background: colors.bgSecondary,
       }}

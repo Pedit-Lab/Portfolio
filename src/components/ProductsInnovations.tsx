@@ -134,7 +134,6 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
       id="products"
       className="premium-section products-section"
       style={{
-        padding: '100px 0',
         position: 'relative',
         background: colors.bgSecondary,
       }}
@@ -142,7 +141,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
       <AnimatedBackground />
       <div className="container-custom">
         {/* Header */}
-        <div className="section-intro" style={{ textAlign: 'center', maxWidth: '750px', margin: '0 auto 60px auto' }}>
+        <div className="section-intro">
           <div
             style={{
               display: 'inline-flex',

@@ -14,7 +14,6 @@ export const CallToAction: React.FC<CallToActionProps> = ({ onOpenQuote }) => {
   return (
     <section id="cta" className="cta-section premium-section"
       style={{
-        padding: '90px 0',
         position: 'relative',
         background: `radial-gradient(ellipse at 50% 50%, ${colors.glowPrimary} 0%, ${colors.bgPrimary} 100%)`,
         overflow: 'hidden',
@@ -25,7 +24,6 @@ export const CallToAction: React.FC<CallToActionProps> = ({ onOpenQuote }) => {
         <div
           className="glass-card"
           style={{
-            padding: '60px 40px',
             borderRadius: '32px',
             textAlign: 'center',
             position: 'relative',
