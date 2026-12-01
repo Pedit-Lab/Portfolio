@@ -435,8 +435,8 @@ export const ParticleTransition = forwardRef<ParticleTransitionHandle>((_, ref) 
         style={{
           position: 'fixed',
           inset: 0,
-          width: '100vw',
-          height: '100vh',
+          width: '100%',
+          height: '100%',
           pointerEvents: 'none',
           zIndex: 48, // Below header (z-50) & modals (z-60+), above page content
           transform: 'translateZ(0)', // Force GPU layer

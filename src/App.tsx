@@ -24,6 +24,7 @@ import { FloatingChat } from './components/FloatingChat';
 import { Routes, Route } from 'react-router-dom';
 import PricingPage from './pages/PricingPage';
 import { SplashScreen } from './components/SplashScreen';
+import { prefersReducedMotion } from './config/animation';
 
 function PortfolioEntry() {
   return <Portfolio />;
@@ -108,9 +109,10 @@ function Portfolio() {
 }
 
 export default function App() {
-  // Intro video only plays on root home page without hash deep-links
+  // Intro video only plays on root home page without hash deep-links or reduced motion
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === 'undefined') return false;
+    if (prefersReducedMotion()) return false;
     return window.location.pathname === '/' && !window.location.hash;
   });
 
@@ -118,10 +120,9 @@ export default function App() {
     <ThemeProvider>
       {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
 
-      {/* Video eka iwara una gaman Portfolio eka mount wenawa, 
-          ethakota Hero section eke robot hand animation eka first frame eke sita play wenawa! */}
+      {/* Portfolio mounts once the intro finishes so the Hero reveal begins cleanly from frame 1 */}
       {!showSplash && (
-        <div style={{ animation: 'hero-concept-load 0.8s ease-out' }}>
+        <div>
           <Routes>
             <Route path="/" element={<PortfolioEntry />} />
             <Route path="/pricing" element={<PricingPage />} />

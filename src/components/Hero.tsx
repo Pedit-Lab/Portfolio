@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatedBackground } from './AnimatedBackground';
 import { ArrowRight, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { ANIMATION_CONFIG } from '../config/animation';
 const heroImg = '/visuals/technology-sculpture.svg';
 import logoImg from '../assets/Logo.jpeg';
 
@@ -40,7 +41,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
 
       <div className="hero-depth-intro" aria-hidden="true">
         <div className="hero-depth-portal" />
-        <img src="/visuals/hero-depth-hand.png" alt="" className="hero-depth-hand" />
+        <img src="/visuals/hero-depth-hand.png" alt="" width={1536} height={1024} className="hero-depth-hand" />
         <div className="hero-depth-flash" />
       </div>
 
@@ -98,7 +99,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                       <span
                         className={`hero-title-line${lineIndex > 0 ? ' gradient-text' : ''}`}
                         key={line}
-                        style={{ animationDelay: `${3 + messageIndex * 7 + lineIndex * 0.42}s` }}
+                        style={{
+                          animationDelay: `${
+                            ANIMATION_CONFIG.hero.titleInitialDelaySec +
+                            messageIndex * ANIMATION_CONFIG.hero.titleMessageStepSec +
+                            lineIndex * ANIMATION_CONFIG.hero.titleLineStaggerSec
+                          }s`,
+                        }}
                       >
                         {line}
                       </span>
@@ -144,7 +151,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                     className="hero-highlight-card"
                     key={item.title}
                     style={{
-                      '--orbit-delay': `${index * -3}s`,
+                      '--orbit-delay': `${index * -ANIMATION_CONFIG.hero.orbitStepSec}s`,
                       '--highlight-color': item.color,
                     } as React.CSSProperties}
                   >
@@ -176,6 +183,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                 <img
                   src={heroImg}
                   alt="PEDIT Lab Cybernetic Hardware & Cloud Ecosystem"
+                  width={900}
+                  height={800}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
                 <div
@@ -258,6 +267,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               <img
                 src={logoImg}
                 alt="PEDIT Lab Logo"
+                width={36}
+                height={36}
                 style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover' }}
               />
               <div>

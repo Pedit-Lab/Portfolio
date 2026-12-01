@@ -37,6 +37,16 @@ export const ANIMATION_CONFIG = {
     desktopMinWidth: 768,
     sectionOverlapOffset: '-=0.4',
   },
+  splash: {
+    exitDurationSec: 0.8,
+    exitDelayMs: 800,
+  },
+  hero: {
+    titleInitialDelaySec: 3,
+    titleMessageStepSec: 7,
+    titleLineStaggerSec: 0.42,
+    orbitStepSec: 3,
+  },
 } as const;
 
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';

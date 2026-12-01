@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ANIMATION_CONFIG, REDUCED_MOTION_QUERY } from '../config/animation';
 import './SplashScreen.css';
 
 export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
@@ -8,12 +9,39 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
     return typeof window !== 'undefined' && window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
   });
   const [hasMobileVideo, setHasMobileVideo] = useState(false);
+  const completedRef = useRef(false);
+  const exitTimerRef = useRef<number | null>(null);
+
+  const finishSplash = useCallback(
+    (immediate = false) => {
+      if (completedRef.current) return;
+      completedRef.current = true;
+      setIsVisible(false);
+
+      if (immediate) {
+        onComplete();
+        return;
+      }
+
+      exitTimerRef.current = window.setTimeout(() => {
+        exitTimerRef.current = null;
+        onComplete();
+      }, ANIMATION_CONFIG.splash.exitDelayMs);
+    },
+    [onComplete]
+  );
 
   useEffect(() => {
+    const motionMedia = window.matchMedia(REDUCED_MOTION_QUERY);
+    if (motionMedia.matches) {
+      finishSplash(true);
+      return;
+    }
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Auto-detect if user has placed a dedicated 9:16 vertical video at public/Intro-Mobile.mp4
+    // Auto-detect if a dedicated 9:16 vertical video exists at public/Intro-Mobile.mp4
     fetch('/Intro-Mobile.mp4', { method: 'HEAD' })
       .then((res) => {
         if (res.ok) setHasMobileVideo(true);
@@ -26,16 +54,26 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
       setIsMobile(window.innerWidth <= 768 && window.innerHeight > window.innerWidth);
     };
 
+    const handleMotionChange = () => {
+      if (motionMedia.matches) {
+        finishSplash(true);
+      }
+    };
+
     window.addEventListener('resize', handleResize);
+    motionMedia.addEventListener('change', handleMotionChange);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('resize', handleResize);
+      motionMedia.removeEventListener('change', handleMotionChange);
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
     };
-  }, []);
+  }, [finishSplash]);
 
   const handleVideoEnd = () => {
-    setIsVisible(false);
-    setTimeout(onComplete, 800);
+    finishSplash(false);
   };
 
   const isDedicatedMobile = isMobile && hasMobileVideo;
@@ -48,19 +86,19 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
           key="splash"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: 'easeInOut' }}
+          transition={{ duration: ANIMATION_CONFIG.splash.exitDurationSec, ease: 'easeInOut' }}
           className="splash-container"
         >
           {/* Ambient background glow */}
           <div className="splash-ambient-aura" />
 
-          {/* Video: Uses intro-mobile.mp4 if present, else seamlessly adapts intro.mp4 */}
-          <video 
+          {/* Video: Uses Intro-Mobile.mp4 if present, else adapts Intro.mp4 */}
+          <video
             key={currentVideoSrc}
-            src={currentVideoSrc} 
-            autoPlay 
-            muted 
-            playsInline 
+            src={currentVideoSrc}
+            autoPlay
+            muted
+            playsInline
             onEnded={handleVideoEnd}
             onError={handleVideoEnd}
             className={isDedicatedMobile ? 'splash-video-mobile-full' : 'splash-video'}

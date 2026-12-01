@@ -113,3 +113,12 @@
     font-size: 0.78rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-skip-btn {
+    transition: none;
+  }
+  .splash-ambient-aura {
+    filter: none;
+  }
+}
