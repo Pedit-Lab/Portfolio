@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ANIMATION_CONFIG, REDUCED_MOTION_QUERY } from '../config/animation';
 
 /** Animate the presentation once; the accessible value stays unchanged. */
 export function AnimatedCounter({ value }: { value: string }) {
@@ -7,7 +8,7 @@ export function AnimatedCounter({ value }: { value: string }) {
 
   useEffect(() => {
     const element = ref.current;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const media = window.matchMedia(REDUCED_MOTION_QUERY);
     if (!element || media.matches) return;
     const rawNum = Number(value.replace(/[^\d]/g, ''));
     const rawSuffix = value.replace(/[\d,]/g, '');
@@ -29,7 +30,7 @@ export function AnimatedCounter({ value }: { value: string }) {
       observer.disconnect();
       const start = performance.now();
       const tick = (now: number) => {
-        const progress = Math.min((now - start) / 950, 1);
+        const progress = Math.min((now - start) / ANIMATION_CONFIG.duration.counterMs, 1);
         const count = Math.round(target * (1 - (1 - progress) ** 3));
         setDisplay(progress === 1 ? finalFormatted : `${count}${suffix}`);
         if (progress < 1) frame = requestAnimationFrame(tick);

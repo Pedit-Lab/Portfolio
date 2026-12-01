@@ -15,19 +15,26 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
   const [navHidden, setNavHidden] = useState(false);
 
   useEffect(() => {
+    let rafId = 0;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const isScrolled = window.scrollY > 20;
+        setScrolled((prev) => (prev === isScrolled ? prev : isScrolled));
+      });
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   useEffect(() => {
     const precisePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (!precisePointer.matches) {
-      setNavHidden(false);
-      return;
-    }
+    if (!precisePointer.matches) return;
 
     let idleTimer = window.setTimeout(() => setNavHidden(true), 2000);
     const showNavigation = () => {
@@ -42,14 +49,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
       }, 2600);
     };
 
+    const handlePointerMediaChange = () => {
+      if (!precisePointer.matches) {
+        window.clearTimeout(idleTimer);
+        setNavHidden(false);
+      }
+    };
+
     window.addEventListener('pointermove', showNavigation, { passive: true });
     window.addEventListener('keydown', showNavigation);
     window.addEventListener('scroll', showNavigation, { passive: true });
+    precisePointer.addEventListener('change', handlePointerMediaChange);
     return () => {
       window.clearTimeout(idleTimer);
       window.removeEventListener('pointermove', showNavigation);
       window.removeEventListener('keydown', showNavigation);
       window.removeEventListener('scroll', showNavigation);
+      precisePointer.removeEventListener('change', handlePointerMediaChange);
     };
   }, [mobileMenuOpen]);
 

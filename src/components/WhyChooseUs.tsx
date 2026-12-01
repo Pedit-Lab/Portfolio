@@ -2,6 +2,7 @@ import { AnimatedBackground } from './AnimatedBackground';
 import React, { useEffect, useState } from 'react';
 import { Layers, TrendingUp, Cpu, CheckCircle, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { REDUCED_MOTION_QUERY } from '../config/animation';
 
 export const WhyChooseUs: React.FC = () => {
   const { colors } = useTheme();
@@ -38,10 +39,27 @@ export const WhyChooseUs: React.FC = () => {
   ];
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveReason(current => (current + 1) % reasons.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
+    const media = window.matchMedia(REDUCED_MOTION_QUERY);
+    if (media.matches) return;
+
+    let timer = 0;
+    const sync = () => {
+      window.clearInterval(timer);
+      if (!document.hidden && !media.matches) {
+        timer = window.setInterval(() => {
+          setActiveReason((current) => (current + 1) % reasons.length);
+        }, 5000);
+      }
+    };
+
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    media.addEventListener('change', sync);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', sync);
+      media.removeEventListener('change', sync);
+    };
   }, [reasons.length]);
 
   const reason = reasons[activeReason];
