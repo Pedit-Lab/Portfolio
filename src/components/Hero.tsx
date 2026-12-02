@@ -4,7 +4,6 @@ import { ArrowRight, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-r
 import { useTheme } from '../context/ThemeContext';
 import { ANIMATION_CONFIG } from '../config/animation';
 const heroImg = '/visuals/technology-sculpture.svg';
-import logoImg from '../assets/Logo.jpeg';
 
 interface HeroProps {
   onOpenQuote: () => void;
@@ -41,7 +40,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
 
       <div className="hero-depth-intro" aria-hidden="true">
         <div className="hero-depth-portal" />
-        <img src="/visuals/hero-depth-hand.png" alt="" width={1536} height={1024} className="hero-depth-hand" />
+        <img src="/visuals/hero-depth-hand.webp" alt="" fetchPriority="high" decoding="async" width={1536} height={1024} className="hero-depth-hand" />
         <div className="hero-depth-flash" />
       </div>
 
@@ -182,6 +181,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               <div className="hero-art-stage" style={{ position: 'relative', borderRadius: '18px', overflow: 'hidden', aspectRatio: '16/10' }}>
                 <img
                   src={heroImg}
+                  decoding="async"
                   alt="PEDIT Lab Cybernetic Hardware & Cloud Ecosystem"
                   width={900}
                   height={800}
@@ -265,7 +265,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               }}
             >
               <img
-                src={logoImg}
+                src="/visuals/pedit-logo.webp"
+                decoding="async"
                 alt="PEDIT Lab Logo"
                 width={36}
                 height={36}

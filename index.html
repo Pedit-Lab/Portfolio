@@ -2,8 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/src/assets/Logo.jpeg" />
+    <link rel="icon" type="image/webp" href="/visuals/pedit-logo.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Discover pricing's first visible media before the lazy route mounts.
+      if (/^\/pricing\/?$/.test(location.pathname)) {
+        const params = new URLSearchParams(location.search);
+        const urls = ['/visuals/bot-sleep.webp'];
+        if (!params.get('service') || params.get('step') === '1') {
+          urls.push('/visuals/pricing-software.webp');
+        }
+        for (const url of urls) {
+          const link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = url;
+          link.fetchPriority = 'high';
+          document.head.append(link);
+        }
+      }
+    </script>
     <title>PEDIT Lab | Custom Software, Design, Cloud, IoT & AI</title>
     <meta
       name="description"

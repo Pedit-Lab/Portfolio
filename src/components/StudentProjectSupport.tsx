@@ -23,11 +23,12 @@ export const StudentProjectSupport: React.FC = () => {
         <div className="student-support-layout">
           <div className="student-support-visual">
             <img
-              src="/visuals/university-project-support.png"
+              src="/visuals/university-project-support.webp"
               alt="University student developing a software and IoT project in an innovation lab"
               loading="lazy"
-              width="1152"
-              height="1440"
+              decoding="async"
+              width="1122"
+              height="1402"
             />
             <div className="student-visual-caption">
               <span><CheckCircle2 size={16} /> Student-friendly guidance</span>

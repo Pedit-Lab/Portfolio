@@ -49,6 +49,8 @@ export const CallToAction: React.FC<CallToActionProps> = ({ onOpenQuote }) => {
 
           <div className="cta-visual" aria-hidden="true">
             <img
+              loading="lazy"
+              decoding="async"
               src={mode === 'dark' ? '/visuals/innovation-lab-dark.svg' : '/visuals/innovation-lab.svg'}
               alt=""
             />

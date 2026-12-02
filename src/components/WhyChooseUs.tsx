@@ -1,5 +1,5 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Layers, TrendingUp, Cpu, CheckCircle, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { REDUCED_MOTION_QUERY } from '../config/animation';
@@ -7,6 +7,7 @@ import { REDUCED_MOTION_QUERY } from '../config/animation';
 export const WhyChooseUs: React.FC = () => {
   const { colors } = useTheme();
   const [activeReason, setActiveReason] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const reasons = [
     {
@@ -39,23 +40,30 @@ export const WhyChooseUs: React.FC = () => {
   ];
 
   useEffect(() => {
-    const media = window.matchMedia(REDUCED_MOTION_QUERY);
-    if (media.matches) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
+    const media = window.matchMedia(REDUCED_MOTION_QUERY);
+    let visible = false;
     let timer = 0;
     const sync = () => {
       window.clearInterval(timer);
-      if (!document.hidden && !media.matches) {
+      if (visible && !document.hidden && !media.matches) {
         timer = window.setInterval(() => {
           setActiveReason((current) => (current + 1) % reasons.length);
         }, 5000);
       }
     };
 
-    sync();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(section);
     document.addEventListener('visibilitychange', sync);
     media.addEventListener('change', sync);
     return () => {
+      observer.disconnect();
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', sync);
       media.removeEventListener('change', sync);
@@ -66,6 +74,7 @@ export const WhyChooseUs: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="why-us"
       className="premium-section why-us-section"
       style={{

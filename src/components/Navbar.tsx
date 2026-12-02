@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sun, Moon, Menu, X, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import logoImg from '../assets/Logo.jpeg';
 
 interface NavbarProps {
   onOpenQuote: () => void;
@@ -109,7 +108,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
             }}
           >
             <img
-              src={logoImg}
+              src="/visuals/pedit-logo.webp"
+              decoding="async"
+              width={192}
+              height={192}
               alt="PEDIT Lab Logo"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />

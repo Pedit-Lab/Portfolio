@@ -291,6 +291,10 @@
   gap: 8px;
 }
 
+.floating-chat-container[data-paused] :is(.robot-container, .header-avatar img, .status-dot, .spinner) {
+  animation-play-state: paused;
+}
+
 .spinner {
   animation: spin 1s linear infinite;
   color: #2064ef;

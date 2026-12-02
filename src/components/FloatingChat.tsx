@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { X, Send, Loader2, Bot, ArrowUpRight } from 'lucide-react';
 import { sendChatMessage, type ChatMessage, type ChatAction } from '../services/chatService';
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from '../config/animation';
-import botSleep from '../assets/bot-sleep.png';
-import botAwake from '../assets/bot-awake.png';
-import bot1 from '../assets/bot1.png';
-import bot2 from '../assets/bot2.png';
 import './FloatingChat.css';
+
+const botSleep = '/visuals/bot-sleep.webp';
+const botAwake = '/visuals/bot-awake.webp';
+const bot1 = '/visuals/bot1.webp';
+const bot2 = '/visuals/bot2.webp';
 
 // Sanitize HTML and parse markdown formatting
 const escapeHtml = (s: string) =>
@@ -30,6 +31,7 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   const [loading, setLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [blinkOpen, setBlinkOpen] = useState(true);
+  const [pageHidden, setPageHidden] = useState(() => document.hidden);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'model',
@@ -86,8 +88,9 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
     const sync = () => {
       window.clearInterval(interval);
       window.clearTimeout(timeoutId);
+      setPageHidden(document.hidden);
       setBlinkOpen(true);
-      if (motion.matches) return;
+      if (motion.matches || document.hidden) return;
       interval = window.setInterval(() => {
         setBlinkOpen(false);
         timeoutId = window.setTimeout(() => setBlinkOpen(true), 200);
@@ -95,19 +98,13 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
     };
     sync();
     motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
     return () => {
       motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
       window.clearInterval(interval);
       window.clearTimeout(timeoutId);
     };
-  }, []);
-
-  // Preload avatars
-  useEffect(() => {
-    [bot1, bot2, botSleep, botAwake].forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
   }, []);
 
   const headerAvatar = blinkOpen ? bot2 : bot1;
@@ -172,14 +169,14 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   };
 
   return (
-    <div className="floating-chat-container">
+    <div className="floating-chat-container" data-paused={pageHidden || undefined}>
       {isOpen && (
         <div ref={panelRef} className="floating-chat-window" id={panelId} role="dialog" aria-labelledby={panelId + '-title'}>
           {/* Header */}
           <div className="floating-chat-header">
             <div className="header-left">
               <div className="header-avatar">
-                <img src={headerAvatar} alt="pedit" />
+                <img src={headerAvatar} alt="pedit" width={256} height={191} decoding="async" />
               </div>
               <div>
                 <h3 className="header-title" id={panelId + '-title'}>pedit Assistant</h3>
@@ -294,6 +291,10 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
           <div className="robot-container">
             <img
               src={fabAvatar}
+              width={256}
+              height={191}
+              decoding="async"
+              fetchPriority={fabAvatar === botSleep ? 'high' : 'low'}
               alt="pedit Chat Bot"
               className="robot-img"
             />

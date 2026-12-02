@@ -10,13 +10,13 @@ import './PricingPage.css';
 import { envConfig } from '../config/env';
 import { ANIMATION_CONFIG, prefersReducedMotion } from '../config/animation';
 
-import imgSoftware from '../assets/se.png';
 import imgAiml from '../assets/ai.png';
 import imgIot from '../assets/iot.png';
 import imgDbcloud from '../assets/cloud.png';
 import imgDataai from '../assets/data.png';
 import imgNetwork from '../assets/network.png';
 
+const imgSoftware = '/visuals/pricing-software.webp';
 const MAX_ADDON_QTY = 10;
 
 const SERVICE_IMAGES: Record<string, string> = {
@@ -404,7 +404,7 @@ export default function PricingPage() {
           {step === 1 && (
             <div key="step1" className="wz-view">
               <div className="wz-services">
-                {pricingServices.map((s) => {
+                {pricingServices.map((s, index) => {
                   const selected = serviceId === s.id;
                   return (
                     <button
@@ -415,7 +415,17 @@ export default function PricingPage() {
                       aria-pressed={selected}
                     >
                       {selected && <span className="wz-check">✓</span>}
-                      <img className="wz-service-image" src={SERVICE_IMAGES[s.id]} alt="" aria-hidden="true" />
+                      <img
+                        className="wz-service-image"
+                        src={SERVICE_IMAGES[s.id]}
+                        alt=""
+                        aria-hidden="true"
+                        width={677}
+                        height={369}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        fetchPriority={index === 0 ? 'high' : 'auto'}
+                        decoding="async"
+                      />
                       <h3>{s.name}</h3>
                       <ul className="wz-service-tags">
                         {pricingCategories[s.id]?.slice(0, 5).map((cat, idx) => (

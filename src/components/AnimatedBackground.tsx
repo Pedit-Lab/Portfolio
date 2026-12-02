@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { REDUCED_MOTION_QUERY } from '../config/animation';
 
 /** Decorative wave field. Draws at 30fps only while its section is visible. */
 export function AnimatedBackground() {
@@ -10,7 +11,7 @@ export function AnimatedBackground() {
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
     if (!canvas || !context) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = window.matchMedia(REDUCED_MOTION_QUERY);
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -18,6 +19,7 @@ export function AnimatedBackground() {
     let previousTime = 0;
     let visible = false;
     const dark = mode === 'dark';
+    const canAnimate = () => visible && !document.hidden && !motion.matches;
 
     const draw = () => {
       if (!visible) return;
@@ -81,6 +83,7 @@ export function AnimatedBackground() {
       }
     };
     const tick = (time: number) => {
+      if (!canAnimate()) return;
       if (time - previousTime >= 1000 / 30) {
         phase += Math.min(time - previousTime, 80) * 0.00022;
         previousTime = time;
@@ -91,9 +94,9 @@ export function AnimatedBackground() {
     const sync = () => {
       cancelAnimationFrame(frame);
       previousTime = performance.now();
-      canvas.parentElement?.classList.toggle('is-running', visible && !document.hidden && !motion.matches);
-      if (visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
-      else draw();
+      const running = canAnimate();
+      canvas.parentElement?.classList.toggle('is-running', running);
+      if (running) frame = requestAnimationFrame(tick);
     };
     const resize = () => {
       const rect = canvas.getBoundingClientRect();

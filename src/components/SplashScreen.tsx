@@ -1,14 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ANIMATION_CONFIG, REDUCED_MOTION_QUERY } from '../config/animation';
 import './SplashScreen.css';
 
-export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
+export const SplashScreen = ({ onComplete, onPlaying }: { onComplete: () => void; onPlaying: () => void }) => {
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(() => {
     return typeof window !== 'undefined' && window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
   });
-  const [hasMobileVideo, setHasMobileVideo] = useState(false);
+  const [mobileVideoFailed, setMobileVideoFailed] = useState(false);
   const completedRef = useRef(false);
   const exitTimerRef = useRef<number | null>(null);
 
@@ -41,15 +40,6 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Auto-detect if a dedicated 9:16 vertical video exists at public/Intro-Mobile.mp4
-    fetch('/Intro-Mobile.mp4', { method: 'HEAD' })
-      .then((res) => {
-        if (res.ok) setHasMobileVideo(true);
-      })
-      .catch(() => {
-        // Fallback to standard video
-      });
-
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768 && window.innerHeight > window.innerWidth);
     };
@@ -76,47 +66,43 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
     finishSplash(false);
   };
 
-  const isDedicatedMobile = isMobile && hasMobileVideo;
+  const isDedicatedMobile = isMobile && !mobileVideoFailed;
   const currentVideoSrc = isDedicatedMobile ? '/Intro-Mobile.mp4' : '/Intro.mp4';
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          key="splash"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: ANIMATION_CONFIG.splash.exitDurationSec, ease: 'easeInOut' }}
-          className="splash-container"
-        >
-          {/* Ambient background glow */}
-          <div className="splash-ambient-aura" />
+    <div
+      className={isVisible ? 'splash-container' : 'splash-container is-exiting'}
+      style={{ transitionDuration: ANIMATION_CONFIG.splash.exitDurationSec + 's' }}
+    >
+      {/* Ambient background glow */}
+      <div className="splash-ambient-aura" />
 
-          {/* Video: Uses Intro-Mobile.mp4 if present, else adapts Intro.mp4 */}
-          <video
-            key={currentVideoSrc}
-            src={currentVideoSrc}
-            autoPlay
-            muted
-            playsInline
-            onEnded={handleVideoEnd}
-            onError={handleVideoEnd}
-            className={isDedicatedMobile ? 'splash-video-mobile-full' : 'splash-video'}
-          />
+      {/* Video: Uses Intro-Mobile.mp4 if present, else adapts Intro.mp4 */}
+      <video
+        key={currentVideoSrc}
+        src={currentVideoSrc}
+        autoPlay
+        muted
+        playsInline
+        onEnded={handleVideoEnd}
+        preload="auto"
+        onPlaying={onPlaying}
+        onError={() => isDedicatedMobile ? setMobileVideoFailed(true) : handleVideoEnd()}
+        className={isDedicatedMobile ? 'splash-video-mobile-full' : 'splash-video'}
+      />
 
-          {/* Feather overlay for landscape video on mobile */}
-          {!isDedicatedMobile && <div className="splash-feather-overlay" />}
+      {/* Feather overlay for landscape video on mobile */}
+      {!isDedicatedMobile && <div className="splash-feather-overlay" />}
 
-          {/* Skip intro button */}
-          <button
-            type="button"
-            onClick={handleVideoEnd}
-            className="splash-skip-btn"
-          >
-            Skip intro
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      {/* Skip intro button */}
+      <button
+        type="button"
+        onClick={handleVideoEnd}
+        disabled={!isVisible}
+        className="splash-skip-btn"
+      >
+        Skip intro
+      </button>
+    </div>
   );
 };

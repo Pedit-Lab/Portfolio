@@ -4,7 +4,6 @@ import { Mail, MapPin, ArrowUp } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { envConfig } from '../config/env';
 import { prefersReducedMotion } from '../config/animation';
-import logoImg from '../assets/Logo.jpeg';
 
 export const Footer: React.FC = () => {
   const { colors } = useTheme();
@@ -37,7 +36,11 @@ export const Footer: React.FC = () => {
           <div className="footer-brand">
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
               <img
-                src={logoImg}
+                src="/visuals/pedit-logo.webp"
+                decoding="async"
+                loading="lazy"
+                width={192}
+                height={192}
                 alt="PEDIT Lab Logo"
                 style={{
                   width: '42px',

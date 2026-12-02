@@ -5,7 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 
 export const AboutUs: React.FC = () => {
   const { colors } = useTheme();
-  const aboutImg = '/visuals/about-office-employee.png';
+  const aboutImg = '/visuals/about-office-employee.webp';
 
   const corePillars = [
     { icon: <Rocket size={22} color={colors.primary} />, title: 'Custom Software Development', desc: 'Web apps, SaaS products, portals, and business tools built around your workflow.' },
@@ -49,6 +49,10 @@ export const AboutUs: React.FC = () => {
               <div style={{ borderRadius: '16px', overflow: 'hidden', aspectRatio: '4/3' }}>
                 <img
                   src={aboutImg}
+                  loading="lazy"
+                  decoding="async"
+                  width={1122}
+                  height={1402}
                   alt="Software professional working on a laptop in a modern office"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
