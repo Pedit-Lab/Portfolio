@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import { useTheme } from '../context/ThemeContext';
 import { Navbar } from '../components/Navbar';
@@ -8,6 +8,7 @@ import { SERVICES, STUDENT_SERVICES, calcBill, formatLKR, formatDays, formatAddo
 import type { Plan } from '../data/pricing';
 import './PricingPage.css';
 import { envConfig } from '../config/env';
+import { ANIMATION_CONFIG, prefersReducedMotion } from '../config/animation';
 
 import imgSoftware from '../assets/se.png';
 import imgAiml from '../assets/ai.png';
@@ -42,31 +43,77 @@ const STEPS = [
 
 type Errors = { name?: string; email?: string; phone?: string; figmaUrl?: string };
 
+type Step = 1 | 2 | 3 | 4;
+
+const EMPTY_DRAFT = {
+  planId: 'standard',
+  qtyMap: {} as Record<string, number>,
+  formData: { name: '', email: '', phone: '', notes: '', figmaUrl: '' },
+  projectDocument: null as File | null,
+  errors: {} as Errors,
+};
+
+const stepMotionStyle = {
+  '--wz-step-duration': ANIMATION_CONFIG.duration.entranceMs + 'ms',
+  '--wz-step-easing': ANIMATION_CONFIG.easing.smooth,
+  '--wz-step-distance': ANIMATION_CONFIG.distance.entranceY + 'px',
+} as React.CSSProperties;
+
 export default function PricingPage() {
   const { colors } = useTheme();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isStudentPricing = searchParams.get('audience') === 'student';
   const pricingServices = isStudentPricing ? STUDENT_SERVICES : SERVICES;
   const pricingCategories = isStudentPricing ? STUDENT_CATEGORIES : CATEGORIES;
   const urlService = searchParams.get('service');
-  const validUrlService = urlService && pricingServices.some((s) => s.id === urlService) ? urlService : null;
+  const serviceId = pricingServices.some((s) => s.id === urlService) ? urlService : null;
+  const draftKey = (isStudentPricing ? 'student:' : 'business:') + (serviceId ?? '');
+  const [drafts, setDrafts] = useState<Record<string, typeof EMPTY_DRAFT>>({});
+  const { planId, qtyMap, formData, projectDocument, errors } = drafts[draftKey] ?? EMPTY_DRAFT;
 
-  // step: 1 = service, 2 = plan + addons, 3 = checkout, 4 = success
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(validUrlService ? 2 : 1);
-  const [serviceId, setServiceId] = useState<string | null>(validUrlService);
-  const [planId, setPlanId] = useState<string>('standard');
-  const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
-
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
-  const [projectDocument, setProjectDocument] = useState<File | null>(null);
-  const [errors, setErrors] = useState<Errors>({});
+  const [completedLocation, setCompletedLocation] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderRef, setOrderRef] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
+  const summaryDetails = useRef<HTMLDetailsElement>(null);
 
+  const requestedStep = searchParams.get('step');
+  const step: Step = !serviceId || requestedStep === '1' ? 1
+    : requestedStep === '3' && drafts[draftKey]
+      ? (completedLocation === location.key ? 4 : 3)
+      : 2;
+
+  const updateDraft = (update: (draft: typeof EMPTY_DRAFT) => typeof EMPTY_DRAFT) => {
+    setDrafts((prev) => ({ ...prev, [draftKey]: update(prev[draftKey] ?? EMPTY_DRAFT) }));
+  };
+  const setFormData = (value: typeof EMPTY_DRAFT.formData) => updateDraft((draft) => ({ ...draft, formData: value }));
+  const setProjectDocument = (value: File | null) => updateDraft((draft) => ({ ...draft, projectDocument: value }));
+  const setErrors = (value: Errors) => updateDraft((draft) => ({ ...draft, errors: value }));
+
+  const setStep = (next: Step) => {
+    if (next === 4) {
+      setCompletedLocation(location.key);
+      return;
+    }
+    if (next === 3) updateDraft((draft) => draft);
+    const params = new URLSearchParams(searchParams);
+    params.set('step', String(next));
+    setSearchParams(params);
+  };
+
+  const displayedServiceId = step === 1 ? null : serviceId;
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [step]);
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+  }, [step, displayedServiceId, isStudentPricing]);
+
+  const reviewOrder = () => {
+    const details = summaryDetails.current;
+    if (!details) return;
+    details.open = true;
+    details.querySelector('summary')?.focus({ preventScroll: true });
+    details.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+  };
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
   const plan: Plan | null = service ? service.plans.find((p) => p.id === planId) ?? service.plans[1] : null;
@@ -77,41 +124,39 @@ export default function PricingPage() {
 
   // Handlers
   const handleSelectService = (id: string) => {
-    if (id !== serviceId) {
-      setServiceId(id);
-      setPlanId('standard');
-      setQtyMap({});
-    }
+    if (id === serviceId) return;
+    const params = new URLSearchParams(searchParams);
+    params.set('service', id);
+    params.set('step', '1');
+    setSearchParams(params, { replace: true });
   };
 
   const handleSelectPlan = (p: Plan) => {
-    setPlanId(p.id);
-    setQtyMap((prev) => {
+    updateDraft((draft) => {
       const next: Record<string, number> = {};
       service?.addons.forEach((addon) => {
         const oldIncluded = getIncludedQty(plan, addon.id);
         const newIncluded = getIncludedQty(p, addon.id);
-        const current = prev[addon.id] !== undefined ? prev[addon.id] : oldIncluded;
+        const current = draft.qtyMap[addon.id] ?? oldIncluded;
         const extra = Math.max(0, current - oldIncluded);
         next[addon.id] = newIncluded + extra;
       });
       if (next.express && next.express > p.days - 1) {
         next.express = Math.max(p.days - 1, 0);
       }
-      return next;
+      return { ...draft, planId: p.id, qtyMap: next };
     });
   };
 
   const changeQty = (addonId: string, delta: number) => {
     if (!plan || !service) return;
     const min = getIncludedQty(plan, addonId);
-    const current = qtyMap[addonId] !== undefined ? qtyMap[addonId] : min;
     const max = addonId === 'express' ? Math.max(plan.days - 1, 0) : min + MAX_ADDON_QTY;
-    const nextVal = Math.min(max, Math.max(min, current + delta));
-    setQtyMap((prev) => ({
-      ...prev,
-      [addonId]: nextVal,
-    }));
+    updateDraft((draft) => {
+      const current = draft.qtyMap[addonId] ?? min;
+      const nextVal = Math.min(max, Math.max(min, current + delta));
+      return { ...draft, qtyMap: { ...draft.qtyMap, [addonId]: nextVal } };
+    });
   };
 
   const validate = (): boolean => {
@@ -203,24 +248,27 @@ export default function PricingPage() {
   };
 
   const startNewOrder = () => {
-    setStep(1);
-    setServiceId(null);
-    setPlanId('standard');
-    setQtyMap({});
-    setFormData({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
-    setProjectDocument(null);
-    setErrors({});
+    setDrafts((prev) => {
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+    setCompletedLocation(null);
+    const params = new URLSearchParams(searchParams);
+    params.delete('service');
+    params.delete('step');
+    setSearchParams(params, { replace: true });
     setOrderRef('');
     setWhatsappUrl('');
   };
 
   // Reusable components
-  const Stepper = () => (
+  const renderStepper = () => (
     <div className="wz-stepper" aria-label="Order progress">
       {STEPS.map((s, i) => {
         const done = step > s.n;
         const active = step === s.n;
-        const clickable = done && step !== 4;
+        const clickable = done && step !== 4 && !isSubmitting;
         return (
           <React.Fragment key={s.n}>
             <button
@@ -228,6 +276,7 @@ export default function PricingPage() {
               className={`wz-step ${active ? 'active' : ''} ${done ? 'done' : ''}`}
               onClick={() => clickable && setStep(s.n as 1 | 2 | 3)}
               disabled={!clickable}
+              aria-label={s.label}
               aria-current={active ? 'step' : undefined}
             >
               <span className="wz-step-circle">{done ? '✓' : s.n}</span>
@@ -240,9 +289,9 @@ export default function PricingPage() {
     </div>
   );
 
-  const OrderSummary = () =>
+  const renderOrderSummary = () =>
     service && plan && bill ? (
-      <div className="glass-card wz-panel" style={{ position: 'sticky', top: '24px' }}>
+      <div className="glass-card wz-panel wz-step-summary">
         <h3 className="wz-title">Order Summary</h3>
 
         <div className="wz-sum-service">
@@ -251,18 +300,6 @@ export default function PricingPage() {
             <div style={{ fontWeight: 700, color: colors.textPrimary, fontSize: '0.95rem' }}>{service.name}</div>
             <div style={{ fontSize: '0.78rem', color: colors.textSecondary }}>{plan.name} plan</div>
           </div>
-        </div>
-
-        <div className="wz-sum-lines">
-          {bill.lines.map((l, i) => (
-            <div key={i} className="wz-sum-row">
-              <span>{l.label}</span>
-              <span style={{ whiteSpace: 'nowrap' }}>{formatLKR(l.amount)}</span>
-            </div>
-          ))}
-          {bill.lines.length === 1 && (
-            <div style={{ fontSize: '0.78rem', color: colors.textMuted }}>No add-ons selected</div>
-          )}
         </div>
 
         <div className="wz-sum-total">
@@ -277,10 +314,24 @@ export default function PricingPage() {
             </span>
           </div>
         </div>
+        <details className="wz-summary-details" ref={summaryDetails}>
+          <summary>Review order details</summary>
+          <div className="wz-sum-lines">
+            {bill.lines.map((l, i) => (
+              <div key={i} className="wz-sum-row">
+                <span>{l.label}</span>
+                <span style={{ whiteSpace: 'nowrap' }}>{formatLKR(l.amount)}</span>
+              </div>
+            ))}
+            {bill.lines.length === 1 && (
+              <div style={{ fontSize: '0.78rem', color: colors.textMuted }}>No add-ons selected</div>
+            )}
+          </div>
+        </details>
       </div>
     ) : null;
 
-  const CheckoutSummary = () =>
+  const renderCheckoutSummary = () =>
     service && plan && bill ? (
       <div className="glass-card wz-panel">
         <h3 className="wz-title">Order Summary</h3>
@@ -331,7 +382,7 @@ export default function PricingPage() {
 
       
 
-      <main id="main" className="premium-section pricing-page-main" style={{ flex: 1, paddingBottom: '80px' }}>
+      <main id="main" className="premium-section pricing-page-main" style={{ ...stepMotionStyle, flex: 1, paddingBottom: '80px' }}>
         <div className="container-custom">
           <div className="wz-header-row">
             <div className="wz-head">
@@ -346,7 +397,7 @@ export default function PricingPage() {
                 ? 'Choose the academic support you need and build a student-friendly guidance package.'
                 : 'Create your package with adding services what you want'}</p>
             </div>
-            {step <= 3 && <Stepper />}
+            {step <= 3 && renderStepper()}
           </div>
 
           {/* STEP 1: SELECT SERVICE */}
@@ -397,9 +448,12 @@ export default function PricingPage() {
 
           {/* STEP 2: PLAN + ADD-ONS */}
           {step === 2 && service && plan && bill && (
-            <div key="step2" className="wz-view">
+            <div key="step2" className="wz-view wz-plan-step">
               <div className="wz-split-layout">
-                <div className="wz-split-left" style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+                <aside className="wz-order-summary-side" aria-label="Order summary">
+                  {renderOrderSummary()}
+                </aside>
+                <div className="wz-split-left">
                   {service.id === 'iot' && (
                     <div className="wz-iot-notice" style={{
                       padding: '12px 16px',
@@ -419,95 +473,91 @@ export default function PricingPage() {
                       </div>
                     </div>
                   )}
-                  <div className="wz-packages">
-                  {service.plans.map((p) => {
-                    const isSelected = plan.id === p.id;
-                    return (
-                      <div
-                        key={p.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => handleSelectPlan(p)}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleSelectPlan(p)}
-                        className={`glass-card wz-pkg ${isSelected ? 'selected' : ''}`}
-                      >
-                        {p.popular && <span className="wz-badge">Popular</span>}
-                        <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 8px', color: colors.textPrimary }}>{p.name}</h3>
-                        <div className="wz-pkg-price" style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-1px', color: colors.textPrimary, marginBottom: '12px' }}>
-                          {formatLKR(p.price)}
-                        </div>
-                        <span className="wz-chip">⏱ {formatDays(p.days)}</span>
+                  <section aria-labelledby="wz-plans-heading">
+                    <h3 id="wz-plans-heading" className="wz-title wz-plans-title">Choose a plan</h3>
+                    <div className="wz-packages">
+                      {service.plans.map((p) => {
+                        const isSelected = plan.id === p.id;
+                        return (
+                          <article key={p.id} className={'glass-card wz-pkg' + (isSelected ? ' selected' : '')}>
+                            <div className="wz-plan-heading">
+                              <h4>{p.name}</h4>
+                              {p.popular && <span className="wz-badge">Popular</span>}
+                            </div>
+                            <div className="wz-pkg-price" style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-1px', color: colors.textPrimary, marginBottom: '12px' }}>
+                              {formatLKR(p.price)}
+                            </div>
+                            <span className="wz-chip">⏱ {formatDays(p.days)}</span>
 
-                        <ul className="wz-features">
-                          {p.features.map((f, i) => (
-                            <li key={i}>
-                              <span className="wz-dot" />
-                              {f}
-                            </li>
-                          ))}
-                        </ul>
+                            <ul className="wz-features">
+                              {p.features.map((f, i) => (
+                                <li key={i}>
+                                  <span className="wz-dot" />
+                                  {f}
+                                </li>
+                              ))}
+                            </ul>
 
-                        <button
-                          className={isSelected ? 'btn-primary' : 'btn-secondary'}
-                          style={{ width: '100%', pointerEvents: 'none', padding: '11px', fontSize: '0.85rem' }}
-                          tabIndex={-1}
-                        >
-                          {isSelected ? 'Selected' : 'Select Plan'}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                            <button
+                              className={isSelected ? 'btn-primary' : 'btn-secondary'}
+                              type="button"
+                              aria-pressed={isSelected}
+                              aria-label={'Select ' + p.name + ' plan'}
+                              onClick={() => handleSelectPlan(p)}
+                            >
+                              {isSelected ? 'Selected' : 'Select Plan'}
+                            </button>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
 
-                <div className="glass-card wz-panel">
-                  <h3 className="wz-title">Additional Features</h3>
-                  <p className="wz-sub">Optional extras for {service.name}. Unit price and extra duration are shown for each item.</p>
+                  <div className="glass-card wz-panel">
+                    <h3 className="wz-title">Additional Features</h3>
+                    <p className="wz-sub">Optional extras for {service.name}. Unit price and extra duration are shown for each item.</p>
 
-                  <div className="wz-addons">
-                    {service.addons.map((addon) => {
-                      const included = getIncludedQty(plan, addon.id);
-                      const qty = qtyMap[addon.id] !== undefined ? qtyMap[addon.id] : included;
-                      const min = included;
-                      const max = addon.id === 'express' ? Math.max(plan.days - 1, 0) : min + MAX_ADDON_QTY;
-                      const extra = Math.max(0, qty - included);
-                      const isExtra = extra > 0;
+                    <div className="wz-addons">
+                      {service.addons.map((addon) => {
+                        const included = getIncludedQty(plan, addon.id);
+                        const qty = qtyMap[addon.id] !== undefined ? qtyMap[addon.id] : included;
+                        const min = included;
+                        const max = addon.id === 'express' ? Math.max(plan.days - 1, 0) : min + MAX_ADDON_QTY;
+                        const extra = Math.max(0, qty - included);
+                        const isExtra = extra > 0;
 
-                      return (
-                        <div key={addon.id} className={`wz-addon ${isExtra ? 'active' : ''}`}>
-                          <div style={{ minWidth: 0 }}>
-                            <div className="wz-addon-name">{addon.name}</div>
-                            <div className="wz-addon-meta">
-                              {formatLKR(addon.price)} / {addon.unit} · {formatAddonDays(addon.days)}
+                        return (
+                          <div key={addon.id} className={`wz-addon ${isExtra ? 'active' : ''}`}>
+                            <div style={{ minWidth: 0 }}>
+                              <div className="wz-addon-name">{addon.name}</div>
+                              <div className="wz-addon-meta">
+                                {formatLKR(addon.price)} / {addon.unit} · {formatAddonDays(addon.days)}
+                              </div>
+                            </div>
+                            <div className="wz-qty">
+                              <button
+                                type="button"
+                                aria-label={`Decrease ${addon.name}`}
+                                disabled={qty <= min}
+                                onClick={() => changeQty(addon.id, -1)}
+                              >
+                                −
+                              </button>
+                              <span style={{ fontWeight: 700 }}>{qty}</span>
+                              <button
+                                type="button"
+                                aria-label={`Increase ${addon.name}`}
+                                disabled={qty >= max}
+                                onClick={() => changeQty(addon.id, 1)}
+                              >
+                                +
+                              </button>
                             </div>
                           </div>
-                          <div className="wz-qty">
-                            <button
-                              type="button"
-                              aria-label={`Decrease ${addon.name}`}
-                              disabled={qty <= min}
-                              onClick={() => changeQty(addon.id, -1)}
-                            >
-                              −
-                            </button>
-                            <span style={{ fontWeight: 700 }}>{qty}</span>
-                            <button
-                              type="button"
-                              aria-label={`Increase ${addon.name}`}
-                              disabled={qty >= max}
-                              onClick={() => changeQty(addon.id, 1)}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-                </div>
-                {/* Right side: Sticky Order Summary (hidden on mobile via CSS) */}
-                <div className="wz-order-summary-side">
-                  <OrderSummary />
                 </div>
               </div>
 
@@ -519,6 +569,7 @@ export default function PricingPage() {
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
                 <div className="wz-bar-actions">
+                  <button type="button" className="btn-secondary wz-review-button" onClick={reviewOrder}>Review order</button>
                   <button className="btn-secondary" onClick={() => setStep(1)} style={{ padding: '12px 22px' }}>
                     ← Back
                   </button>
@@ -612,6 +663,14 @@ export default function PricingPage() {
                         className="input-field wz-file-input"
                         onChange={(e) => setProjectDocument(e.target.files?.[0] ?? null)}
                       />
+                      {projectDocument && <div className="wz-file-selection">
+                        <span>{projectDocument.name}</span>
+                        <button type="button" className="btn-secondary" onClick={() => {
+                          const input = document.getElementById('co-document') as HTMLInputElement | null;
+                          if (input) input.value = '';
+                          setProjectDocument(null);
+                        }}>Remove</button>
+                      </div>}
                       <span className="wz-field-hint">
                         PDF, DOC, DOCX, or TXT. You will attach the selected file after WhatsApp opens.
                       </span>
@@ -634,7 +693,7 @@ export default function PricingPage() {
                   </div>
                 </form>
 
-                <CheckoutSummary />
+                {renderCheckoutSummary()}
               </div>
 
               <div className="wz-bar">
