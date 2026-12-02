@@ -24,7 +24,7 @@ export const Footer: React.FC = () => {
     >
       <AnimatedBackground />
       <div className="container-custom">
-        <div
+        <div className="footer-columns"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
@@ -33,7 +33,7 @@ export const Footer: React.FC = () => {
           }}
         >
           {/* Column 1: Company Logo & Overview */}
-          <div>
+          <div className="footer-brand">
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
               <img
                 src={logoImg}
@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
               Clear, reliable digital products for growing businesses.
             </p>
 
-            <div style={{ display: 'flex', gap: '12px' }}>
+            <div className="footer-social-links" style={{ display: 'flex', gap: '12px' }}>
               {/* LinkedIn SVG */}
               <a
                 href="https://linkedin.com"
@@ -134,7 +134,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Column 2: Quick Links */}
-          <div>
+          <div className="footer-navigation">
             <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '20px' }}>
               Navigation
             </h4>
@@ -160,7 +160,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Column 3: Engineering Services */}
-          <div>
+          <div className="footer-services">
             <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '20px' }}>
               Services Stack
             </h4>
@@ -174,7 +174,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Column 4: Contact Info */}
-          <div>
+          <div className="footer-headquarters">
             <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '20px' }}>
               Headquarters
             </h4>
@@ -206,7 +206,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar & Copyright */}
-        <div
+        <div className="footer-bottom"
           style={{
             paddingTop: '24px',
             borderTop: `1px solid ${colors.borderColor}`,
