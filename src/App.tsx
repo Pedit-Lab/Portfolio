@@ -20,7 +20,7 @@ import { useVisualMotion } from './hooks/useVisualMotion';
 import { useSectionTransition } from './hooks/useSectionTransition';
 import { ParticleTransition } from './components/ParticleTransition';
 import type { ParticleTransitionHandle } from './components/ParticleTransition';
-import { FloatingChat } from './components/FloatingChat';
+import { FloatingControls } from './components/FloatingControls';
 import { Routes, Route } from 'react-router-dom';
 import PricingPage from './pages/PricingPage';
 import { SplashScreen } from './components/SplashScreen';
@@ -127,7 +127,7 @@ export default function App() {
             <Route path="/" element={<PortfolioEntry />} />
             <Route path="/pricing" element={<PricingPage />} />
           </Routes>
-          <FloatingChat />
+          <FloatingControls />
         </div>
       )}
     </ThemeProvider>

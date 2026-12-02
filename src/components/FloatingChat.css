@@ -1,19 +1,55 @@
-.floating-chat-container {
+.floating-controls {
+  --floating-edge: 24px;
+  --floating-control-size: 72px;
+  --floating-panel-height: 500px;
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 9999;
+  inset-inline-end: max(var(--floating-edge), env(safe-area-inset-right));
+  bottom: max(var(--floating-bottom, var(--floating-edge)), env(safe-area-inset-bottom));
+  z-index: 60;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.floating-scroll-top {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border-glow);
+  border-radius: 12px;
+  background: var(--color-bg-card);
+  color: var(--color-primary);
+  box-shadow: var(--color-shadow-card);
+  pointer-events: auto;
+  transition: opacity var(--floating-duration) var(--floating-easing),
+    transform var(--floating-duration) var(--floating-easing),
+    visibility var(--floating-duration);
+}
+
+.floating-scroll-top:disabled {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(var(--floating-distance));
+}
+
+.floating-chat-container {
+  position: relative;
+  width: var(--floating-control-size);
+  height: var(--floating-control-size);
+  pointer-events: auto;
 }
 
 /* ─── Chat Window ─── */
 .floating-chat-window {
-  margin-bottom: 20px;
-  width: 390px;
-  height: 500px;
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 10px);
+  width: min(390px, calc(100vw - 2 * var(--floating-edge)));
+  height: min(var(--floating-panel-height), var(--floating-panel-space, var(--floating-panel-height)));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -26,12 +62,12 @@
     0 35px 80px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
     0 1px 0 rgba(55, 125, 251, 0.4) inset; /* top glow line */
-  animation: chatSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: chatSlideIn var(--floating-duration) var(--floating-easing) both;
 }
 
 @keyframes chatSlideIn {
-  from { opacity: 0; transform: translateY(24px) scale(0.96); }
-  to   { opacity: 1; transform: translateY(0)    scale(1); }
+  from { opacity: 0; transform: translateY(var(--floating-distance)); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ─── Header ─── */
@@ -126,6 +162,7 @@
 /* ─── Messages Area ─── */
 .floating-chat-messages {
   flex: 1;
+  min-height: 0;
   padding: 16px;
   overflow-y: auto;
   display: flex;
@@ -382,30 +419,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  z-index: 10000;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 
 .robot-fab.open {
-  width: 52px;
-  height: 52px;
   background-color: #2064ef;
   border-radius: 50%;
   box-shadow: 0 8px 24px rgba(32, 100, 239, 0.45);
-  transition: background 0.2s, transform 0.2s;
+  transition: background var(--floating-duration) var(--floating-easing);
 }
 
 .robot-fab.open:hover {
   background-color: #3378ff;
-  transform: scale(1.05);
-}
-
-.robot-fab.open:active {
-  transform: scale(0.95);
 }
 
 .robot-container {
   position: relative;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -419,8 +452,8 @@
 }
 
 .robot-img {
-  width: 96px;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.5));
   transition: filter 0.2s;
@@ -433,8 +466,8 @@
 /* ASK ME speech bubble badge */
 .chat-badge {
   position: absolute;
-  bottom: 0;
-  right: -12px;
+  bottom: 4px;
+  right: 0;
   background-color: #005bb5;
   color: white;
   width: 42px;
@@ -475,12 +508,17 @@
 
 /* ─── Responsive ─── */
 @media (max-width: 640px) {
-  .floating-chat-container { bottom: 16px; right: 16px; }
-  .floating-chat-window { width: calc(100vw - 32px); height: min(420px, calc(100dvh - 110px)); }
+  .floating-controls { --floating-edge: 16px; --floating-control-size: 64px; --floating-panel-height: 420px; }
+  .chat-input { font-size: 16px; min-height: 44px; }
+  .chat-send-btn { width: 44px; height: 44px; }
 }
 
-@media (max-height: 720px) and (min-width: 641px) {
-  .floating-chat-window { height: calc(100dvh - 120px); max-height: 500px; }
+@media (prefers-reduced-motion: reduce) {
+  .floating-scroll-top, .floating-chat-window, .robot-fab {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }
 
 /* ─── Light Mode Overrides ─── */

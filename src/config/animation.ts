@@ -17,6 +17,7 @@ export const ANIMATION_CONFIG = {
     sectionRestoreSec: 0.35,
     sectionInSec: 0.6,
     particleMs: 1150,
+    floatingMs: 240,
   },
   stagger: {
     headingLineMs: 230,
@@ -26,6 +27,7 @@ export const ANIMATION_CONFIG = {
     entranceY: 24,
     headingY: 42,
     headingBlurPx: 7,
+    floatingY: 8,
   },
   observer: {
     motionRootMargin: '-8% 0px -18% 0px',

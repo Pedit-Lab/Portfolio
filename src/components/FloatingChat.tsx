@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Send, Loader2, Bot, ArrowUpRight } from 'lucide-react';
 import { sendChatMessage, type ChatMessage, type ChatAction } from '../services/chatService';
+import { prefersReducedMotion, REDUCED_MOTION_QUERY } from '../config/animation';
 import botSleep from '../assets/bot-sleep.png';
 import botAwake from '../assets/bot-awake.png';
 import bot1 from '../assets/bot1.png';
@@ -17,15 +18,14 @@ const formatMessage = (text: string) => {
   const html = escapeHtml(text)
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/^\s*[\*\-]\s+(.*)$/gm, '<div class="chat-bullet-line">• $1</div>')
+    .replace(/^\s*[*-]\s+(.*)$/gm, '<div class="chat-bullet-line">• $1</div>')
     .replace(/\n/g, '<br />')
     .replace(/<div class="chat-bullet-line">/g, '<div class="chat-bullet-line" style="margin: 3px 0; padding-left: 4px;">')
     .replace(/<br \/><div/g, '<div');
   return { __html: html };
 };
 
-export const FloatingChat = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: (open: boolean) => void }) => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -41,17 +41,62 @@ export const FloatingChat = () => {
     }
   ]);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+
+  const closeChat = useCallback(() => {
+    setIsOpen(false);
+    requestAnimationFrame(() => toggleRef.current?.focus({ preventScroll: true }));
+  }, [setIsOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeRef.current?.focus({ preventScroll: true });
+
+    const dismissOutside = (event: MouseEvent) => {
+      const path = event.composedPath();
+      if (panelRef.current && path.includes(panelRef.current)) return;
+      if (toggleRef.current && path.includes(toggleRef.current)) return;
+      closeChat();
+    };
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeChat();
+      }
+    };
+    document.addEventListener('click', dismissOutside, true);
+    document.addEventListener('keydown', dismissOnEscape, true);
+    return () => {
+      document.removeEventListener('click', dismissOutside, true);
+      document.removeEventListener('keydown', dismissOnEscape, true);
+    };
+  }, [isOpen, closeChat]);
 
   // Avatar blink animation
   useEffect(() => {
-    let timeoutId: number;
-    const interval = window.setInterval(() => {
-      setBlinkOpen(false);
-      timeoutId = window.setTimeout(() => setBlinkOpen(true), 200);
-    }, 2000);
+    const motion = window.matchMedia(REDUCED_MOTION_QUERY);
+    let timeoutId = 0;
+    let interval = 0;
+    const sync = () => {
+      window.clearInterval(interval);
+      window.clearTimeout(timeoutId);
+      setBlinkOpen(true);
+      if (motion.matches) return;
+      interval = window.setInterval(() => {
+        setBlinkOpen(false);
+        timeoutId = window.setTimeout(() => setBlinkOpen(true), 200);
+      }, 2000);
+    };
+    sync();
+    motion.addEventListener('change', sync);
     return () => {
+      motion.removeEventListener('change', sync);
       window.clearInterval(interval);
       window.clearTimeout(timeoutId);
     };
@@ -70,21 +115,26 @@ export const FloatingChat = () => {
 
   // Auto-scroll to latest message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
+    const transcript = messagesRef.current;
+    if (transcript) transcript.scrollTo({
+      top: transcript.scrollHeight,
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+    });
+  }, [isOpen, messages, loading]);
 
   // Action button click handler
   const handleActionClick = (act: ChatAction) => {
+    const behavior = prefersReducedMotion() ? 'instant' : 'smooth';
     if (act.type === 'navigate') {
       navigate(act.target);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior });
     } else if (act.type === 'scroll') {
       if (window.location.pathname !== '/') {
         navigate(`/#${act.target}`);
       } else {
         const el = document.getElementById(act.target);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.scrollIntoView({ behavior, block: 'start' });
         } else {
           navigate(`/#${act.target}`);
         }
@@ -94,7 +144,7 @@ export const FloatingChat = () => {
         navigate('/#contact');
       } else {
         const el = document.getElementById('contact');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (el) el.scrollIntoView({ behavior, block: 'start' });
       }
     }
   };
@@ -124,7 +174,7 @@ export const FloatingChat = () => {
   return (
     <div className="floating-chat-container">
       {isOpen && (
-        <div className="floating-chat-window">
+        <div ref={panelRef} className="floating-chat-window" id={panelId} role="dialog" aria-labelledby={panelId + '-title'}>
           {/* Header */}
           <div className="floating-chat-header">
             <div className="header-left">
@@ -132,7 +182,7 @@ export const FloatingChat = () => {
                 <img src={headerAvatar} alt="pedit" />
               </div>
               <div>
-                <h3 className="header-title">pedit Assistant</h3>
+                <h3 className="header-title" id={panelId + '-title'}>pedit Assistant</h3>
                 <div className="header-status">
                   <div className="status-dot"></div>
                   <span className="status-text">Online</span>
@@ -141,7 +191,9 @@ export const FloatingChat = () => {
             </div>
 
             <button
-              onClick={() => setIsOpen(false)}
+              ref={closeRef}
+              type="button"
+              onClick={closeChat}
               className="close-btn"
               aria-label="Close chat"
             >
@@ -150,7 +202,7 @@ export const FloatingChat = () => {
           </div>
 
           {/* Messages */}
-          <div className="floating-chat-messages">
+          <div className="floating-chat-messages" ref={messagesRef}>
             {messages.map((msg, index) => (
               <div key={index} className={`message-row ${msg.role}`}>
                 {msg.role === 'model' && (
@@ -194,7 +246,6 @@ export const FloatingChat = () => {
                 </div>
               </div>
             )}
-            <div ref={messagesEndRef} />
           </div>
 
           {/* Input Form */}
@@ -202,6 +253,7 @@ export const FloatingChat = () => {
             <form onSubmit={handleSend} className="chat-form">
               <input
                 type="text"
+                aria-label="Message pedit Assistant"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Ask about services, projects, or contact us…"
@@ -223,11 +275,16 @@ export const FloatingChat = () => {
 
       {/* Floating Action Button */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        ref={toggleRef}
+        type="button"
+        onClick={() => isOpen ? closeChat() : setIsOpen(true)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className={`robot-fab ${isOpen ? 'open' : ''}`}
         aria-label="Toggle pedit chat assistant"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? panelId : undefined}
       >
         {isOpen ? (
           <div className="fab-close">

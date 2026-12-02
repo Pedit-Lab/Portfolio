@@ -4,6 +4,8 @@
 *{box-sizing:border-box}
 html{overflow-x:clip}
 body{margin:0;overflow-x:clip;background:var(--color-bg-primary,#07111f);color:var(--color-text-primary,#f5f8ff)}
+body{-webkit-user-select:none;user-select:none}
+:where(input,textarea,select,[contenteditable="true"],[contenteditable="plaintext-only"]){-webkit-user-select:text;user-select:text}
 button,input,select,textarea{font:inherit}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{cursor:pointer;color:inherit}
