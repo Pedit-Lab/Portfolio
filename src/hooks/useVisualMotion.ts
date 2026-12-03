@@ -6,6 +6,16 @@ export function useVisualMotion() {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     let observer: IntersectionObserver | undefined;
     const animations = new Set<Animation>();
+
+    // Track Hero visibility separately so scroll reveals can still replay on re-entry.
+    const hero = document.getElementById('hero');
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      (entry.target as HTMLElement).dataset.inView = String(entry.isIntersecting);
+    }, { threshold: 0.01 });
+    if (hero) visibilityObserver.observe(hero);
+    const syncTabVisibility = () => document.documentElement.classList.toggle('page-hidden', document.hidden);
+    syncTabVisibility();
+    document.addEventListener('visibilitychange', syncTabVisibility);
     const reset = () => {
       observer?.disconnect();
       animations.forEach(animation => animation.cancel());
@@ -70,6 +80,13 @@ export function useVisualMotion() {
     };
     start();
     media.addEventListener('change', start);
-    return () => { reset(); media.removeEventListener('change', start); };
+    return () => {
+      reset();
+      media.removeEventListener('change', start);
+      visibilityObserver.disconnect();
+      if (hero) delete hero.dataset.inView;
+      document.removeEventListener('visibilitychange', syncTabVisibility);
+      document.documentElement.classList.remove('page-hidden');
+    };
   }, []);
 }

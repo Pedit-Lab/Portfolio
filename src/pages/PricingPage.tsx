@@ -44,8 +44,6 @@ type Errors = { name?: string; email?: string; phone?: string; figmaUrl?: string
 
 type Step = 1 | 2 | 3 | 4;
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export default function PricingPage() {
   const [searchParams] = useSearchParams();
   const isStudentPricing = searchParams.get('audience') === 'student';
@@ -80,7 +78,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [step]);
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
@@ -120,12 +118,13 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const changeQty = (addonId: string, delta: number) => {
     if (!plan || !service) return;
     const min = getIncludedQty(plan, addonId);
+    const current = qtyMap[addonId] !== undefined ? qtyMap[addonId] : min;
     const max = addonId === 'express' ? Math.max(plan.days - 1, 0) : min + MAX_ADDON_QTY;
-    setQtyMap((prev) => {
-      const current = prev[addonId] ?? min;
-      const nextVal = Math.min(max, Math.max(min, current + delta));
-      return { ...prev, [addonId]: nextVal };
-    });
+    const nextVal = Math.min(max, Math.max(min, current + delta));
+    setQtyMap((prev) => ({
+      ...prev,
+      [addonId]: nextVal,
+    }));
   };
 
   const validate = (): boolean => {
@@ -242,7 +241,6 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               className={`wz-step ${active ? 'active' : ''} ${done ? 'done' : ''}`}
               onClick={() => clickable && setStep(s.n as 1 | 2 | 3)}
               disabled={!clickable}
-              aria-label={s.label}
               aria-current={active ? 'step' : undefined}
             >
               <span className="wz-step-circle">{done ? '✓' : s.n}</span>
@@ -444,45 +442,45 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       </div>
                     </div>
                   )}
-                  <section aria-labelledby="wz-plans-heading">
-                    <h3 id="wz-plans-heading" className="wz-title wz-plans-title">Choose a plan</h3>
-                    <div className="wz-packages">
-                      {service.plans.map((p) => {
-                        const isSelected = plan.id === p.id;
-                        return (
-                          <article key={p.id} className={'glass-card wz-pkg' + (isSelected ? ' selected' : '')}>
-                            <div className="wz-plan-heading">
-                              <h4>{p.name}</h4>
-                              {p.popular && <span className="wz-badge">Popular</span>}
-                            </div>
-                            <div className="wz-pkg-price" style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-1px', color: colors.textPrimary, marginBottom: '12px' }}>
-                              {formatLKR(p.price)}
-                            </div>
-                            <span className="wz-chip">⏱ {formatDays(p.days)}</span>
+                  <div className="wz-packages">
+                    {service.plans.map((p) => {
+                      const isSelected = plan.id === p.id;
+                      return (
+                        <div
+                          key={p.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => handleSelectPlan(p)}
+                          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleSelectPlan(p)}
+                          className={`glass-card wz-pkg ${isSelected ? 'selected' : ''}`}
+                        >
+                          {p.popular && <span className="wz-badge">Popular</span>}
+                          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 8px', color: colors.textPrimary }}>{p.name}</h3>
+                          <div className="wz-pkg-price" style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-1px', color: colors.textPrimary, marginBottom: '12px' }}>
+                            {formatLKR(p.price)}
+                          </div>
+                          <span className="wz-chip">⏱ {formatDays(p.days)}</span>
 
-                            <ul className="wz-features">
-                              {p.features.map((f, i) => (
-                                <li key={i}>
-                                  <span className="wz-dot" />
-                                  {f}
-                                </li>
-                              ))}
-                            </ul>
+                          <ul className="wz-features">
+                            {p.features.map((f, i) => (
+                              <li key={i}>
+                                <span className="wz-dot" />
+                                {f}
+                              </li>
+                            ))}
+                          </ul>
 
-                            <button
-                              className={isSelected ? 'btn-primary' : 'btn-secondary'}
-                              type="button"
-                              aria-pressed={isSelected}
-                              aria-label={'Select ' + p.name + ' plan'}
-                              onClick={() => handleSelectPlan(p)}
-                            >
-                              {isSelected ? 'Selected' : 'Select Plan'}
-                            </button>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  </section>
+                          <button
+                            className={isSelected ? 'btn-primary' : 'btn-secondary'}
+                            style={{ width: '100%', pointerEvents: 'none', padding: '11px', fontSize: '0.85rem' }}
+                            tabIndex={-1}
+                          >
+                            {isSelected ? 'Selected' : 'Select Plan'}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
 
                   <div className="glass-card wz-panel">
                     <h3 className="wz-title">Additional Features</h3>
@@ -636,14 +634,6 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                         className="input-field wz-file-input"
                         onChange={(e) => setProjectDocument(e.target.files?.[0] ?? null)}
                       />
-                      {projectDocument && <div className="wz-file-selection">
-                        <span>{projectDocument.name}</span>
-                        <button type="button" className="btn-secondary" onClick={() => {
-                          const input = document.getElementById('co-document') as HTMLInputElement | null;
-                          if (input) input.value = '';
-                          setProjectDocument(null);
-                        }}>Remove</button>
-                      </div>}
                       <span className="wz-field-hint">
                         PDF, DOC, DOCX, or TXT. You will attach the selected file after WhatsApp opens.
                       </span>

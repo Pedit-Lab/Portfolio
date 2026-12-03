@@ -18,6 +18,7 @@ export function AnimatedBackground() {
     let previousTime = 0;
     let visible = false;
     const dark = mode === 'dark';
+    const canAnimate = () => visible && !document.hidden && !motion.matches;
 
     const draw = () => {
       if (!visible) return;
@@ -81,6 +82,7 @@ export function AnimatedBackground() {
       }
     };
     const tick = (time: number) => {
+      if (!canAnimate()) return;
       if (time - previousTime >= 1000 / 30) {
         phase += Math.min(time - previousTime, 80) * 0.00022;
         previousTime = time;
@@ -91,9 +93,9 @@ export function AnimatedBackground() {
     const sync = () => {
       cancelAnimationFrame(frame);
       previousTime = performance.now();
-      canvas.parentElement?.classList.toggle('is-running', visible && !document.hidden && !motion.matches);
-      if (visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
-      else draw();
+      const running = canAnimate();
+      canvas.parentElement?.classList.toggle('is-running', running);
+      if (running) frame = requestAnimationFrame(tick);
     };
     const resize = () => {
       const rect = canvas.getBoundingClientRect();

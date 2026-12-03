@@ -40,6 +40,8 @@
   position: relative;
   width: var(--floating-control-size);
   height: var(--floating-control-size);
+  display: grid;
+  place-items: center;
   pointer-events: auto;
 }
 
@@ -429,14 +431,21 @@
 }
 
 .robot-fab.open {
+  width: 52px;
+  height: 52px;
   background-color: #2064ef;
   border-radius: 50%;
   box-shadow: 0 8px 24px rgba(32, 100, 239, 0.45);
-  transition: background var(--floating-duration) var(--floating-easing);
+  transition: background 0.2s, transform 0.2s;
 }
 
 .robot-fab.open:hover {
   background-color: #3378ff;
+  transform: scale(1.05);
+}
+
+.robot-fab.open:active {
+  transform: scale(0.95);
 }
 
 .robot-container {

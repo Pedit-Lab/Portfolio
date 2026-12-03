@@ -18,7 +18,7 @@ export default function App() {
   const { pathname } = useLocation();
   // Intro video only plays on root home page without hash deep-links
   const [showSplash, setShowSplash] = useState(() => {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     return window.location.pathname === '/' && !window.location.hash;
   });
 

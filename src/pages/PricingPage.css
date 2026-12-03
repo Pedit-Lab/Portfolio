@@ -112,25 +112,22 @@
 }
 
 /* Step 2: plans + addons */
-.wz-packages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.wz-packages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .wz-pkg {
-  padding: clamp(12px, 1.4vw, 20px); border-radius: 18px; display: flex; flex-direction: column;
+  position: relative; cursor: pointer; padding: 24px 22px; border-radius: 18px; display: flex; flex-direction: column;
   background: var(--color-bg-card); border: 1px solid var(--color-border-color); transition: all 0.25s ease;
 }
-
-.wz-pkg.selected { border-color: var(--color-primary); box-shadow: var(--color-shadow-card); background: linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 14%, transparent), var(--color-bg-card) 65%); }
-.wz-plan-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 7px; }
-.wz-plan-heading h4 { font-size: 1.15rem; color: var(--color-text-primary); }
-.wz-pkg button { min-height: 44px; padding: 9px 12px; font-size: .84rem; }
+.wz-pkg:hover { transform: translateY(-3px); }
+.wz-pkg.selected { border-color: var(--color-primary); box-shadow: var(--color-shadow-card); background: linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 14%, transparent), var(--color-bg-card) 65%); transform: translateY(-4px); }
 .wz-badge {
-  font-size: 0.6rem; font-weight: 800; padding: 4px 9px; border-radius: 20px;
-  text-transform: uppercase; letter-spacing: 1px; background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-text-primary);
+  position: absolute; top: 18px; right: 18px; font-size: 0.6rem; font-weight: 800; padding: 4px 9px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 1px; background: color-mix(in srgb, var(--color-primary) 85%, black);
 }
 .wz-chip {
   display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 0.74rem; font-weight: 600;
   padding: 5px 11px; border-radius: 20px; color: var(--color-text-secondary);
 }
-.wz-features { padding: 0; margin: 12px 0 16px; list-style: none; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.wz-features { padding: 0; margin: 18px 0 22px; list-style: none; flex: 1; display: flex; flex-direction: column; gap: 10px; }
 .wz-features li { display: flex; align-items: flex-start; font-size: 0.82rem; line-height: 1.5; color: var(--color-text-secondary); }
 .wz-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin: 7px 10px 0 0; background: var(--color-primary); }
 
@@ -138,15 +135,11 @@
 .wz-title { font-size: 1.2rem; font-weight: 700; margin: 0 0 6px; color: var(--color-text-primary); }
 .wz-sub { font-size: 0.8rem; color: var(--color-text-secondary); margin: 0 0 20px; }
 
-.wz-addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wz-addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .wz-addon {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border-color);
-  border-radius: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border-radius: 16px;
+  border-width: 1px; border-style: solid;
+  transition: all 0.25s ease; cursor: default;
 }
 .wz-addon:hover { transform: translateY(-2px); border-color: var(--color-border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
 .wz-addon.active { 
@@ -180,7 +173,7 @@
 .wz-addon-meta { font-size: 0.76rem; color: var(--color-text-secondary); font-weight: 500; }
 .wz-qty { display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 4px; border-radius: 12px; }
 .wz-qty button {
-  width: 40px; height: 40px; border-radius: 9px; cursor: pointer; font-size: 1.1rem; font-weight: 600; line-height: 1;
+  width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 1.1rem; font-weight: 600; line-height: 1;
   color: var(--color-text-primary); border: none; transition: all 0.2s;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center;
 }
@@ -192,8 +185,6 @@
 .wz-split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 .wz-split-left { display: grid; gap: 20px; min-width: 0; }
 .wz-order-summary-side { min-width: 0; }
-.wz-file-selection { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.wz-file-selection span { min-width: 0; overflow-wrap: anywhere; font-size: .8rem; }
 
 /* Form fields & checkout layout */
 .wz-field { display: flex; flex-direction: column; gap: 7px; }
@@ -310,6 +301,9 @@
 :root.dark .wz-check { color: #083344; }
 :root.light .wz-check { color: #fff; }
 
+:root.dark .wz-badge { color: #083344; }
+:root.light .wz-badge { color: #fff; }
+
 :root.dark .wz-chip { background: rgba(255,255,255,0.06); }
 :root.light .wz-chip { background: rgba(0,0,0,0.05); }
 
@@ -369,6 +363,7 @@
     padding-block-start: 115px !important;
   }
   .wz-services  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wz-packages  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wz-checkout-layout, .wz-split-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -468,35 +463,44 @@
   /* Step 2 – IoT notice */
   .wz-iot-notice { flex-wrap: wrap; }
 
-  /* Keep each option and its quantity control on the same row. */
+  /* Addons - organized 2-row layout on mobile */
   .wz-addons   { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .wz-addon {
     display: grid;
+    grid-template-areas:
+      "name name"
+      "meta qty";
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px 12px;
     padding: 14px 14px;
     border-radius: 14px;
   }
+  .wz-addon > div:first-child {
+    display: contents;
+  }
   .wz-addon-name {
+    grid-area: name;
     font-size: 0.92rem;
     font-weight: 700;
     margin-bottom: 0;
     line-height: 1.3;
   }
   .wz-addon-meta {
+    grid-area: meta;
     font-size: 0.78rem;
     line-height: 1.35;
     color: var(--color-text-secondary);
   }
   .wz-qty {
+    grid-area: qty;
     justify-self: end;
     gap: 8px;
     padding: 3px;
   }
   .wz-qty button {
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
   }
   .wz-qty span {
     min-width: 22px;
@@ -543,7 +547,6 @@
   }
   .wz-addon-name { font-size: 0.86rem; }
   .wz-addon-meta { font-size: 0.72rem; }
+  .wz-qty button { width: 30px; height: 30px; font-size: 1rem; }
   .wz-qty span { min-width: 18px; font-size: 0.88rem; }
 }
-
-.wz-title.wz-plans-title { margin-bottom: 12px; }
