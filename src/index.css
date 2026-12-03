@@ -97,6 +97,9 @@ main.premium-section{padding:20px 0!important;isolation:isolate}
 .section-intro>div>span,.about-copy>div:first-child>span{font-size:.69rem!important;letter-spacing:2px!important;font-weight:700!important}
 .flow-heading{overflow:hidden}
 .flow-heading-line{display:block;width:fit-content;max-width:100%}
+.section-intro-centered{text-align:center;justify-items:center}
+.section-intro-centered>div{justify-self:center}
+.section-intro-centered .flow-heading-line{margin-inline:auto}
 /* Justify sustained body copy when columns can support it. */
 @media(min-width:901px){
   .about-copy>div:nth-of-type(2)>p,.student-support-intro,.service-card-heading-row~p,.concept-details>p:last-of-type,.faq-answer p{

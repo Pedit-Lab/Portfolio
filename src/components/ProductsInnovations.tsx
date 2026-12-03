@@ -141,7 +141,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
       <AnimatedBackground />
       <div className="container-custom">
         {/* Header */}
-        <div className="section-intro">
+        <div className="section-intro section-intro-centered">
           <div
             style={{
               display: 'inline-flex',

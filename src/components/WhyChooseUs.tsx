@@ -58,7 +58,7 @@ export const WhyChooseUs: React.FC = () => {
       <AnimatedBackground />
       <div className="container-custom">
         {/* Header */}
-        <div className="section-intro">
+        <div className="section-intro section-intro-centered">
           <div
             style={{
               display: 'inline-flex',

@@ -270,7 +270,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       <AnimatedBackground />
       <div className="container-custom">
         {/* Section Header */}
-        <div className="section-intro">
+        <div className="section-intro section-intro-centered">
           <div
             style={{
               display: 'inline-flex',
