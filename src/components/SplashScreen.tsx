@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { ANIMATION_CONFIG, REDUCED_MOTION_QUERY } from '../config/animation';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import './SplashScreen.css';
 
 export const SplashScreen = ({ onComplete, onPlaying }: { onComplete: () => void; onPlaying: () => void }) => {
@@ -7,102 +7,79 @@ export const SplashScreen = ({ onComplete, onPlaying }: { onComplete: () => void
   const [isMobile, setIsMobile] = useState(() => {
     return typeof window !== 'undefined' && window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
   });
-  const [mobileVideoFailed, setMobileVideoFailed] = useState(false);
-  const completedRef = useRef(false);
-  const exitTimerRef = useRef<number | null>(null);
-
-  const finishSplash = useCallback(
-    (immediate = false) => {
-      if (completedRef.current) return;
-      completedRef.current = true;
-      setIsVisible(false);
-
-      if (immediate) {
-        onComplete();
-        return;
-      }
-
-      exitTimerRef.current = window.setTimeout(() => {
-        exitTimerRef.current = null;
-        onComplete();
-      }, ANIMATION_CONFIG.splash.exitDelayMs);
-    },
-    [onComplete]
-  );
+  const [hasMobileVideo, setHasMobileVideo] = useState(false);
 
   useEffect(() => {
-    const motionMedia = window.matchMedia(REDUCED_MOTION_QUERY);
-    if (motionMedia.matches) {
-      finishSplash(true);
-      return;
-    }
-
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    // Auto-detect if user has placed a dedicated 9:16 vertical video at public/Intro-Mobile.mp4
+    fetch('/Intro-Mobile.mp4', { method: 'HEAD' })
+      .then((res) => {
+        if (res.ok) setHasMobileVideo(true);
+      })
+      .catch(() => {
+        // Fallback to standard video
+      });
 
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768 && window.innerHeight > window.innerWidth);
     };
 
-    const handleMotionChange = () => {
-      if (motionMedia.matches) {
-        finishSplash(true);
-      }
-    };
-
     window.addEventListener('resize', handleResize);
-    motionMedia.addEventListener('change', handleMotionChange);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('resize', handleResize);
-      motionMedia.removeEventListener('change', handleMotionChange);
-      if (exitTimerRef.current !== null) {
-        window.clearTimeout(exitTimerRef.current);
-      }
     };
-  }, [finishSplash]);
+  }, []);
 
   const handleVideoEnd = () => {
-    finishSplash(false);
+    setIsVisible(false);
+    setTimeout(onComplete, 800);
   };
 
-  const isDedicatedMobile = isMobile && !mobileVideoFailed;
+  const isDedicatedMobile = isMobile && hasMobileVideo;
   const currentVideoSrc = isDedicatedMobile ? '/Intro-Mobile.mp4' : '/Intro.mp4';
 
   return (
-    <div
-      className={isVisible ? 'splash-container' : 'splash-container is-exiting'}
-      style={{ transitionDuration: ANIMATION_CONFIG.splash.exitDurationSec + 's' }}
-    >
-      {/* Ambient background glow */}
-      <div className="splash-ambient-aura" />
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          key="splash"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: 'easeInOut' }}
+          className="splash-container"
+        >
+          {/* Ambient background glow */}
+          <div className="splash-ambient-aura" />
 
-      {/* Video: Uses Intro-Mobile.mp4 if present, else adapts Intro.mp4 */}
-      <video
-        key={currentVideoSrc}
-        src={currentVideoSrc}
-        autoPlay
-        muted
-        playsInline
-        onEnded={handleVideoEnd}
-        preload="auto"
-        onPlaying={onPlaying}
-        onError={() => isDedicatedMobile ? setMobileVideoFailed(true) : handleVideoEnd()}
-        className={isDedicatedMobile ? 'splash-video-mobile-full' : 'splash-video'}
-      />
+          {/* Video: Uses intro-mobile.mp4 if present, else seamlessly adapts intro.mp4 */}
+          <video
+            key={currentVideoSrc}
+            src={currentVideoSrc}
+            autoPlay
+            muted
+            playsInline
+            onPlaying={onPlaying}
+            onEnded={handleVideoEnd}
+            onError={handleVideoEnd}
+            className={isDedicatedMobile ? 'splash-video-mobile-full' : 'splash-video'}
+          />
 
-      {/* Feather overlay for landscape video on mobile */}
-      {!isDedicatedMobile && <div className="splash-feather-overlay" />}
+          {/* Feather overlay for landscape video on mobile */}
+          {!isDedicatedMobile && <div className="splash-feather-overlay" />}
 
-      {/* Skip intro button */}
-      <button
-        type="button"
-        onClick={handleVideoEnd}
-        disabled={!isVisible}
-        className="splash-skip-btn"
-      >
-        Skip intro
-      </button>
-    </div>
+          {/* Skip intro button */}
+          <button
+            type="button"
+            onClick={handleVideoEnd}
+            className="splash-skip-btn"
+          >
+            Skip intro
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

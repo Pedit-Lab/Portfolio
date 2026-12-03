@@ -2,8 +2,9 @@ import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Send, Loader2, Bot, ArrowUpRight } from 'lucide-react';
 import { sendChatMessage, type ChatMessage, type ChatAction } from '../services/chatService';
-import { prefersReducedMotion, REDUCED_MOTION_QUERY } from '../config/animation';
 import './FloatingChat.css';
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const botSleep = '/visuals/bot-sleep.webp';
 const botAwake = '/visuals/bot-awake.webp';
@@ -82,7 +83,7 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
 
   // Avatar blink animation
   useEffect(() => {
-    const motion = window.matchMedia(REDUCED_MOTION_QUERY);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timeoutId = 0;
     let interval = 0;
     const sync = () => {

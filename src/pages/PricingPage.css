@@ -6,8 +6,8 @@
 .wz-file-input::file-selector-button{margin-right:12px;padding:9px 13px;border:1px solid color-mix(in srgb,var(--color-primary) 38%,var(--color-border-color));border-radius:7px;background:color-mix(in srgb,var(--color-primary) 10%,transparent);color:var(--color-primary);font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s}
 .wz-file-input::file-selector-button:hover{background:color-mix(in srgb,var(--color-primary) 18%,transparent);border-color:var(--color-primary)}
 
-@keyframes wzFade { from { opacity: 0; transform: translateY(var(--wz-step-distance)); } to { opacity: 1; transform: translateY(0); } }
-.wz-view { animation: wzFade var(--wz-step-duration) var(--wz-step-easing) both; }
+@keyframes wzFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.wz-view { animation: wzFade 0.35s ease both; }
 
 .wz-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; margin-bottom: 40px; }
 .wz-head { text-align: left; }

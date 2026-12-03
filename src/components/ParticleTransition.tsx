@@ -1,5 +1,4 @@
 import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
-import { ANIMATION_CONFIG, prefersReducedMotion, REDUCED_MOTION_QUERY } from '../config/animation';
 
 export interface ParticleTransitionHandle {
   triggerTransition: (direction: 'up' | 'down') => void;
@@ -33,8 +32,7 @@ export const ParticleTransition = forwardRef<ParticleTransitionHandle>((_, ref) 
   const isRunningRef = useRef(false);
   const animFrameRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(0);
-  const durationRef = useRef<number>(ANIMATION_CONFIG.duration.particleMs);
-  const auraTimeoutRef = useRef<number | null>(null);
+  const durationRef = useRef<number>(1150); // ~1.15s cinematic duration
   const directionRef = useRef<'up' | 'down'>('down');
   const particlesRef = useRef<Particle[]>([]);
   const spriteCacheRef = useRef<{ [key: string]: HTMLCanvasElement }>({});
@@ -314,7 +312,6 @@ export const ParticleTransition = forwardRef<ParticleTransitionHandle>((_, ref) 
   // Expose trigger method to coordinator hook
   useImperativeHandle(ref, () => ({
     triggerTransition: (direction: 'up' | 'down') => {
-      if (prefersReducedMotion()) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
 
@@ -338,15 +335,11 @@ export const ParticleTransition = forwardRef<ParticleTransitionHandle>((_, ref) 
 
       // Flash ambient electric blue screen wash
       if (auraRef.current) {
-        if (auraTimeoutRef.current !== null) {
-          window.clearTimeout(auraTimeoutRef.current);
-        }
         auraRef.current.style.opacity = '1';
-        auraTimeoutRef.current = window.setTimeout(() => {
+        window.setTimeout(() => {
           if (auraRef.current) {
             auraRef.current.style.opacity = '0';
           }
-          auraTimeoutRef.current = null;
         }, 550);
       }
 
@@ -359,28 +352,8 @@ export const ParticleTransition = forwardRef<ParticleTransitionHandle>((_, ref) 
     },
   }));
 
-  // Handle window resizing, tab visibility, and reduced motion cleanly
+  // Handle window resizing cleanly
   useEffect(() => {
-    const stopTransition = () => {
-      if (animFrameRef.current) {
-        cancelAnimationFrame(animFrameRef.current);
-        animFrameRef.current = null;
-      }
-      if (auraTimeoutRef.current !== null) {
-        window.clearTimeout(auraTimeoutRef.current);
-        auraTimeoutRef.current = null;
-      }
-      isRunningRef.current = false;
-      if (auraRef.current) {
-        auraRef.current.style.opacity = '0';
-      }
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (canvas && ctx) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    };
-
     const handleResize = () => {
       if (!isRunningRef.current || !canvasRef.current) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -389,25 +362,12 @@ export const ParticleTransition = forwardRef<ParticleTransitionHandle>((_, ref) 
       canvasRef.current.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const handleVisibility = () => {
-      if (document.hidden && isRunningRef.current) {
-        stopTransition();
-      }
-    };
-
-    const motionMedia = window.matchMedia(REDUCED_MOTION_QUERY);
-    const handleMotionChange = () => {
-      if (motionMedia.matches) stopTransition();
-    };
-
     window.addEventListener('resize', handleResize);
-    document.addEventListener('visibilitychange', handleVisibility);
-    motionMedia.addEventListener('change', handleMotionChange);
     return () => {
       window.removeEventListener('resize', handleResize);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      motionMedia.removeEventListener('change', handleMotionChange);
-      stopTransition();
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current);
+      }
     };
   }, []);
 

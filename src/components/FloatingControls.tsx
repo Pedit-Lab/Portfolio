@@ -2,15 +2,15 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { ANIMATION_CONFIG, prefersReducedMotion } from '../config/animation';
 import { FloatingChat } from './FloatingChat';
 
 const SHOW_AFTER_PX = 400;
 const CLEARANCE_PX = 10;
+const PRICING_TRANSITION_CLEARANCE_PX = 24;
 const motionStyle = {
-  '--floating-duration': `${ANIMATION_CONFIG.duration.floatingMs}ms`,
-  '--floating-distance': `${ANIMATION_CONFIG.distance.floatingY}px`,
-  '--floating-easing': ANIMATION_CONFIG.easing.smooth,
+  '--floating-duration': '240ms',
+  '--floating-distance': '8px',
+  '--floating-easing': 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as CSSProperties;
 
 export function FloatingControls() {
@@ -49,7 +49,7 @@ export function FloatingControls() {
       const boxes = obstacles.map(element => ({
         box: element.getBoundingClientRect(),
         clearance: CLEARANCE_PX + (pricingViewMoving && pricingView?.contains(element)
-          ? ANIMATION_CONFIG.distance.entranceY : 0),
+          ? PRICING_TRANSITION_CLEARANCE_PX : 0),
       })).sort((a, b) => b.box.bottom - a.box.bottom);
       for (const { box, clearance } of boxes) {
         if (!box.width || !box.height || box.left >= row.right || box.right <= left) continue;
@@ -102,7 +102,7 @@ export function FloatingControls() {
         aria-label="Scroll to top of page"
         aria-hidden={!showTop}
         disabled={!showTop}
-        onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })}
+        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
       >
         <ArrowUp size={22} aria-hidden="true" />
       </button>

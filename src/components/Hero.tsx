@@ -2,7 +2,6 @@ import React from 'react';
 import { AnimatedBackground } from './AnimatedBackground';
 import { ArrowRight, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { ANIMATION_CONFIG } from '../config/animation';
 const heroImg = '/visuals/technology-sculpture.svg';
 
 interface HeroProps {
@@ -98,13 +97,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                       <span
                         className={`hero-title-line${lineIndex > 0 ? ' gradient-text' : ''}`}
                         key={line}
-                        style={{
-                          animationDelay: `${
-                            ANIMATION_CONFIG.hero.titleInitialDelaySec +
-                            messageIndex * ANIMATION_CONFIG.hero.titleMessageStepSec +
-                            lineIndex * ANIMATION_CONFIG.hero.titleLineStaggerSec
-                          }s`,
-                        }}
+                        style={{ animationDelay: `${3 + messageIndex * 7 + lineIndex * 0.42}s` }}
                       >
                         {line}
                       </span>
@@ -150,7 +143,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                     className="hero-highlight-card"
                     key={item.title}
                     style={{
-                      '--orbit-delay': `${index * -ANIMATION_CONFIG.hero.orbitStepSec}s`,
+                      '--orbit-delay': `${index * -3}s`,
                       '--highlight-color': item.color,
                     } as React.CSSProperties}
                   >

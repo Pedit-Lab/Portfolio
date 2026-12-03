@@ -9,11 +9,7 @@
   justify-content: center;
   background-color: #081321;
   overflow: hidden;
-  transition-property: opacity;
-  transition-timing-function: ease-in-out;
 }
-
-.splash-container.is-exiting { opacity: 0; }
 
 /* Ambient cybernetic glow behind video */
 .splash-ambient-aura {
@@ -115,14 +111,5 @@
     right: 16px;
     padding: 7px 15px;
     font-size: 0.78rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .splash-skip-btn {
-    transition: none;
-  }
-  .splash-ambient-aura {
-    filter: none;
   }
 }

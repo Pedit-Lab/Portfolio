@@ -3,13 +3,12 @@ import React from 'react';
 import { Mail, MapPin, ArrowUp } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { envConfig } from '../config/env';
-import { prefersReducedMotion } from '../config/animation';
 
 export const Footer: React.FC = () => {
   const { colors } = useTheme();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
 
   return (

@@ -8,7 +8,6 @@ import { SERVICES, STUDENT_SERVICES, calcBill, formatLKR, formatDays, formatAddo
 import type { Plan } from '../data/pricing';
 import './PricingPage.css';
 import { envConfig } from '../config/env';
-import { ANIMATION_CONFIG, prefersReducedMotion } from '../config/animation';
 
 import imgAiml from '../assets/ai.png';
 import imgIot from '../assets/iot.png';
@@ -53,11 +52,7 @@ const EMPTY_DRAFT = {
   errors: {} as Errors,
 };
 
-const stepMotionStyle = {
-  '--wz-step-duration': ANIMATION_CONFIG.duration.entranceMs + 'ms',
-  '--wz-step-easing': ANIMATION_CONFIG.easing.smooth,
-  '--wz-step-distance': ANIMATION_CONFIG.distance.entranceY + 'px',
-} as React.CSSProperties;
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function PricingPage() {
   const { colors } = useTheme();
@@ -382,7 +377,7 @@ export default function PricingPage() {
 
       
 
-      <main id="main" className="premium-section pricing-page-main" style={{ ...stepMotionStyle, flex: 1, paddingBottom: '80px' }}>
+      <main id="main" className="premium-section pricing-page-main" style={{ flex: 1, paddingBottom: '80px' }}>
         <div className="container-custom">
           <div className="wz-header-row">
             <div className="wz-head">

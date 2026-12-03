@@ -23,8 +23,11 @@
 .pentagon-node:focus-visible{filter:drop-shadow(0 0 5px var(--color-primary)) drop-shadow(0 0 2px var(--color-primary))}
 .pentagon-node:focus-visible .pentagon-face{background:white}
 .pentagon-panel[hidden]{display:none!important}
-.pentagon-panel:not([hidden]){animation:pentagon-detail-in .35s cubic-bezier(.22,1,.36,1)}
+.pentagon-panel:not([hidden]){animation:none}
 .pentagon-showcase .service-card,.pentagon-showcase .concept-project{display:flex!important;flex-direction:column!important;width:100%;padding:22px!important;gap:0!important;grid-column:auto;border-color:var(--color-border-glow);overflow:hidden!important}
+@media(min-width:768px){
+  .pentagon-showcase .service-card,.pentagon-showcase .concept-project{transform:none!important}
+}
 .pentagon-showcase .service-card>.service-art{width:calc(100% + 44px)!important;height:190px!important;flex:0 0 190px;max-height:none;margin:-22px -22px 18px!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;grid-column:auto;grid-row:auto}
 .pentagon-showcase .service-card>div,.pentagon-showcase .service-card>button{grid-column:auto}
 .pentagon-showcase .service-card>button{margin-top:auto!important}
