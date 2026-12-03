@@ -5,7 +5,7 @@
   position: fixed;
   inset-inline-end: max(var(--floating-edge), env(safe-area-inset-right));
   bottom: max(var(--floating-bottom, var(--floating-edge)), env(safe-area-inset-bottom));
-  z-index: 60;
+  z-index: 9999;
   display: flex;
   align-items: center;
   gap: 12px;

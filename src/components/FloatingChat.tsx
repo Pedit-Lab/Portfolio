@@ -47,7 +47,6 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   const panelId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -58,7 +57,6 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
 
   useEffect(() => {
     if (!isOpen) return;
-    closeRef.current?.focus({ preventScroll: true });
 
     const dismissOutside = (event: MouseEvent) => {
       const path = event.composedPath();
@@ -189,7 +187,6 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
             </div>
 
             <button
-              ref={closeRef}
               type="button"
               onClick={closeChat}
               className="close-btn"

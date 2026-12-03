@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useLocation, useSearchParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import { useTheme } from '../context/ThemeContext';
 import { Navbar } from '../components/Navbar';
@@ -44,71 +44,44 @@ type Errors = { name?: string; email?: string; phone?: string; figmaUrl?: string
 
 type Step = 1 | 2 | 3 | 4;
 
-const EMPTY_DRAFT = {
-  planId: 'standard',
-  qtyMap: {} as Record<string, number>,
-  formData: { name: '', email: '', phone: '', notes: '', figmaUrl: '' },
-  projectDocument: null as File | null,
-  errors: {} as Errors,
-};
-
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function PricingPage() {
-  const { colors } = useTheme();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const isStudentPricing = searchParams.get('audience') === 'student';
   const pricingServices = isStudentPricing ? STUDENT_SERVICES : SERVICES;
-  const pricingCategories = isStudentPricing ? STUDENT_CATEGORIES : CATEGORIES;
   const urlService = searchParams.get('service');
-  const serviceId = pricingServices.some((s) => s.id === urlService) ? urlService : null;
-  const draftKey = (isStudentPricing ? 'student:' : 'business:') + (serviceId ?? '');
-  const [drafts, setDrafts] = useState<Record<string, typeof EMPTY_DRAFT>>({});
-  const { planId, qtyMap, formData, projectDocument, errors } = drafts[draftKey] ?? EMPTY_DRAFT;
+  const initialServiceId = pricingServices.some((service) => service.id === urlService) ? urlService : null;
 
-  const [completedLocation, setCompletedLocation] = useState<string | null>(null);
+  return <PricingFlow
+    key={(isStudentPricing ? 'student:' : 'business:') + (initialServiceId ?? '')}
+    isStudentPricing={isStudentPricing}
+    initialServiceId={initialServiceId}
+  />;
+}
+
+function PricingFlow({ isStudentPricing, initialServiceId }: {
+  isStudentPricing: boolean;
+  initialServiceId: string | null;
+}) {
+  const { colors } = useTheme();
+  const pricingServices = isStudentPricing ? STUDENT_SERVICES : SERVICES;
+  const pricingCategories = isStudentPricing ? STUDENT_CATEGORIES : CATEGORIES;
+
+  const [step, setStep] = useState<Step>(initialServiceId ? 2 : 1);
+  const [serviceId, setServiceId] = useState(initialServiceId);
+  const [planId, setPlanId] = useState('standard');
+  const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
+  const [projectDocument, setProjectDocument] = useState<File | null>(null);
+  const [errors, setErrors] = useState<Errors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderRef, setOrderRef] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
-  const summaryDetails = useRef<HTMLDetailsElement>(null);
 
-  const requestedStep = searchParams.get('step');
-  const step: Step = !serviceId || requestedStep === '1' ? 1
-    : requestedStep === '3' && drafts[draftKey]
-      ? (completedLocation === location.key ? 4 : 3)
-      : 2;
-
-  const updateDraft = (update: (draft: typeof EMPTY_DRAFT) => typeof EMPTY_DRAFT) => {
-    setDrafts((prev) => ({ ...prev, [draftKey]: update(prev[draftKey] ?? EMPTY_DRAFT) }));
-  };
-  const setFormData = (value: typeof EMPTY_DRAFT.formData) => updateDraft((draft) => ({ ...draft, formData: value }));
-  const setProjectDocument = (value: File | null) => updateDraft((draft) => ({ ...draft, projectDocument: value }));
-  const setErrors = (value: Errors) => updateDraft((draft) => ({ ...draft, errors: value }));
-
-  const setStep = (next: Step) => {
-    if (next === 4) {
-      setCompletedLocation(location.key);
-      return;
-    }
-    if (next === 3) updateDraft((draft) => draft);
-    const params = new URLSearchParams(searchParams);
-    params.set('step', String(next));
-    setSearchParams(params);
-  };
-
-  const displayedServiceId = step === 1 ? null : serviceId;
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
-  }, [step, displayedServiceId, isStudentPricing]);
-
-  const reviewOrder = () => {
-    const details = summaryDetails.current;
-    if (!details) return;
-    details.open = true;
-    details.querySelector('summary')?.focus({ preventScroll: true });
-    details.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
-  };
+  }, [step]);
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
   const plan: Plan | null = service ? service.plans.find((p) => p.id === planId) ?? service.plans[1] : null;
@@ -119,27 +92,28 @@ export default function PricingPage() {
 
   // Handlers
   const handleSelectService = (id: string) => {
-    if (id === serviceId) return;
-    const params = new URLSearchParams(searchParams);
-    params.set('service', id);
-    params.set('step', '1');
-    setSearchParams(params, { replace: true });
+    if (id !== serviceId) {
+      setServiceId(id);
+      setPlanId('standard');
+      setQtyMap({});
+    }
   };
 
   const handleSelectPlan = (p: Plan) => {
-    updateDraft((draft) => {
+    setPlanId(p.id);
+    setQtyMap((prev) => {
       const next: Record<string, number> = {};
       service?.addons.forEach((addon) => {
         const oldIncluded = getIncludedQty(plan, addon.id);
         const newIncluded = getIncludedQty(p, addon.id);
-        const current = draft.qtyMap[addon.id] ?? oldIncluded;
+        const current = prev[addon.id] !== undefined ? prev[addon.id] : oldIncluded;
         const extra = Math.max(0, current - oldIncluded);
         next[addon.id] = newIncluded + extra;
       });
       if (next.express && next.express > p.days - 1) {
         next.express = Math.max(p.days - 1, 0);
       }
-      return { ...draft, planId: p.id, qtyMap: next };
+      return next;
     });
   };
 
@@ -147,10 +121,10 @@ export default function PricingPage() {
     if (!plan || !service) return;
     const min = getIncludedQty(plan, addonId);
     const max = addonId === 'express' ? Math.max(plan.days - 1, 0) : min + MAX_ADDON_QTY;
-    updateDraft((draft) => {
-      const current = draft.qtyMap[addonId] ?? min;
+    setQtyMap((prev) => {
+      const current = prev[addonId] ?? min;
       const nextVal = Math.min(max, Math.max(min, current + delta));
-      return { ...draft, qtyMap: { ...draft.qtyMap, [addonId]: nextVal } };
+      return { ...prev, [addonId]: nextVal };
     });
   };
 
@@ -243,16 +217,13 @@ export default function PricingPage() {
   };
 
   const startNewOrder = () => {
-    setDrafts((prev) => {
-      const next = { ...prev };
-      delete next[draftKey];
-      return next;
-    });
-    setCompletedLocation(null);
-    const params = new URLSearchParams(searchParams);
-    params.delete('service');
-    params.delete('step');
-    setSearchParams(params, { replace: true });
+    setStep(1);
+    setServiceId(null);
+    setPlanId('standard');
+    setQtyMap({});
+    setFormData({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
+    setProjectDocument(null);
+    setErrors({});
     setOrderRef('');
     setWhatsappUrl('');
   };
@@ -286,7 +257,7 @@ export default function PricingPage() {
 
   const renderOrderSummary = () =>
     service && plan && bill ? (
-      <div className="glass-card wz-panel wz-step-summary">
+      <div className="glass-card wz-panel" style={{ position: 'sticky', top: '24px' }}>
         <h3 className="wz-title">Order Summary</h3>
 
         <div className="wz-sum-service">
@@ -295,6 +266,18 @@ export default function PricingPage() {
             <div style={{ fontWeight: 700, color: colors.textPrimary, fontSize: '0.95rem' }}>{service.name}</div>
             <div style={{ fontSize: '0.78rem', color: colors.textSecondary }}>{plan.name} plan</div>
           </div>
+        </div>
+
+        <div className="wz-sum-lines">
+          {bill.lines.map((l, i) => (
+            <div key={i} className="wz-sum-row">
+              <span>{l.label}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>{formatLKR(l.amount)}</span>
+            </div>
+          ))}
+          {bill.lines.length === 1 && (
+            <div style={{ fontSize: '0.78rem', color: colors.textMuted }}>No add-ons selected</div>
+          )}
         </div>
 
         <div className="wz-sum-total">
@@ -309,20 +292,6 @@ export default function PricingPage() {
             </span>
           </div>
         </div>
-        <details className="wz-summary-details" ref={summaryDetails}>
-          <summary>Review order details</summary>
-          <div className="wz-sum-lines">
-            {bill.lines.map((l, i) => (
-              <div key={i} className="wz-sum-row">
-                <span>{l.label}</span>
-                <span style={{ whiteSpace: 'nowrap' }}>{formatLKR(l.amount)}</span>
-              </div>
-            ))}
-            {bill.lines.length === 1 && (
-              <div style={{ fontSize: '0.78rem', color: colors.textMuted }}>No add-ons selected</div>
-            )}
-          </div>
-        </details>
       </div>
     ) : null;
 
@@ -453,11 +422,8 @@ export default function PricingPage() {
 
           {/* STEP 2: PLAN + ADD-ONS */}
           {step === 2 && service && plan && bill && (
-            <div key="step2" className="wz-view wz-plan-step">
+            <div key="step2" className="wz-view">
               <div className="wz-split-layout">
-                <aside className="wz-order-summary-side" aria-label="Order summary">
-                  {renderOrderSummary()}
-                </aside>
                 <div className="wz-split-left">
                   {service.id === 'iot' && (
                     <div className="wz-iot-notice" style={{
@@ -564,6 +530,9 @@ export default function PricingPage() {
                     </div>
                   </div>
                 </div>
+                <aside className="wz-order-summary-side" aria-label="Order summary">
+                  {renderOrderSummary()}
+                </aside>
               </div>
 
               <div className="wz-bar">
@@ -574,7 +543,6 @@ export default function PricingPage() {
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
                 <div className="wz-bar-actions">
-                  <button type="button" className="btn-secondary wz-review-button" onClick={reviewOrder}>Review order</button>
                   <button className="btn-secondary" onClick={() => setStep(1)} style={{ padding: '12px 22px' }}>
                     ← Back
                   </button>

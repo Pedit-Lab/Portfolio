@@ -189,25 +189,9 @@
 .wz-qty span { min-width: 24px; text-align: center; font-size: 0.95rem; font-weight: 700; color: var(--color-text-primary); }
 
 /* Step 2 uses the document scroll. */
-.wz-split-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 28%);
-  grid-template-areas: "options summary";
-  gap: 22px;
-  align-items: start;
-}
-.wz-split-left { grid-area: options; display: grid; gap: 20px; min-width: 0; }
-.wz-order-summary-side { grid-area: summary; position: sticky; top: 110px; min-width: 0; }
-.wz-step-summary { padding: clamp(14px, 1.5vw, 22px); }
-.wz-step-summary .wz-sum-total { margin-top: 0; padding-top: 12px; }
-.wz-step-summary .wz-sum-total > div:last-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-.wz-step-summary .wz-sum-total > div:last-child > span:last-child { font-size: clamp(1.32rem, 2vw, 1.65rem) !important; }
-.wz-summary-details { padding-top: 8px; margin-top: 10px; border-top: 1px solid var(--color-border-color); scroll-margin-top: 104px; }
-.wz-summary-details > summary { min-height: 44px; padding-block: 12px; color: var(--color-primary); font-size: .85rem; font-weight: 700; cursor: pointer; }
-.wz-summary-details .wz-sum-lines { padding-block: 5px 2px; }
-.wz-summary-details .wz-sum-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.wz-plan-step .wz-bar { position: static; margin-top: 20px; }
-.wz-review-button { display: none; }
+.wz-split-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.wz-split-left { display: grid; gap: 20px; min-width: 0; }
+.wz-order-summary-side { min-width: 0; }
 .wz-file-selection { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .wz-file-selection span { min-width: 0; overflow-wrap: anywhere; font-size: .8rem; }
 
@@ -374,6 +358,7 @@
 /* Compact desktop/laptop widths at 100% zoom. */
 @media (max-width: 1200px) {
   .wz-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wz-split-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
   .wz-checkout-layout { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 20px; }
 }
 
@@ -385,9 +370,6 @@
   }
   .wz-services  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wz-checkout-layout, .wz-split-layout { grid-template-columns: minmax(0, 1fr); }
-  .wz-split-layout { grid-template-areas: "summary" "options"; gap: 16px; }
-  .wz-order-summary-side { position: static; }
-  .wz-review-button { display: inline-flex; }
 }
 
 /* ─── MOBILE (≤ 640px) ─────────────────────────────────────── */
@@ -481,6 +463,8 @@
   .wz-features { gap: 7px; margin: 12px 0 16px; }
   .wz-features li { font-size: 0.8rem; }
 
+  .wz-order-summary-side { display: none; }
+
   /* Step 2 – IoT notice */
   .wz-iot-notice { flex-wrap: wrap; }
 
@@ -532,8 +516,6 @@
   .wz-bar-info strong { font-size: 1.05rem; }
   .wz-bar-actions { width: 100%; margin-left: 0; }
   .wz-bar-actions button { flex: 1; }
-  .wz-plan-step .wz-bar-actions { flex-wrap: wrap; }
-  .wz-plan-step .wz-review-button { flex-basis: 100%; }
 
   /* Step 4 – Success screen */
   .wz-success { padding: 24px 20px; }

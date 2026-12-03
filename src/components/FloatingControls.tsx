@@ -25,8 +25,10 @@ export function FloatingControls() {
     const viewport = window.visualViewport;
     const header = document.querySelector<HTMLElement>('.premium-header');
     const main = document.querySelector('main');
-    const pricingView = main?.querySelector('.wz-view');
-    const obstacles = [...document.querySelectorAll<HTMLElement>('.wz-bar, .footer-bottom')];
+    const pricingContent = pathname === '/pricing' ? main?.querySelector('.container-custom') : null;
+    const footer = document.querySelector<HTMLElement>('.footer-bottom');
+    let pricingView: Element | null = null;
+    let pricingBar: HTMLElement | null = null;
     let frame = 0;
 
     const update = () => {
@@ -46,11 +48,11 @@ export function FloatingControls() {
       const pricingViewMoving = pricingView?.getAnimations()
         .some(animation => animation.pending || animation.playState === 'running');
 
-      const boxes = obstacles.map(element => ({
+      const boxes = [pricingBar, footer].flatMap(element => element ? [{
         box: element.getBoundingClientRect(),
-        clearance: CLEARANCE_PX + (pricingViewMoving && pricingView?.contains(element)
+        clearance: CLEARANCE_PX + (pricingViewMoving && element === pricingBar
           ? PRICING_TRANSITION_CLEARANCE_PX : 0),
-      })).sort((a, b) => b.box.bottom - a.box.bottom);
+      }] : []).sort((a, b) => b.box.bottom - a.box.bottom);
       for (const { box, clearance } of boxes) {
         if (!box.width || !box.height || box.left >= row.right || box.right <= left) continue;
         if (box.top >= bottom + clearance || box.bottom + clearance <= Math.max(top, bottom - stackHeight)) continue;
@@ -76,15 +78,34 @@ export function FloatingControls() {
       if (!frame) frame = requestAnimationFrame(update);
     };
     const observer = new ResizeObserver(schedule);
-    for (const element of [header, main, ...obstacles]) {
+    for (const element of [header, main, footer]) {
       if (element) observer.observe(element);
+    }
+
+    // A local pricing step can replace the action bar without a route change.
+    const readPricingStep = () => {
+      const nextView = pricingContent?.querySelector('.wz-view') ?? null;
+      const nextBar = nextView?.querySelector<HTMLElement>('.wz-bar') ?? null;
+      if (nextView === pricingView && nextBar === pricingBar) return;
+      if (pricingBar) observer.unobserve(pricingBar);
+      pricingView = nextView;
+      pricingBar = nextBar;
+      if (pricingBar) observer.observe(pricingBar);
+      cancelAnimationFrame(frame);
+      update();
+    };
+    const pricingObserver = pricingContent ? new MutationObserver(readPricingStep) : null;
+    if (pricingContent) {
+      pricingObserver?.observe(pricingContent, { childList: true, subtree: true });
+      readPricingStep();
     }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     viewport?.addEventListener('resize', schedule);
     viewport?.addEventListener('scroll', schedule);
-    update();
+    if (!frame) update();
     return () => {
+      pricingObserver?.disconnect();
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
