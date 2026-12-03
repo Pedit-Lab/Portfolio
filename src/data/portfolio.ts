@@ -20,14 +20,14 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'design', category: 'Design', weight: 10,
-    title: 'Good ideas. Beautifully clear.',
+    title: 'User interfaces and visual identities.',
     summary: 'UI/UX and graphic design that give your product a consistent identity and make every interaction feel considered.',
     deliverables: ['User journeys & interface design', 'Interactive prototypes & design systems', 'Brand identity & graphic assets'],
     tools: ['Figma', 'UI/UX', 'Brand design'],
   },
   {
     id: 'cloud', category: 'Cloud', weight: 20,
-    title: 'A foundation built to grow.',
+    title: 'Cloud infrastructure that scales.',
     summary: 'Reliable infrastructure, secure backends, and sensible deployment pipelines that keep your software moving.',
     deliverables: ['Cloud architecture & application hosting', 'Managed databases & secure APIs', 'CI/CD, observability & infrastructure automation'],
     tools: ['AWS', 'GCP', 'Docker', 'MongoDB'],
@@ -41,7 +41,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'ai', category: 'AI', weight: 20,
-    title: 'Intelligence with a purpose.',
+    title: 'AI for everyday workflows.',
     summary: 'AI features built around real tasks: finding answers, processing documents, discovering patterns, and reducing repetitive work.',
     deliverables: ['AI assistants & knowledge search', 'Document processing & workflow automation', 'Predictive analytics & computer vision'],
     tools: ['Python', 'LLM APIs', 'PyTorch', 'RAG'],

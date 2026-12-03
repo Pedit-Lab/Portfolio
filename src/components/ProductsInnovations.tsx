@@ -27,7 +27,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   const products: InnovationProduct[] = [
   {
     "id": "software",
-    "name": "BizFlow \u2014 Business Operations",
+    "name": "BizFlow (Business Operations)",
     "tagline": "One workspace for orders, inventory, and customer accounts",
     "category": "Software Development",
     "description": "One workspace for small teams to manage orders, inventory, customers, and reports.",
@@ -49,7 +49,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   },
   {
     "id": "ai",
-    "name": "DocPilot \u2014 Document Assistant",
+    "name": "DocPilot (Document Assistant)",
     "tagline": "Turn business documents into useful answers",
     "category": "AI",
     "description": "Search business documents, ask questions, and verify answers against their sources.",
@@ -70,7 +70,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   },
   {
     "id": "cloud",
-    "name": "DeployDock \u2014 Cloud Delivery",
+    "name": "DeployDock (Cloud Delivery)",
     "tagline": "A clear path from commit to deployment",
     "category": "Cloud",
     "description": "A repeatable cloud workflow for testing, deploying, monitoring, and backing up web apps.",
@@ -91,7 +91,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   },
   {
     "id": "iot",
-    "name": "GrowSense \u2014 Smart Greenhouse",
+    "name": "GrowSense (Smart Greenhouse)",
     "tagline": "Make growing conditions visible",
     "category": "IoT",
     "description": "Live greenhouse readings, alerts, device status, and remote irrigation controls.",
@@ -112,7 +112,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   },
   {
     "id": "design",
-    "name": "CarePath \u2014 Appointment Experience",
+    "name": "CarePath (Appointment Experience)",
     "tagline": "A simpler booking journey",
     "category": "UI/UX & Design",
     "description": "A sample clinic booking experience with user journeys, accessible screens, and a consistent visual identity.",
@@ -200,7 +200,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
                     width="1200"
                     height="760"
                     src={prod.image}
-                    alt={`${prod.name} — illustrative interface concept`}
+                    alt={`Illustrative interface for ${prod.name}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   <div

@@ -569,8 +569,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                         id="co-name"
                         type="text"
                         placeholder={isStudentPricing
-                          ? 'e.g. Kamal Perera - University of Moratuwa'
-                          : 'e.g. Kamal Perera - Acme Technologies'}
+                          ? 'e.g. Kamal Perera, University of Moratuwa'
+                          : 'e.g. Kamal Perera, Acme Technologies'}
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         className={`input-field ${errors.name ? 'invalid' : ''}`}

@@ -12,7 +12,7 @@ export const ContactSection: React.FC = () => {
     email: '',
     phone: '',
     service: 'Custom Software Development',
-    budget: '$5,000 - $15,000',
+    budget: '$5,000 to $15,000',
     message: '',
   });
 
@@ -56,7 +56,7 @@ export const ContactSection: React.FC = () => {
       setSubmitted(true);
       setFormData({
         name: '', email: '', phone: '', service: 'Custom Software Development',
-        budget: '$5,000 - $15,000', message: '',
+        budget: '$5,000 to $15,000', message: '',
       });
     } catch (error) {
       console.error('Contact email failed:', error);
@@ -422,8 +422,8 @@ export const ContactSection: React.FC = () => {
                       onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                     >
                       <option value="Under $5,000">Under $5,000</option>
-                      <option value="$5,000 - $15,000">$5,000 - $15,000</option>
-                      <option value="$15,000 - $50,000">$15,000 - $50,000</option>
+                      <option value="$5,000 to $15,000">$5,000 to $15,000</option>
+                      <option value="$15,000 to $50,000">$15,000 to $50,000</option>
                       <option value="$50,000+">$50,000 Enterprise</option>
                     </select>
                   </div>

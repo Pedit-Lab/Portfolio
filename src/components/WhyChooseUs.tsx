@@ -21,7 +21,7 @@ export const WhyChooseUs: React.FC = () => {
     {
       icon: <TrendingUp size={32} color={colors.accentPurple} />,
       title: 'Scalable Architecture',
-      subtitle: 'Built for Exponential Growth',
+      subtitle: 'Handles Rapid Growth',
       description:
         'Flexible architecture keeps your product fast and dependable as users and data grow.',
       badge: 'Zero Bottlenecks',

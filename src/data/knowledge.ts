@@ -20,7 +20,7 @@ export interface KnowledgeChunk {
 function fromCapabilities(): KnowledgeChunk[] {
   return capabilities.map((c) => ({
     id: `cap-${c.id}`,
-    title: `${c.category} Engineering - ${c.title}`,
+    title: `${c.category} Engineering: ${c.title}`,
     text: `${c.summary} Deliverables: ${c.deliverables.join(', ')}. Tech stack: ${c.tools.join(', ')}.`,
     keywords: [c.category.toLowerCase(), ...c.tools.map((t) => t.toLowerCase())],
   }));
@@ -41,11 +41,11 @@ const manualChunks: KnowledgeChunk[] = [
     title: 'Client Reviews, Testimonials & Track Record',
     text: `PEDIT Lab has delivered over 125+ completed projects for 48+ active clients across 15+ countries globally (including USA, Germany, Japan, Sri Lanka, UK, Australia, Singapore, UAE) and synced over 10,000+ IoT devices.
 Real client reviews & ratings (5/5 Stars):
-- "PEDIT Lab turned our automation hardware into a reliable real-time cloud dashboard." — Marcus Vance (CTO, OmniScale Systems, USA)
-- "The application was fast, responsive, and better than we expected. Outstanding engineering." — Elena Rostova (Head of Product, CyberVantage Tech, Germany)
-- "A rare team that understands both connected hardware and scalable cloud systems." — Kavinda Perera (Director of Innovation, SmartGrid IoT, Sri Lanka)
-- "Their cloud deployment and API architecture reduced our data latency by over 60%." — David Miller (VP of Engineering, CloudCore Labs, Australia)
-- "Intuitive UI and clean modular code. They delivered ahead of schedule with zero friction." — Sarah Jenkins (Lead Designer, NovaDesign Studios, UK)`,
+- "PEDIT Lab turned our automation hardware into a reliable real-time cloud dashboard." (Marcus Vance, CTO, OmniScale Systems, USA)
+- "The application was fast, responsive, and better than we expected. Outstanding engineering." (Elena Rostova, Head of Product, CyberVantage Tech, Germany)
+- "A rare team that understands both connected hardware and scalable cloud systems." (Kavinda Perera, Director of Innovation, SmartGrid IoT, Sri Lanka)
+- "Their cloud deployment and API architecture reduced our data latency by over 60%." (David Miller, VP of Engineering, CloudCore Labs, Australia)
+- "Intuitive UI and clean modular code. They delivered ahead of schedule with zero friction." (Sarah Jenkins, Lead Designer, NovaDesign Studios, UK)`,
     keywords: ['review', 'reviews', 'testimonial', 'testimonials', 'rating', 'ratings', 'feedback', 'client review', 'clients', 'track record', 'reputation', 'past clients'],
     action: { label: '⭐ View Client Reviews', type: 'scroll', target: 'impact' },
   },
@@ -80,7 +80,7 @@ Featured in-house products & past innovations:
   {
     id: 'student-support-packages',
     title: 'University Student Project Support & Packages',
-    text: 'PEDIT Lab offers dedicated University Project Support and student-friendly pricing packages. Support areas include: 1) Topic & Project Planning (scope review, roadmap, proposals), 2) Software Development (web, mobile, APIs, testing, debugging), 3) AI & Data Projects (ML, GenAI, analytics, models), 4) Embedded & IoT (Arduino, ESP32, sensors, MQTT), 5) Cloud & Databases (architecture, hosting, deployment), 6) Documentation & Presentation (reports, slides, presentation coaching), and 7) Research Support & Viva Preparation (mock viva, demo sessions, thesis/paper methodology). We mentor and guide students so they understand and submit their own academic work with confidence. Visitors can explore student pricing and packages directly on the pricing page.',
+    text: 'PEDIT Lab offers University Project Support and pricing packages for students. Support areas include: 1) Topic & Project Planning (scope review, roadmap, proposals), 2) Software Development (web, mobile, APIs, testing, debugging), 3) AI & Data Projects (ML, GenAI, analytics, models), 4) Embedded & IoT (Arduino, ESP32, sensors, MQTT), 5) Cloud & Databases (architecture, hosting, deployment), 6) Documentation & Presentation (reports, slides, presentation coaching), and 7) Research Support & Viva Preparation (mock viva, demo sessions, thesis/paper methodology). We help students understand their work and submit it themselves. Student packages are listed on the pricing page.',
     keywords: ['student', 'students', 'university', 'undergraduate', 'academic', 'final year', 'fyp', 'viva', 'assignment', 'research', 'thesis', 'student pricing'],
     action: { label: '🎓 View Student Packages', type: 'navigate', target: '/pricing?audience=student' },
   },

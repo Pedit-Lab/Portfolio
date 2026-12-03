@@ -107,7 +107,7 @@ export const AboutUs: React.FC = () => {
                   marginBottom: '14px',
                 }}
               >
-                PEDIT Lab is an innovation-driven software engineering and digital product studio. We transform complex business challenges into reliable, high-performance digital solutions—guiding projects seamlessly from initial concept and architecture to production launch.
+                PEDIT Lab is a software engineering and digital product studio. We solve complex business problems with reliable, high-performance software, from initial concept and architecture to production launch.
               </p>
               <p
                 style={{
@@ -117,7 +117,7 @@ export const AboutUs: React.FC = () => {
                   marginBottom: '18px',
                 }}
               >
-                Combining full-stack web and mobile engineering, practical artificial intelligence, cloud architectures, and connected IoT systems, our multidisciplinary team empowers ambitious startups and established businesses with scalable technology that drives tangible impact.
+                Our team builds scalable software for startups and established businesses. We work across full-stack web and mobile engineering, applied AI, cloud architecture, and connected IoT systems.
               </p>
 
               {/* Core Strengths Badges */}

@@ -36,9 +36,9 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       title: 'Cloud Infrastructure & Backend Services',
       category: 'Cloud Systems',
       description:
-        'Secure cloud hosting, microservices, databases, and automated deployments built for extreme scale.',
+        'Secure cloud hosting, microservices, databases, and automated deployments for large workloads.',
       detailedOverview:
-        'We engineer robust, enterprise-grade cloud ecosystems and scalable backend architectures. From containerized microservices orchestrated via Kubernetes to low-latency serverless workflows and distributed SQL/NoSQL databases, our cloud solutions guarantee high availability, resilient failover, and automated self-healing.',
+        'We build enterprise cloud platforms and scalable backends with Kubernetes microservices, low-latency serverless workflows, and distributed SQL and NoSQL databases. Our cloud systems guarantee high availability and include failover and automatic recovery.',
       technologies: [
         'AWS Cloud',
         'Google Cloud (GCP)',
@@ -83,7 +83,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       description:
         'Custom web apps, SaaS products, portals, and business tools shaped precisely around your workflow.',
       detailedOverview:
-        'We develop scalable, full-stack digital products engineered with modern frameworks, modular architectures, and clean code principles. Whether building a complex multi-tenant SaaS application, internal operations tool, or customer-facing digital experience, our software is built for lightning-fast responsiveness, frictionless usability, and rapid scaling.',
+        'We build full-stack software with modern frameworks and modular, maintainable code. Our multi-tenant SaaS apps, internal tools, and customer-facing products are fast, easy to use, and designed to scale quickly.',
       technologies: [
         'React / Next.js',
         'TypeScript',
@@ -101,7 +101,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       keyFeatures: [
         'End-to-end full-stack development from architecture to production release',
         'Multi-tenant SaaS architectures with tiered billing & granular role permissions',
-        'Lightning-fast reactive frontend interfaces with server-side rendering (SSR)',
+        'Fast, reactive frontends with server-side rendering (SSR)',
         'High-throughput RESTful and GraphQL backend APIs',
         'Real-time collaborative workflows and WebSocket state synchronization',
         'Strict type-safety, component modularity, and automated end-to-end testing',
@@ -171,9 +171,9 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       title: 'AI & Machine Learning Integration',
       category: 'Artificial Intelligence',
       description:
-        'AI assistants, LLMs, and automation that reduce repetitive work and unlock useful insights.',
+        'AI assistants, LLMs, and automation that reduce repetitive work and help teams make sense of their data.',
       detailedOverview:
-        'We turn cutting-edge artificial intelligence into high-ROI business applications. From Retrieval-Augmented Generation (RAG) knowledge systems that answer complex internal inquiries to automated document processing, real-time image recognition, and predictive machine learning models, we integrate AI directly into your existing workflow.',
+        'We add AI to existing business workflows. Examples include Retrieval-Augmented Generation (RAG) systems that answer internal questions, automated document processing, real-time image recognition, and predictive machine learning models.',
       technologies: [
         'Python AI Stack',
         'PyTorch & TensorFlow',
@@ -216,9 +216,9 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       title: 'UI/UX & Graphic Design',
       category: 'Design',
       description:
-        'Intuitive interfaces, design systems, and brand visuals that make products effortless to use.',
+        'Interfaces, design systems, and brand visuals that make products easy to use.',
       detailedOverview:
-        'Great software begins with human-centered product design. We research user journeys, craft wireframes and clickable high-fidelity prototypes, and establish scalable design systems. Every interaction, typeface, and color palette is intentionally chosen to make your digital product feel effortless, premium, and memorable.',
+        'We study how people use your product, then create wireframes, clickable high-fidelity prototypes, and design systems that can grow with it. We choose interactions, typography, and colors to make the product easy to use and give it a distinct look.',
       technologies: [
         'Figma UI/UX',
         'FigJam User Journey Mapping',
