@@ -9,7 +9,7 @@
       if (/^\/pricing\/?$/.test(location.pathname)) {
         const params = new URLSearchParams(location.search);
         const urls = ['/visuals/bot-sleep.webp'];
-        if (!params.get('service') || params.get('step') === '1') {
+        if (!params.get('service')) {
           urls.push('/visuals/pricing-software.webp');
         }
         for (const url of urls) {
