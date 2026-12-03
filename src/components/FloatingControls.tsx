@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -19,12 +19,13 @@ export function FloatingControls() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const { pathname, search } = useLocation();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dock = dockRef.current;
     if (!dock) return;
     const viewport = window.visualViewport;
     const header = document.querySelector<HTMLElement>('.premium-header');
     const main = document.querySelector('main');
+    const pricingView = main?.querySelector('.wz-view');
     const obstacles = [...document.querySelectorAll<HTMLElement>('.wz-bar, .footer-bottom')];
     let frame = 0;
 
@@ -42,23 +43,33 @@ export function FloatingControls() {
       const panelHeight = Number.parseFloat(style.getPropertyValue('--floating-panel-height'));
       const left = isChatOpen ? Math.min(row.left, row.right - panelWidth) : row.left;
       const stackHeight = row.height + (isChatOpen ? panelHeight + CLEARANCE_PX : 0);
+      const pricingViewMoving = pricingView?.getAnimations()
+        .some(animation => animation.pending || animation.playState === 'running');
 
-      const boxes = obstacles.map((element) => element.getBoundingClientRect())
-        .sort((a, b) => b.bottom - a.bottom);
-      for (const box of boxes) {
+      const boxes = obstacles.map(element => ({
+        box: element.getBoundingClientRect(),
+        clearance: CLEARANCE_PX + (pricingViewMoving && pricingView?.contains(element)
+          ? ANIMATION_CONFIG.distance.entranceY : 0),
+      })).sort((a, b) => b.box.bottom - a.box.bottom);
+      for (const { box, clearance } of boxes) {
         if (!box.width || !box.height || box.left >= row.right || box.right <= left) continue;
-        if (box.top >= bottom + CLEARANCE_PX || box.bottom + CLEARANCE_PX <= Math.max(top, bottom - stackHeight)) continue;
+        if (box.top >= bottom + clearance || box.bottom + clearance <= Math.max(top, bottom - stackHeight)) continue;
 
         // Use the larger clear band when an action bar crosses the open panel.
-        const above = box.top - CLEARANCE_PX - top;
-        const below = bottom - box.bottom - CLEARANCE_PX;
-        if (isChatOpen && below > above && below >= row.height) top = box.bottom + CLEARANCE_PX;
-        else bottom = box.top - CLEARANCE_PX;
+        const above = box.top - clearance - top;
+        const below = bottom - box.bottom - clearance;
+        if (isChatOpen && below > above && below >= row.height) top = box.bottom + clearance;
+        else bottom = box.top - clearance;
       }
 
       bottom = Math.max(top + row.height, bottom);
       dock.style.setProperty('--floating-bottom', `${window.innerHeight - bottom}px`);
       dock.style.setProperty('--floating-panel-space', `${Math.max(0, bottom - row.height - top - CLEARANCE_PX)}px`);
+
+      // The pricing step's entrance moves its action bar without resizing it.
+      if (pricingViewMoving) {
+        frame = requestAnimationFrame(update);
+      }
     };
 
     const schedule = () => {
