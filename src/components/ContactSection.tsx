@@ -106,7 +106,7 @@ export const ContactSection: React.FC = () => {
               marginBottom: '16px',
             }}
           >
-            <span className="flow-heading-line">Contact</span>
+            <span className="flow-heading-line">Contact</span>{' '}
             <span className="flow-heading-line">PEDIT Lab</span>
           </h2>
 
@@ -115,14 +115,7 @@ export const ContactSection: React.FC = () => {
           </p>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr',
-            gap: '48px',
-          }}
-          className="contact-grid"
-        >
+        <div className="contact-grid">
           {/* Contact Information & Cards */}
           <div className="contact-info">
             <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '24px' }}>
@@ -303,7 +296,7 @@ export const ContactSection: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <form onSubmit={handleSubmit}>
                 <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '4px' }}>
                   Send Us a Project Inquiry
                 </h3>
@@ -330,7 +323,7 @@ export const ContactSection: React.FC = () => {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }} className="form-row">
+                <div className="form-row">
                   <div>
                     <label
                       style={{
@@ -375,7 +368,7 @@ export const ContactSection: React.FC = () => {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }} className="form-row">
+                <div className="form-row">
                   <div>
                     <label
                       style={{
@@ -442,7 +435,7 @@ export const ContactSection: React.FC = () => {
                     Project Description & Requirements *
                   </label>
                   <textarea
-                    rows={4}
+                    rows={3}
                     required
                     placeholder="Tell us about your software requirements, design needs, cloud goals, IoT use case, or AI workflow..."
                     className="input-field"
@@ -480,19 +473,6 @@ export const ContactSection: React.FC = () => {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (min-width: 992px) {
-          .contact-grid {
-            grid-template-columns: 0.9fr 1.1fr !important;
-          }
-        }
-        @media (max-width: 600px) {
-          .form-row {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </section>
   );
 };
