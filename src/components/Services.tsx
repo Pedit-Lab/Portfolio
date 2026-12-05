@@ -1,8 +1,11 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { PentagonShowcase } from './PentagonShowcase';
 import { Cloud, Globe, Cpu, Brain, ArrowUpRight, Layers, Palette } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+
+const SERVICES_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface ServiceSpecification {
   label: string;
@@ -20,6 +23,7 @@ export interface ServiceDetail {
   deliverables: string[];
   specifications: ServiceSpecification[];
   image: string;
+  imagePosition?: string;
   icon: React.ReactNode;
 }
 
@@ -29,6 +33,77 @@ interface ServicesProps {
 
 export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
   const { colors } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const [hasEntered, setHasEntered] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const intro = introRef.current;
+    if (!section || !intro) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+
+    const updateHeading = () => {
+      frame = 0;
+      if (motionQuery.matches || document.hidden) {
+        intro.style.removeProperty('--services-heading-offset');
+        return;
+      }
+
+      const height = window.innerHeight;
+      const start = height * 0.98;
+      const end = height * 0.48;
+      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
+      const eased = progress * progress * (3 - 2 * progress);
+      const distance = Math.min(64, Math.max(16, window.innerWidth * 0.04));
+      const offset = `${(distance * (1 - eased)).toFixed(2)}px`;
+      intro.style.setProperty('--services-heading-offset', offset);
+    };
+
+    const scheduleHeading = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateHeading);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasEntered(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(section);
+    window.addEventListener('scroll', scheduleHeading, { passive: true });
+    window.addEventListener('resize', scheduleHeading);
+    motionQuery.addEventListener('change', scheduleHeading);
+    document.addEventListener('visibilitychange', scheduleHeading);
+    scheduleHeading();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleHeading);
+      window.removeEventListener('resize', scheduleHeading);
+      motionQuery.removeEventListener('change', scheduleHeading);
+      document.removeEventListener('visibilitychange', scheduleHeading);
+      window.cancelAnimationFrame(frame);
+      intro.style.removeProperty('--services-heading-offset');
+    };
+  }, []);
+
+  const reveal = (delay: number, y = 12, duration = 0.34) => ({
+    initial: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y },
+    animate: hasEntered
+      ? prefersReducedMotion
+        ? { opacity: 1, transition: { duration: 0.25 } }
+        : { opacity: 1, y: 0, transition: { duration, delay, ease: SERVICES_EASE } }
+      : prefersReducedMotion
+        ? { opacity: 0 }
+        : { opacity: 0, y },
+  });
 
   const servicesList: ServiceDetail[] = [
     {
@@ -74,6 +149,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         { label: 'Deployment', value: 'Multi-Region Cloud' },
       ],
       image: '/visuals/service-cloud-photo.webp',
+      imagePosition: '50% center',
       icon: <Cloud size={28} color={colors.primary} />,
     },
     {
@@ -119,6 +195,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         { label: 'Code Quality', value: 'Strict TypeScript + CI' },
       ],
       image: '/visuals/service-software-photo.webp',
+      imagePosition: '24% center',
       icon: <Globe size={28} color={colors.accentCyan} />,
     },
     {
@@ -161,9 +238,10 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         { label: 'Processing', value: 'Dual-Core ESP32 / STM32' },
         { label: 'Connectivity', value: 'Wi-Fi / BLE / LoRaWAN' },
         { label: 'Sleep Current', value: '< 15µA Ultra-Low Power' },
-        { label: 'Reliability', value: 'Hardware Watchdog Timer' },
+        { label: 'Reliability', value: 'Hardware Watchdog' },
       ],
       image: '/visuals/service-iot-photo.webp',
+      imagePosition: '56% center',
       icon: <Cpu size={28} color={colors.accentEmerald} />,
     },
     {
@@ -203,12 +281,13 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         'Model evaluation benchmark reports and inference cost optimization plan',
       ],
       specifications: [
-        { label: 'Response Time', value: '< 1.2s First-Token Stream' },
-        { label: 'Data Privacy', value: 'Zero-Retention / Private VPC' },
-        { label: 'Accuracy', value: 'Evaluated Benchmark Tests' },
+        { label: 'Response Time', value: '< 1.2s First-Token' },
+        { label: 'Data Privacy', value: 'Zero-Retention / VPC' },
+        { label: 'Accuracy', value: 'Evaluated Benchmarks' },
         { label: 'Vector Index', value: 'Sub-10ms Hybrid Search' },
       ],
       image: '/visuals/service-ai-photo.webp',
+      imagePosition: '34% center',
       icon: <Brain size={28} color={colors.accentPurple} />,
     },
     {
@@ -250,16 +329,18 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       specifications: [
         { label: 'Design Tool', value: 'Figma & Design Tokens' },
         { label: 'Accessibility', value: 'WCAG 2.1 AA Compliant' },
-        { label: 'Handoff', value: 'Pixel-Perfect Auto-Layout' },
-        { label: 'Deliverable', value: 'Interactive Cloud Prototype' },
+        { label: 'Handoff', value: 'Auto-Layout Dev Specs' },
+        { label: 'Deliverable', value: 'Interactive Prototypes' },
       ],
       image: '/visuals/service-design-photo.webp',
+      imagePosition: '22% center',
       icon: <Palette size={28} color={colors.accentPurple} />,
     },
   ];
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       className="premium-section services-section"
       style={{
@@ -270,8 +351,9 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       <AnimatedBackground />
       <div className="container-custom">
         {/* Section Header */}
-        <div className="section-intro section-intro-centered">
-          <div
+        <div className="section-intro section-intro-centered" ref={introRef}>
+          <motion.div
+            {...reveal(0, 10, 0.3)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -287,46 +369,96 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
             <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.primary, letterSpacing: '0.5px' }}>
               OUR CORE CAPABILITIES
             </span>
-          </div>
+          </motion.div>
 
-          <h2
-            className="flow-heading"
+          <motion.h2
+            {...reveal(0.08, 12, 0.34)}
+            className="services-heading"
             style={{
-              fontSize: 'clamp(2.2rem, 4vw, 3rem)',
+              fontSize: 'clamp(2rem, 3.2vw, 3.15rem)',
               fontWeight: 800,
               color: colors.textPrimary,
               marginBottom: '16px',
-              lineHeight: 1.2,
+              lineHeight: 1.12,
             }}
           >
-            <span className="flow-heading-line">Software Development</span>
-            <span className="flow-heading-line">&amp; Technology Services</span>
-          </h2>
+            Software Development &amp; Technology Services
+          </motion.h2>
 
-          <p style={{ fontSize: '1.08rem', color: colors.textSecondary, lineHeight: 1.6 }}>
+          <motion.p
+            {...reveal(0.14, 12, 0.34)}
+            className="services-subtitle"
+            style={{ fontSize: '1.08rem', color: colors.textSecondary, lineHeight: 1.6 }}
+          >
             Everything needed to design, build, connect, and grow your digital product.
-          </p>
+          </motion.p>
         </div>
 
-        {/* Software leads, with equal AI / cloud / IoT coverage and compact design support. */}
-        <PentagonShowcase items={[...servicesList].sort((a, b) => ['service-2', 'service-4', 'service-1', 'service-3', 'service-5'].indexOf(a.id) - ['service-2', 'service-4', 'service-1', 'service-3', 'service-5'].indexOf(b.id))} title={service => service.title} label={service => ({ 'service-2': 'Software', 'service-4': 'AI', 'service-1': 'Cloud', 'service-3': 'IoT', 'service-5': 'UI/UX & Design' }[service.id] || service.category)}>
-          {(service) => (
+        {/* Compact left pentagon (10s circular timer) + expanded horizontal split detail card */}
+        <PentagonShowcase
+          variant="horizontal-service"
+          autoAdvanceSeconds={10}
+          items={[...servicesList].sort(
+            (a, b) =>
+              ['service-2', 'service-4', 'service-1', 'service-3', 'service-5'].indexOf(a.id) -
+              ['service-2', 'service-4', 'service-1', 'service-3', 'service-5'].indexOf(b.id)
+          )}
+          title={service => service.title}
+          label={service =>
+            ({
+              'service-2': 'Software',
+              'service-4': 'AI',
+              'service-1': 'Cloud',
+              'service-3': 'IoT',
+              'service-5': 'UI/UX & Design',
+            }[service.id] || service.category)
+          }
+        >
+          {(service, index) => (
             <div
               key={service.id}
               className={`glass-card service-card ${service.id}`}
               style={{
-                padding: '32px',
                 borderRadius: '20px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
                 position: 'relative',
                 overflow: 'hidden',
               }}
             >
-              <img className="service-art" src={service.image} alt={`${service.title} workspace`} loading="lazy" width="1280" height="720" />
-              {/* Top Card Section */}
-              <div>
+              {/* Left Split Panel: Full-height Service Photo with character-safe focal framing */}
+              <div className="service-card-media">
+                <img
+                  className="service-art"
+                  src={service.image}
+                  alt={`${service.title} workspace`}
+                  loading="lazy"
+                  width="1280"
+                  height="720"
+                  style={{ '--media-pos': service.imagePosition ?? 'center' } as React.CSSProperties}
+                />
+                <span className="service-card-media-fade" aria-hidden="true" />
+              </div>
+
+              {/* Right Split Panel: Other Details */}
+              <div className="service-card-body">
+                <div className="service-card-top-meta">
+                  <span
+                    className="service-category-badge"
+                    style={{
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      color: colors.primary,
+                      background: 'rgba(0, 240, 255, 0.1)',
+                      padding: '4px 11px',
+                      borderRadius: '8px',
+                    }}
+                  >
+                    {service.category}
+                  </span>
+                  <span className="service-card-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')} / 05
+                  </span>
+                </div>
+
                 <div className="service-card-heading-row">
                   <div className="service-card-title-line">
                     <div className={`service-card-icon service-icon-motion service-icon-${service.id}`}>
@@ -334,34 +466,22 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                     </div>
                     <h3>{service.title}</h3>
                   </div>
-                  <span
-                    className="service-category-badge"
-                    style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: colors.primary,
-                      background: 'rgba(0, 240, 255, 0.1)',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                    }}
-                  >
-                    {service.category}
-                  </span>
                 </div>
 
                 <p
+                  className="service-card-desc"
                   style={{
                     fontSize: '0.92rem',
                     color: colors.textSecondary,
-                    lineHeight: 1.6,
-                    marginBottom: '24px',
+                    lineHeight: 1.65,
+                    marginBottom: '20px',
                   }}
                 >
                   {service.description}
                 </p>
 
                 {/* Tech Stack Pills */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '24px' }}>
+                <div className="service-card-tech" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
                   {service.technologies.slice(0, 4).map((tech, idx) => (
                     <span
                       key={idx}
@@ -371,8 +491,8 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                         color: colors.textMuted,
                         background: colors.bgTertiary,
                         border: `1px solid ${colors.borderColor}`,
-                        padding: '3px 8px',
-                        borderRadius: '6px',
+                        padding: '4px 9px',
+                        borderRadius: '7px',
                       }}
                     >
                       {tech}
@@ -384,47 +504,58 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                         fontSize: '0.72rem',
                         fontWeight: 600,
                         color: colors.primary,
-                        padding: '3px 6px',
+                        padding: '4px 6px',
                       }}
                     >
                       +{service.technologies.length - 4} more
                     </span>
                   )}
                 </div>
-              </div>
 
-              {/* Card Footer Action */}
-              <button
-                onClick={() => onSelectService(service)}
-                style={{
-                  background: 'transparent',
-                  border: `1px solid ${colors.borderColor}`,
-                  color: colors.textPrimary,
-                  padding: '12px 18px',
-                  borderRadius: '12px',
-                  fontWeight: 600,
-                  fontSize: '0.88rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  marginTop: '12px',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = colors.primary;
-                  e.currentTarget.style.color = colors.primary;
-                  e.currentTarget.style.background = 'rgba(0, 240, 255, 0.05)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = colors.borderColor;
-                  e.currentTarget.style.color = colors.textPrimary;
-                  e.currentTarget.style.background = 'transparent';
-                }}
-              >
-                <span>Explore Service Details</span>
-                <ArrowUpRight size={18} />
-              </button>
+                {/* Balanced 2x2 Engineering Specifications Grid */}
+                <div className="service-card-specs" aria-label={`${service.title} key metrics`}>
+                  {service.specifications.slice(0, 4).map((spec) => (
+                    <div key={spec.label} className="service-card-spec-item">
+                      <span>{spec.label}</span>
+                      <strong>{spec.value}</strong>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Card Footer Action */}
+                <button
+                  onClick={() => onSelectService(service)}
+                  className="service-card-cta"
+                  style={{
+                    background: 'transparent',
+                    border: `1px solid ${colors.borderColor}`,
+                    color: colors.textPrimary,
+                    padding: '12px 18px',
+                    borderRadius: '12px',
+                    fontWeight: 600,
+                    fontSize: '0.88rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    cursor: 'pointer',
+                    transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+                    width: '100%',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = colors.primary;
+                    e.currentTarget.style.color = colors.primary;
+                    e.currentTarget.style.background = 'rgba(0, 240, 255, 0.05)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = colors.borderColor;
+                    e.currentTarget.style.color = colors.textPrimary;
+                    e.currentTarget.style.background = 'transparent';
+                  }}
+                >
+                  <span>Explore Service Details</span>
+                  <ArrowUpRight size={18} />
+                </button>
+              </div>
             </div>
           )}
         </PentagonShowcase>

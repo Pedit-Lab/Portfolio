@@ -1,11 +1,17 @@
 .pentagon-showcase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--section-gap);align-items:center}
-.pentagon-stage{position:relative;width:min(100%,440px);aspect-ratio:1;justify-self:center;isolation:isolate;background:radial-gradient(ellipse,var(--color-glow-primary),transparent 65%)}
+.pentagon-stage{position:relative;width:min(100%,440px);aspect-ratio:1;justify-self:center;isolation:isolate;background:radial-gradient(ellipse,var(--color-glow-primary),transparent 65%);opacity:0;transform:scale(.95)}
+.pentagon-showcase[data-entered="true"] .pentagon-stage{animation:pentagon-stage-in 380ms cubic-bezier(.22,1,.36,1) 180ms both}
 .pentagon-connections{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--color-border-glow);stroke-width:1.4}
 .pentagon-connections line{stroke-dasharray:4 9;opacity:.65}
 .pentagon-connections .pentagon-inner{stroke-dasharray:3 7;opacity:.5}
-.pentagon-center{position:absolute;left:50%;top:52.7%;transform:translate(-50%,-50%);font-size:1.6rem;font-weight:700;letter-spacing:-1px;color:var(--color-primary)}
+.pentagon-timer-track{stroke:color-mix(in srgb,var(--color-primary) 20%,transparent);stroke-width:2.5;fill:none}
+.pentagon-timer-ring{stroke:var(--color-primary);stroke-width:3.2;stroke-linecap:round;fill:none;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px var(--color-primary));animation:pentagon-timer-sweep var(--timer-duration,10s) linear both paused}
+.pentagon-showcase[data-timer-running="true"] .pentagon-timer-ring{animation-play-state:running}
+.pentagon-center{position:absolute;left:50%;top:52.7%;transform:translate(-50%,-50%);font-size:1.6rem;font-weight:700;letter-spacing:-1px;color:var(--color-primary);text-align:center}
+.pentagon-center-num{display:block;animation:pentagon-num-in 240ms cubic-bezier(.22,1,.36,1) both}
 .pentagon-center small{display:block;text-align:center;font-size:.65rem;letter-spacing:2px;color:var(--color-text-muted);margin-top:3px}
-.pentagon-node{--x:50%;--y:17%;position:absolute;left:var(--x);top:var(--y);width:29%;aspect-ratio:1.05;padding:0;border:0;background:transparent;transform:translate(-50%,-50%) scale(.92);transition:transform .3s,filter .3s;z-index:1;filter:drop-shadow(0 10px 15px #0002);outline:none}
+.pentagon-node{--x:50%;--y:17%;position:absolute;left:var(--x);top:var(--y);width:29%;aspect-ratio:1.05;padding:0;border:0;background:transparent;transform:translate(-50%,-50%) scale(.92);transition:transform .32s cubic-bezier(.22,1,.36,1),filter .32s ease;z-index:1;filter:drop-shadow(0 10px 15px #0002);outline:none;opacity:0}
+.pentagon-showcase[data-entered="true"] .pentagon-node{animation:pentagon-node-in 300ms cubic-bezier(.22,1,.36,1) calc(220ms + var(--node-index,0) * 55ms) both}
 .pentagon-node:nth-of-type(2){--x:84%;--y:41%}
 .pentagon-node:nth-of-type(3){--x:71%;--y:81%}
 .pentagon-node:nth-of-type(4){--x:29%;--y:81%}
@@ -22,12 +28,43 @@
 .pentagon-node.is-active .pentagon-label,.pentagon-node.is-active .pentagon-label small{color:white}
 .pentagon-node:focus-visible{filter:drop-shadow(0 0 5px var(--color-primary)) drop-shadow(0 0 2px var(--color-primary))}
 .pentagon-node:focus-visible .pentagon-face{background:white}
+.pentagon-details{opacity:0;transform:translateY(14px)}
+.pentagon-showcase[data-entered="true"] .pentagon-details{animation:pentagon-details-enter 360ms cubic-bezier(.22,1,.36,1) 340ms both}
 .pentagon-panel[hidden]{display:none!important}
-.pentagon-panel:not([hidden]){animation:none}
+.pentagon-panel:not([hidden]){animation:pentagon-detail-in 260ms cubic-bezier(.22,1,.36,1) both}
 .pentagon-showcase .service-card,.pentagon-showcase .concept-project{display:flex!important;flex-direction:column!important;width:100%;padding:22px!important;gap:0!important;grid-column:auto;border-color:var(--color-border-glow);overflow:hidden!important}
 @media(min-width:768px){
   .pentagon-showcase .service-card,.pentagon-showcase .concept-project{transform:none!important}
 }
+/* Horizontal split Services showcase: compact left pentagon + expanded image | details card */
+.pentagon-showcase--horizontal-service{grid-template-columns:minmax(310px,370px) minmax(0,1fr);gap:clamp(24px,3vw,46px);align-items:center}
+.pentagon-showcase--horizontal-service .pentagon-stage{width:min(100%,368px);justify-self:start}
+.pentagon-showcase--horizontal-service .pentagon-label{font-size:clamp(.72rem,.96vw,.86rem);gap:4px}
+.pentagon-showcase--horizontal-service .pentagon-center{font-size:1.4rem}
+.pentagon-showcase--horizontal-service .service-card{display:grid!important;grid-template-columns:minmax(260px,44%) minmax(0,56%);min-height:510px;padding:0!important;align-items:stretch}
+.pentagon-showcase--horizontal-service .service-card-media{position:relative;overflow:hidden;min-height:100%;background:#0a1829}
+.pentagon-showcase--horizontal-service .service-card-media>.service-art{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;object-fit:cover!important;object-position:var(--media-pos,center)!important}
+.pentagon-showcase--horizontal-service .service-card-media-fade{position:absolute;inset:0;background:linear-gradient(90deg,transparent 68%,color-mix(in srgb,var(--color-bg-card) 88%,transparent) 100%);pointer-events:none}
+.pentagon-showcase--horizontal-service .service-card-body{display:flex;flex-direction:column;padding:34px 36px 30px;min-width:0}
+.pentagon-showcase--horizontal-service .service-card-top-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pentagon-showcase--horizontal-service .service-card-index{font:600 .72rem 'JetBrains Mono',monospace;letter-spacing:1.4px;color:var(--color-text-muted)}
+.pentagon-showcase--horizontal-service .service-card-heading-row{margin-bottom:10px!important}
+.pentagon-showcase--horizontal-service .service-card-title-line h3{font-size:clamp(1.22rem,1.65vw,1.46rem)!important;line-height:1.25!important}
+.pentagon-showcase--horizontal-service .service-card-desc{text-align:left!important;hyphens:none!important}
+.pentagon-showcase--horizontal-service .service-card-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:auto 0 18px}
+.pentagon-showcase--horizontal-service .service-card-spec-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--color-bg-tertiary) 75%,transparent);border:1px solid var(--color-border-color)}
+.pentagon-showcase--horizontal-service .service-card-spec-item span{font-size:.63rem;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--color-text-muted)}
+.pentagon-showcase--horizontal-service .service-card-spec-item strong{font-size:.78rem;font-weight:700;color:var(--color-text-primary);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pentagon-showcase--horizontal-service .service-card-cta{margin-top:0!important}
+/* Smooth choreographed internal swap for horizontal split card */
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]){animation:none}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-media>.service-art{animation:pentagon-media-in 380ms cubic-bezier(.22,1,.36,1) both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-top-meta{animation:pentagon-copy-slide 280ms cubic-bezier(.22,1,.36,1) 20ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-heading-row{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 60ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-desc{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 100ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-tech{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 130ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-specs{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 160ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-cta{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 190ms both}
 .pentagon-showcase .service-card>.service-art{width:calc(100% + 44px)!important;height:190px!important;flex:0 0 190px;max-height:none;margin:-22px -22px 18px!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;grid-column:auto;grid-row:auto}
 .pentagon-showcase .service-card>div,.pentagon-showcase .service-card>button{grid-column:auto}
 .pentagon-showcase .service-card>button{margin-top:auto!important}
@@ -42,10 +79,38 @@
 .pentagon-showcase .concept-project>div:last-child{padding:0 28px 28px!important}
 .pentagon-showcase .concept-project .concept-details>p:last-of-type{margin-bottom:0!important}
 .pentagon-showcase .concept-feature-preview{display:none!important}
-@keyframes pentagon-detail-in{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pentagon-stage-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes pentagon-node-in{from{opacity:0}to{opacity:1}}
+@keyframes pentagon-details-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pentagon-detail-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pentagon-timer-sweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pentagon-num-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pentagon-media-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+@keyframes pentagon-copy-slide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pentagon-reduced-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:1120px){
+  .pentagon-showcase--horizontal-service{grid-template-columns:minmax(0,1fr)}
+  .pentagon-showcase--horizontal-service .pentagon-stage{justify-self:center;width:min(100%,350px)}
+}
 @media(max-width:1000px){.pentagon-showcase{grid-template-columns:minmax(0,1fr)}.pentagon-stage{width:min(100%,380px)}.pentagon-label{font-size:1rem}}
-@media(max-width:600px){.pentagon-stage{width:min(100%,320px)}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:24px!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 48px)!important;height:180px!important;margin:-24px -24px 22px!important}.pentagon-showcase .concept-project .concept-preview{height:210px!important}.pentagon-showcase .concept-project .concept-details{padding:24px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 24px 24px!important}}
-@media(prefers-reduced-motion:reduce){.pentagon-node,.pentagon-face::before,.pentagon-face img{transition:none}.pentagon-panel:not([hidden]){animation:none}}
+@media(max-width:767px){
+  .pentagon-showcase--horizontal-service .service-card{display:flex!important;flex-direction:column!important;min-height:0}
+  .pentagon-showcase--horizontal-service .service-card-media{height:180px;flex:0 0 180px;width:100%}
+  .pentagon-showcase--horizontal-service .service-card-media-fade{background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--color-bg-card) 92%,transparent) 100%)}
+  .pentagon-showcase--horizontal-service .service-card-body{padding:16px}
+}
+@media(max-width:600px){.pentagon-stage{width:min(100%,320px)}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:24px!important}.pentagon-showcase--horizontal-service .service-card{padding:0!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 48px)!important;height:180px!important;margin:-24px -24px 22px!important}.pentagon-showcase .concept-project .concept-preview{height:210px!important}.pentagon-showcase .concept-project .concept-details{padding:24px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 24px 24px!important}}
+@media(prefers-reduced-motion:reduce){
+  .pentagon-node,.pentagon-face::before,.pentagon-face img{transition:none}
+  .pentagon-stage,.pentagon-node,.pentagon-details{opacity:1;transform:none}
+  .pentagon-timer-ring{animation:none!important;stroke-dashoffset:0!important}
+  .pentagon-center-num{animation:none!important}
+  .pentagon-showcase[data-entered="true"] .pentagon-stage,
+  .pentagon-showcase[data-entered="true"] .pentagon-node,
+  .pentagon-showcase[data-entered="true"] .pentagon-details,
+  .pentagon-panel:not([hidden]),
+  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) :is(.service-card-media>.service-art,.service-card-top-meta,.service-card-heading-row,.service-card-desc,.service-card-tech,.service-card-specs,.service-card-cta){animation:pentagon-reduced-fade 250ms ease-out both!important}
+}
 
 .showcase-controls{display:none}
 

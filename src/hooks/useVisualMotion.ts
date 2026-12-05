@@ -72,7 +72,10 @@ export function useVisualMotion() {
         '.metric-value',
         '.faq-list',
         '.contact-grid',
-      ].join(',')).forEach(element => observer?.observe(element));
+      ].join(',')).forEach(element => {
+        if (element.closest('#services')) return;
+        observer?.observe(element);
+      });
     };
     start();
     media.addEventListener('change', start);

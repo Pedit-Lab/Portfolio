@@ -8,7 +8,9 @@ interface PentagonShowcaseProps<T extends PentagonItem> {
   items: T[];
   label: (item: T) => string;
   title: (item: T) => string;
-  children: (item: T) => ReactNode;
+  children: (item: T, index: number) => ReactNode;
+  autoAdvanceSeconds?: number;
+  variant?: 'default' | 'horizontal-service';
 }
 
 const mobileShowcaseQuery = '(max-width: 767px)';
@@ -20,12 +22,52 @@ const subscribeToShowcaseWidth = (notify: () => void) => {
 };
 
 /** Five focusable selectors share one detail area without clipping its content. */
-export function PentagonShowcase<T extends PentagonItem>({ items, label, title, children }: PentagonShowcaseProps<T>) {
+export function PentagonShowcase<T extends PentagonItem>({
+  items,
+  label,
+  title,
+  children,
+  autoAdvanceSeconds,
+  variant = 'default',
+}: PentagonShowcaseProps<T>) {
   const [active, setActive] = useState(items[0].id);
+  const [entered, setEntered] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [tabHidden, setTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
+  );
   const isMobile = useSyncExternalStore(subscribeToShowcaseWidth, matchesMobileShowcase, () => false);
   const prefix = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const activeIndex = items.findIndex(item => item.id === active);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionChange = () => setReducedMotion(motionQuery.matches);
+    const onVisibilityChange = () => setTabHidden(document.hidden);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setEntered(true);
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(root);
+    motionQuery.addEventListener('change', onMotionChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      observer.disconnect();
+      motionQuery.removeEventListener('change', onMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     const element = track.current;
@@ -51,58 +93,131 @@ export function PentagonShowcase<T extends PentagonItem>({ items, label, title, 
     setActive(item.id);
   };
 
-  return <div className="pentagon-showcase">
-    <div className="pentagon-stage" role="group" aria-label="Choose an item to explore">
-      <svg className="pentagon-connections" viewBox="0 0 560 560" aria-hidden="true">
-        <polygon points="280,95 470,230 398,455 162,455 90,230" />
-        <polygon className="pentagon-inner" points="280,160 404,250 357,395 203,395 156,250" />
-        {[[280,95],[470,230],[398,455],[162,455],[90,230]].map(([x,y]) => <line key={x} x1="280" y1="295" x2={x} y2={y} />)}
-        <circle cx="280" cy="295" r="45" />
-      </svg>
-      <span className="pentagon-center" aria-hidden="true">{String(items.findIndex(item => item.id === active) + 1).padStart(2, '0')}<small>/ 05</small></span>
-      {items.map((item, index) => <button
-        key={item.id}
-        type="button"
-        className={`pentagon-node ${active === item.id ? 'is-active' : ''}`}
-        style={{ '--node-index': index } as CSSProperties}
-        aria-label={title(item)}
-        aria-pressed={active === item.id}
-        aria-controls={`${prefix}-${item.id}-panel`}
-        id={`${prefix}-${item.id}-button`}
-        onPointerEnter={event => { if (event.pointerType === 'mouse') setActive(item.id); }}
-        onFocus={() => setActive(item.id)}
-        onClick={() => setActive(item.id)}
-      >
-        <span className="pentagon-face"><img src={item.thumbnail ?? item.image} alt="" loading="lazy" /><span className="pentagon-label"><small>0{index + 1}</small>{label(item)}</span></span>
-      </button>)}
-    </div>
-    {isMobile && <div className="showcase-controls" role="group" aria-label="Browse cards">
-      <button type="button" aria-label="Previous card" aria-controls={`${prefix}-cards`} disabled={activeIndex === 0} onClick={() => goToCard(activeIndex - 1)}>
-        <ChevronLeft size={20} aria-hidden="true" />
-      </button>
-      <div className="showcase-indicators">
-        {items.map((item, index) => <button key={item.id} type="button"
-          aria-label={`Card ${index + 1} of ${items.length}: ${label(item)}`}
-          aria-controls={`${prefix}-${item.id}-panel`}
-          aria-current={index === activeIndex ? 'true' : undefined}
-          onClick={() => goToCard(index)}
-        />)}
+  const handleTimerComplete = () => {
+    const nextIndex = (activeIndex + 1) % items.length;
+    setActive(items[nextIndex].id);
+  };
+
+  const hasTimer = Boolean(autoAdvanceSeconds && autoAdvanceSeconds > 0);
+  const timerRunning = hasTimer && inView && entered && !paused && !tabHidden && !reducedMotion && !isMobile;
+
+  return (
+    <div
+      ref={rootRef}
+      className={`pentagon-showcase${variant === 'horizontal-service' ? ' pentagon-showcase--horizontal-service' : ''}`}
+      data-entered={entered || undefined}
+      data-timer-running={timerRunning || undefined}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div className="pentagon-stage" role="group" aria-label="Choose an item to explore">
+        <svg className="pentagon-connections" viewBox="0 0 560 560" aria-hidden="true">
+          <polygon points="280,95 470,230 398,455 162,455 90,230" />
+          <polygon className="pentagon-inner" points="280,160 404,250 357,395 203,395 156,250" />
+          {[[280, 95], [470, 230], [398, 455], [162, 455], [90, 230]].map(([x, y]) => (
+            <line key={x} x1="280" y1="295" x2={x} y2={y} />
+          ))}
+          {hasTimer ? (
+            <>
+              <circle className="pentagon-timer-track" cx="280" cy="295" r="46" />
+              <circle
+                key={active}
+                className="pentagon-timer-ring"
+                cx="280"
+                cy="295"
+                r="46"
+                pathLength={1}
+                transform="rotate(-90 280 295)"
+                style={{ '--timer-duration': `${autoAdvanceSeconds}s` } as CSSProperties}
+                onAnimationEnd={handleTimerComplete}
+              />
+            </>
+          ) : (
+            <circle cx="280" cy="295" r="45" />
+          )}
+        </svg>
+        <span className="pentagon-center" aria-hidden="true">
+          <span key={active} className="pentagon-center-num">
+            {String(activeIndex + 1).padStart(2, '0')}
+          </span>
+          <small>/ 0{items.length}</small>
+        </span>
+        {items.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`pentagon-node ${active === item.id ? 'is-active' : ''}`}
+            style={{ '--node-index': index } as CSSProperties}
+            aria-label={title(item)}
+            aria-pressed={active === item.id}
+            aria-controls={`${prefix}-${item.id}-panel`}
+            id={`${prefix}-${item.id}-button`}
+            onPointerEnter={event => { if (event.pointerType === 'mouse') setActive(item.id); }}
+            onFocus={() => setActive(item.id)}
+            onClick={() => setActive(item.id)}
+          >
+            <span className="pentagon-face">
+              <img src={item.thumbnail ?? item.image} alt="" loading="lazy" />
+              <span className="pentagon-label">
+                <small>0{index + 1}</small>
+                {label(item)}
+              </span>
+            </span>
+          </button>
+        ))}
       </div>
-      <button type="button" aria-label="Next card" aria-controls={`${prefix}-cards`} disabled={activeIndex === items.length - 1} onClick={() => goToCard(activeIndex + 1)}>
-        <ChevronRight size={20} aria-hidden="true" />
-      </button>
-    </div>}
-    <div className="pentagon-details" id={`${prefix}-cards`} ref={track} onScroll={isMobile ? updateActiveCard : undefined}>
-      {items.map(item => <div
-        key={item.id}
-        id={`${prefix}-${item.id}-panel`}
-        role="region"
-        aria-labelledby={isMobile ? undefined : `${prefix}-${item.id}-button`}
-        aria-label={isMobile ? title(item) : undefined}
-        className="pentagon-panel"
-        data-selected={active === item.id}
-        hidden={!isMobile && active !== item.id}
-      >{children(item)}</div>)}
+      {isMobile && (
+        <div className="showcase-controls" role="group" aria-label="Browse cards">
+          <button
+            type="button"
+            aria-label="Previous card"
+            aria-controls={`${prefix}-cards`}
+            disabled={activeIndex === 0}
+            onClick={() => goToCard(activeIndex - 1)}
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <div className="showcase-indicators">
+            {items.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={`Card ${index + 1} of ${items.length}: ${label(item)}`}
+                aria-controls={`${prefix}-${item.id}-panel`}
+                aria-current={index === activeIndex ? 'true' : undefined}
+                onClick={() => goToCard(index)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Next card"
+            aria-controls={`${prefix}-cards`}
+            disabled={activeIndex === items.length - 1}
+            onClick={() => goToCard(activeIndex + 1)}
+          >
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      <div className="pentagon-details" id={`${prefix}-cards`} ref={track} onScroll={isMobile ? updateActiveCard : undefined}>
+        {items.map((item, index) => (
+          <div
+            key={item.id}
+            id={`${prefix}-${item.id}-panel`}
+            role="region"
+            aria-labelledby={isMobile ? undefined : `${prefix}-${item.id}-button`}
+            aria-label={isMobile ? title(item) : undefined}
+            className="pentagon-panel"
+            data-selected={active === item.id}
+            hidden={!isMobile && active !== item.id}
+          >
+            {children(item, index)}
+          </div>
+        ))}
+      </div>
     </div>
-  </div>;
+  );
 }
