@@ -1,22 +1,194 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React from 'react';
-import { Cpu, Layout, Cloud, Rocket, Users, Brain } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Cpu, Layout, Cloud, Rocket, Users, Brain, Zap, ShieldCheck, Bot, Radio } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+
+const ABOUT_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const AboutUs: React.FC = () => {
   const { colors } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
   const aboutImg = '/visuals/about-office-employee.webp';
+  const sectionRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [hasEntered, setHasEntered] = useState(false);
+  const [activePillar, setActivePillar] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
-  const corePillars = [
-    { icon: <Rocket size={22} color={colors.primary} />, title: 'Custom Software Development', desc: 'Web apps, SaaS products, portals, and business tools built around your workflow.' },
-    { icon: <Brain size={22} color={colors.accentPurple} />, title: 'AI & Intelligent Automation', desc: 'Practical AI that reduces repetitive work and helps teams use their data.' },
-    { icon: <Cloud size={22} color={colors.accentCyan} />, title: 'Robust Cloud Architectures', desc: 'Secure, scalable hosting, backends, databases, and deployment pipelines.' },
-    { icon: <Cpu size={22} color={colors.accentEmerald} />, title: 'IoT & Connected Systems', desc: 'Connected devices, sensors, remote monitoring, and cloud control.' },
-    { icon: <Layout size={22} color={colors.accentPurple} />, title: 'UI/UX & Graphic Design', desc: 'Clear interfaces and visual identities people enjoy using.' },
-  ];
+  const corePillars = useMemo(
+    () => [
+      {
+        id: 'software',
+        icon: <Rocket size={22} color={colors.primary} />,
+        title: 'Custom Software Development',
+        desc: 'Web apps, SaaS products, portals, and business tools built around your workflow.',
+      },
+      {
+        id: 'ai',
+        icon: <Brain size={22} color={colors.accentPurple} />,
+        title: 'AI & Intelligent Automation',
+        desc: 'Practical AI that reduces repetitive work and helps teams use their data.',
+      },
+      {
+        id: 'cloud',
+        icon: <Cloud size={22} color={colors.accentCyan} />,
+        title: 'Robust Cloud Architectures',
+        desc: 'Secure, scalable hosting, backends, databases, and deployment pipelines.',
+      },
+      {
+        id: 'iot',
+        icon: <Cpu size={22} color={colors.accentEmerald} />,
+        title: 'IoT & Connected Systems',
+        desc: 'Connected devices, sensors, remote monitoring, and cloud control.',
+      },
+      {
+        id: 'design',
+        icon: <Layout size={22} color={colors.accentPurple} />,
+        title: 'UI/UX & Graphic Design',
+        desc: 'Clear interfaces and visual identities people enjoy using.',
+      },
+    ],
+    [colors.primary, colors.accentPurple, colors.accentCyan, colors.accentEmerald]
+  );
+
+  const strengthBadges = useMemo(
+    () => [
+      {
+        label: 'End-to-End Product Lifecycle',
+        icon: <Rocket size={18} aria-hidden="true" />,
+        color: colors.primary,
+        pillarIndex: 0,
+        arcY: 20,
+      },
+      {
+        label: 'AI & Workflow Automation',
+        icon: <Bot size={18} aria-hidden="true" />,
+        color: colors.accentPurple,
+        pillarIndex: 1,
+        arcY: 6,
+      },
+      {
+        label: 'Scalable & Secure Cloud Systems',
+        icon: <ShieldCheck size={18} aria-hidden="true" />,
+        color: colors.accentCyan,
+        pillarIndex: 2,
+        arcY: 0,
+      },
+      {
+        label: 'IoT & Remote Monitoring',
+        icon: <Radio size={18} aria-hidden="true" />,
+        color: colors.accentEmerald,
+        pillarIndex: 3,
+        arcY: 6,
+      },
+      {
+        label: 'High-Performance Architecture',
+        icon: <Zap size={18} aria-hidden="true" />,
+        color: colors.accentPurple,
+        pillarIndex: 4,
+        arcY: 20,
+      },
+    ],
+    [colors.primary, colors.accentCyan, colors.accentEmerald, colors.accentPurple]
+  );
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const intro = introRef.current;
+    const grid = gridRef.current;
+    if (!section || !intro || !grid) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let gridVisible = false;
+    const updateHeading = () => {
+      frame = 0;
+      if (motionQuery.matches || document.hidden) {
+        intro.style.removeProperty('--about-heading-offset');
+        return;
+      }
+
+      const height = window.innerHeight;
+      const start = height * 0.98;
+      const end = height * 0.48;
+      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
+      const eased = progress * progress * (3 - 2 * progress);
+      const distance = Math.min(64, Math.max(16, window.innerWidth * 0.04));
+      const offset = `${(distance * (1 - eased)).toFixed(2)}px`;
+      intro.style.setProperty('--about-heading-offset', offset);
+    };
+
+    const scheduleHeading = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateHeading);
+    };
+
+    const sync = () => {
+      setPlaying(gridVisible && !document.hidden && !motionQuery.matches);
+      scheduleHeading();
+    };
+
+    const enterObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasEntered(true);
+          enterObserver.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    enterObserver.observe(section);
+
+    const observer = new IntersectionObserver(([entry]) => {
+      gridVisible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(grid);
+    window.addEventListener('scroll', scheduleHeading, { passive: true });
+    window.addEventListener('resize', scheduleHeading);
+    motionQuery.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    scheduleHeading();
+
+    return () => {
+      enterObserver.disconnect();
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleHeading);
+      window.removeEventListener('resize', scheduleHeading);
+      motionQuery.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      window.cancelAnimationFrame(frame);
+      intro.style.removeProperty('--about-heading-offset');
+    };
+  }, []);
+
+  const reveal = (delay: number, y = 12, duration = 0.34, scale?: number) => ({
+    initial: prefersReducedMotion
+      ? { opacity: 0 }
+      : { opacity: 0, y, ...(scale !== undefined ? { scale } : {}) },
+    animate: hasEntered
+      ? prefersReducedMotion
+        ? { opacity: 1, transition: { duration: 0.25 } }
+        : {
+            opacity: 1,
+            y: 0,
+            ...(scale !== undefined ? { scale: 1 } : {}),
+            transition: { duration, delay, ease: ABOUT_EASE },
+          }
+      : prefersReducedMotion
+        ? { opacity: 0 }
+        : { opacity: 0, y, ...(scale !== undefined ? { scale } : {}) },
+  });
+
+  const currentPillar = corePillars[activePillar];
+  const currentBadge = strengthBadges[activePillar];
+  const isTimerActive = playing && !hovered && hasEntered && !prefersReducedMotion;
 
   return (
     <section
+      ref={sectionRef}
       id="about"
       className="premium-section about-section"
       style={{
@@ -26,79 +198,33 @@ export const AboutUs: React.FC = () => {
     >
       <AnimatedBackground />
       <div className="container-custom">
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr',
-            gap: '56px',
-            alignItems: 'center',
-          }}
-          className="about-grid"
-        >
-          {/* About Left Image Visual */}
-          <div className="about-art" style={{ position: 'relative' }}>
-            <div
-              className="glass-card"
-              style={{
-                borderRadius: '24px',
-                overflow: 'hidden',
-                position: 'relative',
-                padding: '12px',
-              }}
-            >
-              <div style={{ borderRadius: '16px', overflow: 'hidden', aspectRatio: '4/3' }}>
-                <img
-                  src={aboutImg}
-                  loading="lazy"
-                  decoding="async"
-                  width={1122}
-                  height={1402}
-                  alt="Software professional working on a laptop in a modern office"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
+        <header className="about-intro" ref={introRef}>
+          <motion.div className="about-kicker" {...reveal(0, 10, 0.3)}>
+            <Users size={14} aria-hidden="true" />
+            <span>ABOUT PEDIT LAB</span>
+          </motion.div>
+          <motion.h2 {...reveal(0.08, 12, 0.34)}>Who We Are</motion.h2>
+          <motion.p {...reveal(0.14, 12, 0.34)}>
+            One team for software engineering, design, cloud, IoT, and applied AI.
+          </motion.p>
+        </header>
 
-            </div>
-          </div>
+        <div className="about-grid" ref={gridRef}>
+          <motion.div className="about-art glass-card" {...reveal(0.18, 14, 0.42, 0.97)}>
+            <img
+              src={aboutImg}
+              loading="lazy"
+              decoding="async"
+              width={1122}
+              height={1402}
+              alt="Software professional working on a laptop in a modern office"
+            />
+          </motion.div>
 
-          {/* About Right Content */}
           <div className="about-copy">
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '4px 12px',
-                borderRadius: '20px',
-                background: 'rgba(112, 0, 255, 0.1)',
-                border: `1px solid ${colors.accentPurple}`,
-                marginBottom: '16px',
-              }}
-            >
-              <Users size={14} color={colors.accentPurple} />
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.accentPurple, letterSpacing: '0.5px' }}>
-                ABOUT PEDIT LAB
-              </span>
-            </div>
-
-            {/* Heading */}
-            <h2
-              className="flow-heading"
-              style={{
-                fontSize: 'clamp(2rem, 3.5vw, 2.8rem)',
-                fontWeight: 800,
-                lineHeight: 1.2,
-                marginBottom: '20px',
-                color: colors.textPrimary,
-              }}
-            >
-              <span className="flow-heading-line">Who We</span>
-              <span className="flow-heading-line">Are</span>
-            </h2>
-
-            {/* Body Text */}
-            <div style={{ marginBottom: '32px' }}>
-              <p
+            <div className="about-body">
+              <motion.p
+                {...reveal(0.26, 12, 0.34)}
                 style={{
                   fontSize: '1.05rem',
                   color: colors.textPrimary,
@@ -108,8 +234,9 @@ export const AboutUs: React.FC = () => {
                 }}
               >
                 PEDIT Lab is a software engineering and digital product studio. We solve complex business problems with reliable, high-performance software, from initial concept and architecture to production launch.
-              </p>
-              <p
+              </motion.p>
+              <motion.p
+                {...reveal(0.34, 12, 0.34)}
                 style={{
                   fontSize: '0.96rem',
                   color: colors.textSecondary,
@@ -118,69 +245,140 @@ export const AboutUs: React.FC = () => {
                 }}
               >
                 Our team builds scalable software for startups and established businesses. We work across full-stack web and mobile engineering, applied AI, cloud architecture, and connected IoT systems.
-              </p>
+              </motion.p>
 
-              {/* Core Strengths Badges */}
+              {/* Equal-sized icon arc + highlighted text box synced with the 5-pillar bar */}
               <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                  marginTop: '16px',
-                }}
+                className="about-arc-showcase"
+                onPointerEnter={() => setHovered(true)}
+                onPointerLeave={() => setHovered(false)}
+                onFocusCapture={() => setHovered(true)}
+                onBlurCapture={() => setHovered(false)}
               >
-                {[
-                  '🚀 End-to-End Product Lifecycle',
-                  '⚡ High-Performance Architecture',
-                  '🛡️ Scalable & Secure Cloud Systems',
-                ].map((badge, idx) => (
-                  <span
-                    key={idx}
-                    style={{
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      padding: '5px 14px',
-                      borderRadius: '20px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: `1px solid ${colors.borderColor}`,
-                      color: colors.textSecondary,
-                      letterSpacing: '0.2px',
-                    }}
+                <div className="about-arc-track" role="tablist" aria-label="Core engineering strengths">
+                  <svg
+                    className="about-arc-svg"
+                    viewBox="0 0 420 76"
+                    fill="none"
+                    aria-hidden="true"
+                    preserveAspectRatio="none"
                   >
-                    {badge}
-                  </span>
-                ))}
+                    <defs>
+                      <linearGradient id="about-arc-grad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.18" />
+                        <stop offset="50%" stopColor="var(--color-accent-cyan, #49d9f5)" stopOpacity="0.55" />
+                        <stop offset="100%" stopColor="var(--color-accent-purple, #8b5cf6)" stopOpacity="0.18" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 36 52 Q 210 2 384 52"
+                      stroke="url(#about-arc-grad)"
+                      strokeWidth="1.5"
+                      strokeDasharray="4 6"
+                    />
+                  </svg>
+
+                  {strengthBadges.map((badge, index) => {
+                    const isSynced = activePillar === badge.pillarIndex;
+                    return (
+                      <motion.button
+                        key={badge.label}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSynced}
+                        aria-label={badge.label}
+                        title={badge.label}
+                        className={`about-arc-node${isSynced ? ' is-active' : ''}`}
+                        onClick={() => setActivePillar(badge.pillarIndex)}
+                        style={
+                          {
+                            '--chip-color': badge.color,
+                            '--arc-y': `${badge.arcY}px`,
+                          } as React.CSSProperties
+                        }
+                        {...reveal(0.4 + index * 0.045, 10, 0.32, 0.9)}
+                      >
+                        {badge.icon}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                {/* Highlighted caption box directly under the arc */}
+                <motion.div
+                  className="about-arc-caption"
+                  style={{ '--chip-color': currentBadge.color } as React.CSSProperties}
+                  {...reveal(0.54, 10, 0.32)}
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={currentBadge.label}
+                      className="about-arc-caption-inner"
+                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                      animate={
+                        prefersReducedMotion
+                          ? { opacity: 1, transition: { duration: 0.25 } }
+                          : { opacity: 1, y: 0, transition: { duration: 0.28, ease: ABOUT_EASE } }
+                      }
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0, transition: { duration: 0.18 } }
+                          : { opacity: 0, y: -6, transition: { duration: 0.16, ease: ABOUT_EASE } }
+                      }
+                    >
+                      <span className="about-arc-caption-dot" aria-hidden="true" />
+                      <span className="about-arc-caption-text">{currentBadge.label}</span>
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
               </div>
             </div>
 
-            {/* Core pillars: one animated service slide every three seconds. */}
-            <div className="about-pillars" aria-label="PEDIT Lab core capabilities">
-              {corePillars.map((pillar, idx) => (
-                <div
-                  key={idx}
-                  className={`about-pillar-slide about-pillar-${idx + 1}`}
-                  style={{ '--pillar-delay': `${idx * 3}s` } as React.CSSProperties}
+            {/* Core pillars: smooth cross-slide every 4.5s, pauses on hover/focus. */}
+            <motion.div
+              className="about-pillars"
+              aria-label="PEDIT Lab core capabilities"
+              data-playing={isTimerActive}
+              onPointerEnter={() => setHovered(true)}
+              onPointerLeave={() => setHovered(false)}
+              onFocusCapture={() => setHovered(true)}
+              onBlurCapture={() => setHovered(false)}
+              {...reveal(0.56, 12, 0.34)}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={currentPillar.id}
+                  className={`about-pillar-slide about-pillar-${activePillar + 1} is-active`}
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 14 }}
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: 1, transition: { duration: 0.25 } }
+                      : { opacity: 1, x: 0, transition: { duration: 0.32, ease: ABOUT_EASE } }
+                  }
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0, transition: { duration: 0.2 } }
+                      : { opacity: 0, x: -10, transition: { duration: 0.18, ease: ABOUT_EASE } }
+                  }
                 >
                   <div className="about-pillar-heading">
-                    <span className="about-pillar-icon">{pillar.icon}</span>
-                    <h4>{pillar.title}</h4>
+                    <span className="about-pillar-icon">{currentPillar.icon}</span>
+                    <h4>{currentPillar.title}</h4>
                   </div>
-                  <p>{pillar.desc}</p>
-                  <span className="about-pillar-progress" aria-hidden="true" />
-                </div>
-              ))}
-            </div>
+                  <p>{currentPillar.desc}</p>
+                </motion.div>
+              </AnimatePresence>
+              <span className="about-pillar-progress" aria-hidden="true">
+                <span
+                  key={activePillar}
+                  className="about-pillar-progress-fill"
+                  onAnimationEnd={() => setActivePillar(current => (current + 1) % corePillars.length)}
+                />
+              </span>
+            </motion.div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (min-width: 992px) {
-          .about-grid {
-            grid-template-columns: 0.9fr 1.1fr !important;
-          }
-        }
-      `}</style>
     </section>
   );
 };
