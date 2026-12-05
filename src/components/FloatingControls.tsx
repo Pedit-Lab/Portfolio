@@ -116,7 +116,11 @@ export function FloatingControls() {
   }, [pathname, search, isChatOpen]);
 
   return (
-    <div className="floating-controls" ref={dockRef} style={motionStyle}>
+    <div
+      className={`floating-controls${pathname === '/' ? ' floating-controls--hero-mount' : ''}`}
+      ref={dockRef}
+      style={motionStyle}
+    >
       <button
         type="button"
         className="floating-scroll-top"

@@ -1,32 +1,119 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AnimatedBackground } from './AnimatedBackground';
+import { HeroSculpture } from './HeroSculpture';
 import { ArrowRight, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-const heroImg = '/visuals/technology-sculpture.svg';
 
 interface HeroProps {
   onOpenQuote: () => void;
 }
 
-const heroMessages = [
-  ['Building', 'Software That', 'Moves You', 'Forward.'],
-  ['Applying', 'AI That Simplifies', 'Your Work.'],
-  ['Engineering', 'Cloud Systems', 'That Scale.'],
-  ['Connecting', 'Devices, Data', '& Decisions.'],
-  ['Designing', 'Experiences People', 'Remember.'],
-];
+const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const HERO_REVEAL_OFFSET_S = 0.95;
+const ROTATION_INTERVAL_MS = 5500;
 
 export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
   const { colors } = useTheme();
-  const highlights = [
-    { title: 'Custom Software', subtitle: 'Web & Business Apps', icon: <Cpu size={20} />, color: colors.primary },
-    { title: 'AWS & GCP', subtitle: 'Cloud Arch', icon: <Cloud size={20} />, color: colors.accentPurple },
-    { title: 'Connected IoT', subtitle: 'Devices & Embedded Systems', icon: <Zap size={20} />, color: colors.accentEmerald },
-    { title: 'Practical AI', subtitle: 'Insights & Automation', icon: <Brain size={20} />, color: colors.accentPurple },
-  ];
+  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [hasRotated, setHasRotated] = useState(false);
+
+  const heroSlides = useMemo(
+    () => [
+      {
+        id: 'software',
+        lines: ['Building Software', 'That Moves', 'You Forward.'] as const,
+        card: {
+          title: 'Custom Software',
+          subtitle: 'Web & Business Apps',
+          icon: <Cpu size={20} />,
+          color: colors.primary,
+        },
+      },
+      {
+        id: 'ai',
+        lines: ['Applying AI', 'That Simplifies', 'Your Work.'] as const,
+        card: {
+          title: 'Practical AI',
+          subtitle: 'Insights & Automation',
+          icon: <Brain size={20} />,
+          color: colors.accentPurple,
+        },
+      },
+      {
+        id: 'cloud',
+        lines: ['Engineering', 'Cloud Systems', 'That Scale.'] as const,
+        card: {
+          title: 'AWS & GCP',
+          subtitle: 'Cloud Arch',
+          icon: <Cloud size={20} />,
+          color: colors.accentPurple,
+        },
+      },
+      {
+        id: 'iot',
+        lines: ['Connecting', 'Devices, Data', '& Decisions.'] as const,
+        card: {
+          title: 'Connected IoT',
+          subtitle: 'Devices & Embedded Systems',
+          icon: <Zap size={20} />,
+          color: colors.accentEmerald,
+        },
+      },
+    ],
+    [colors.primary, colors.accentPurple, colors.accentEmerald]
+  );
+
+  // Rotate headline + synced bottom-left card every 5.5s while visible and motion is enabled.
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    let inView = true;
+    let timerId = 0;
+
+    const clearTimer = () => {
+      if (timerId) {
+        window.clearInterval(timerId);
+        timerId = 0;
+      }
+    };
+
+    const syncTimer = () => {
+      clearTimer();
+      if (!inView || document.hidden) return;
+      timerId = window.setInterval(() => {
+        setHasRotated(true);
+        setActiveIndex((prev) => (prev + 1) % heroSlides.length);
+      }, ROTATION_INTERVAL_MS);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        syncTimer();
+      },
+      { threshold: 0.05 }
+    );
+
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    document.addEventListener('visibilitychange', syncTimer);
+    syncTimer();
+
+    return () => {
+      clearTimer();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncTimer);
+    };
+  }, [prefersReducedMotion, heroSlides.length]);
+
+  const currentSlide = heroSlides[activeIndex];
+  const currentCard = currentSlide.card;
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       className="premium-section hero-section"
       style={{
@@ -39,7 +126,15 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
 
       <div className="hero-depth-intro" aria-hidden="true">
         <div className="hero-depth-portal" />
-        <img src="/visuals/hero-depth-hand.webp" alt="" fetchPriority="high" decoding="async" width={1536} height={1024} className="hero-depth-hand" />
+        <img
+          src="/visuals/hero-depth-hand.webp"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          width={1536}
+          height={1024}
+          className="hero-depth-hand"
+        />
         <div className="hero-depth-flash" />
       </div>
 
@@ -55,8 +150,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
         >
           {/* Hero Left Content */}
           <div className="hero-copy">
-            {/* Status / Badge Tag */}
+            {/* 120ms: Eyebrow fades up 10px FIRST */}
             <div
+              className="hero-eyebrow-enter"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -74,10 +170,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               </span>
             </div>
 
-            {/* Main Headline */}
+            {/* 200ms: 3-line headline with masked upward slide & AnimatePresence mode="wait" */}
             <h1
               className="hero-rotating-title"
-              aria-label="Building Software That Moves You Forward."
+              aria-label={currentSlide.lines.join(' ')}
               style={{
                 fontSize: 'clamp(2.5rem, 5vw, 4.2rem)',
                 fontWeight: 800,
@@ -87,28 +183,66 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                 color: colors.textPrimary,
               }}
             >
-              <span className="hero-title-flow" aria-hidden="true">
-                {heroMessages.map((lines, messageIndex) => (
-                  <span
-                    className="hero-title-message"
-                    key={lines.join(' ')}
-                  >
-                    {lines.map((line, lineIndex) => (
-                      <span
-                        className={`hero-title-line${lineIndex > 0 ? ' gradient-text' : ''}`}
-                        key={line}
-                        style={{ animationDelay: `${3 + messageIndex * 7 + lineIndex * 0.42}s` }}
-                      >
-                        {line}
+              <AnimatePresence mode="wait" initial={true}>
+                <motion.span
+                  key={currentSlide.id}
+                  className="hero-title-message-active"
+                  aria-hidden="true"
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                >
+                  {currentSlide.lines.map((line, lineIndex) => {
+                    const enterDelay = prefersReducedMotion
+                      ? 0
+                      : hasRotated
+                        ? lineIndex * 0.06
+                        : HERO_REVEAL_OFFSET_S + 0.27 + lineIndex * 0.07;
+
+                    return (
+                      <span className="hero-title-line-mask" key={line}>
+                        <motion.span
+                          className={`hero-title-line-inner${lineIndex > 0 ? ' gradient-text' : ''}`}
+                          variants={{
+                            hidden: prefersReducedMotion
+                              ? { opacity: 0, y: 0 }
+                              : { opacity: 0, y: '100%' },
+                            visible: {
+                              opacity: 1,
+                              y: '0%',
+                              transition: {
+                                duration: prefersReducedMotion ? 0.25 : 0.36,
+                                delay: enterDelay,
+                                ease: HERO_EASE,
+                              },
+                            },
+                            exit: prefersReducedMotion
+                              ? {
+                                  opacity: 0,
+                                  transition: { duration: 0.25 },
+                                }
+                              : {
+                                  opacity: 0,
+                                  y: '-100%',
+                                  transition: {
+                                    duration: 0.28,
+                                    ease: HERO_EASE,
+                                  },
+                                },
+                          }}
+                        >
+                          {line}
+                        </motion.span>
                       </span>
-                    ))}
-                  </span>
-                ))}
-              </span>
+                    );
+                  })}
+                </motion.span>
+              </AnimatePresence>
             </h1>
 
-            {/* Sub-headline */}
+            {/* 440ms: Subheadline fades up 12px */}
             <p
+              className="hero-subheadline-enter"
               style={{
                 fontSize: 'clamp(1.05rem, 1.8vw, 1.25rem)',
                 color: colors.textSecondary,
@@ -120,49 +254,56 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               We build clear, reliable software that simplifies work and helps businesses grow.
             </p>
 
-            {/* Action Buttons */}
+            {/* 540ms: CTA buttons fade up 12px, staggered 60ms apart */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '40px' }}>
-              {/* Primary Button */}
-              <a href="#services" className="btn-primary" style={{ textDecoration: 'none' }}>
+              {/* Primary Button (540ms) */}
+              <a href="#services" className="btn-primary hero-cta-enter hero-cta-primary" style={{ textDecoration: 'none' }}>
                 <span>Explore Our Services</span>
                 <ArrowRight size={18} />
               </a>
 
-              {/* Secondary Button */}
-              <button onClick={onOpenQuote} className="btn-secondary">
+              {/* Secondary Button (600ms) with subtle blinking '_' cursor */}
+              <button onClick={onOpenQuote} className="btn-secondary hero-cta-enter hero-cta-talk">
                 <span>Let's Talk</span>
                 <Terminal size={18} color={colors.primary} />
               </button>
             </div>
 
-            {/* Four services orbit through the front position every three seconds. */}
-            <div className="hero-highlights" style={{ borderTop: `1px solid ${colors.borderColor}` }}>
-              <div className="hero-highlight-orbit">
-                {highlights.map((item, index) => (
-                  <div
+            {/* 880ms: Bottom-left feature card synced to active headline index */}
+            <div className="hero-highlights hero-bottom-left-enter" style={{ borderTop: `1px solid ${colors.borderColor}` }}>
+              <div className="hero-highlight-slot">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={currentSlide.id}
                     className="hero-highlight-card"
-                    key={item.title}
-                    style={{
-                      '--orbit-delay': `${index * -3}s`,
-                      '--highlight-color': item.color,
-                    } as React.CSSProperties}
+                    style={{ '--highlight-color': currentCard.color } as React.CSSProperties}
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
+                    animate={
+                      prefersReducedMotion
+                        ? { opacity: 1, transition: { duration: 0.25 } }
+                        : { opacity: 1, x: 0, transition: { duration: 0.35, ease: HERO_EASE } }
+                    }
+                    exit={
+                      prefersReducedMotion
+                        ? { opacity: 0, transition: { duration: 0.2 } }
+                        : { opacity: 0, x: -12, transition: { duration: 0.18, ease: HERO_EASE } }
+                    }
                   >
-                    <div className="hero-highlight-icon">{item.icon}</div>
+                    <div className="hero-highlight-icon">{currentCard.icon}</div>
                     <div>
-                      <h4>{item.title}</h4>
-                      <p>{item.subtitle}</p>
+                      <h4>{currentCard.title}</h4>
+                      <p>{currentCard.subtitle}</p>
                     </div>
-                  </div>
-                ))}
-                <span className="hero-orbit-ring" aria-hidden="true" />
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </div>
 
-          {/* Hero Right Visual Card */}
+          {/* Hero Right 3D Visual Assembly (280ms - 1000ms) */}
           <div className="hero-art" style={{ position: 'relative' }}>
             <div
-              className="glass-card animate-float"
+              className="glass-card"
               style={{
                 position: 'relative',
                 overflow: 'hidden',
@@ -172,14 +313,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               }}
             >
               <div className="hero-art-stage" style={{ position: 'relative', borderRadius: '18px', overflow: 'hidden', aspectRatio: '16/10' }}>
-                <img
-                  src={heroImg}
-                  decoding="async"
-                  alt="PEDIT Lab Cybernetic Hardware & Cloud Ecosystem"
-                  width={900}
-                  height={800}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
+                <HeroSculpture />
                 <div
                   style={{
                     position: 'absolute',
@@ -188,8 +322,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                   }}
                 />
 
-                {/* Overlay Floating Card 1: Cloud Telemetry */}
+                {/* 960ms: Bottom-right Software & Cloud Connected bar fades up 14px */}
                 <div
+                  className="hero-telemetry-bar"
                   style={{
                     position: 'absolute',
                     bottom: '20px',
@@ -207,6 +342,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div
+                      className="hero-status-dot"
                       style={{
                         width: '12px',
                         height: '12px',
@@ -240,38 +376,39 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               </div>
             </div>
 
-            {/* Floating Badge 2: Official Company Logo Card */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '-20px',
-                right: '-10px',
-                background: colors.bgModal,
-                border: `1px solid ${colors.primary}`,
-                borderRadius: '16px',
-                padding: '12px 18px',
-                boxShadow: `0 10px 25px ${colors.glowPrimary}`,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                zIndex: 4,
-              }}
-            >
-              <img
-                src="/visuals/pedit-logo.webp"
-                decoding="async"
-                alt="PEDIT Lab Logo"
-                width={36}
-                height={36}
-                style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover' }}
-              />
-              <div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: colors.textPrimary, display: 'block' }}>
-                  PEDIT LAB
-                </span>
-                <span style={{ fontSize: '0.65rem', color: colors.primary, fontWeight: 700 }}>
-                  INNOVATION READY
-                </span>
+            {/* Satellite Card 2 (Clockwise #2 — 695ms): Official Company Logo Badge */}
+            <div className="hero-logo-badge-anchor">
+              <div className="hero-logo-badge-enter">
+                <div
+                  className="hero-logo-badge-float"
+                  style={{
+                    background: colors.bgModal,
+                    border: `1px solid ${colors.primary}`,
+                    borderRadius: '16px',
+                    padding: '12px 18px',
+                    boxShadow: `0 10px 25px ${colors.glowPrimary}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}
+                >
+                  <img
+                    src="/visuals/pedit-logo.webp"
+                    decoding="async"
+                    alt="PEDIT Lab Logo"
+                    width={36}
+                    height={36}
+                    style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover' }}
+                  />
+                  <div>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: colors.textPrimary, display: 'block' }}>
+                      PEDIT LAB
+                    </span>
+                    <span style={{ fontSize: '0.65rem', color: colors.primary, fontWeight: 700 }}>
+                      INNOVATION READY
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

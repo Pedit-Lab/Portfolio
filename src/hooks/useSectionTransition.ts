@@ -38,9 +38,8 @@ export function useSectionTransition({
       return;
     }
 
-    // Keep the Home section free of the transition when returning to it. Leaving
-    // Home is allowed so the incoming About section still gets its reveal.
-    if (toId === 'hero') {
+    // Home and About handle their own entrance animations.
+    if (toId === 'hero' || toId === 'about') {
       previousSectionRef.current = toId;
       return;
     }
@@ -55,6 +54,7 @@ export function useSectionTransition({
     const direction: 'up' | 'down' = toIndex > fromIndex ? 'down' : 'up';
     const outgoingEl = sections[fromIndex];
     const incomingEl = sections[toIndex];
+    const animateOutgoing = fromId !== 'hero' && fromId !== 'about';
 
     lastTransitionTimeRef.current = now;
     isTransitioningRef.current = true;
@@ -83,7 +83,7 @@ export function useSectionTransition({
     currentTimelineRef.current = tl;
 
     // 1. Outgoing section dissolves into glowing digital dust with electric blue aura (skip distortion on hero)
-    if (outgoingEl.id !== 'hero') {
+    if (animateOutgoing) {
       tl.to(outgoingEl, {
         opacity: 0.35,
         filter: 'blur(5px) brightness(1.28) drop-shadow(0 0 35px rgba(0, 180, 255, 0.7))',
@@ -115,7 +115,7 @@ export function useSectionTransition({
         ease: 'power2.out',
         clearProps: 'opacity,filter,transform',
       },
-      outgoingEl.id !== 'hero' ? '-=0.4' : 0 // Smooth timing overlap
+      animateOutgoing ? '-=0.4' : 0 // Smooth timing overlap
     );
 
     previousSectionRef.current = toId;

@@ -12,6 +12,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
+  const [navEntered, setNavEntered] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNavEntered(true), 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,19 +34,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
       return;
     }
 
-    let idleTimer = window.setTimeout(() => setNavHidden(true), 2000);
-    const showNavigation = () => {
-      setNavHidden(false);
+    const TOP_PIN_THRESHOLD_PX = 120;
+    let idleTimer = 0;
+
+    const scheduleAutoHide = () => {
       window.clearTimeout(idleTimer);
+      if (window.scrollY <= TOP_PIN_THRESHOLD_PX) return;
       idleTimer = window.setTimeout(() => {
         const header = document.querySelector('.premium-header');
         const focusedInside = header?.contains(document.activeElement) ?? false;
-        if (!header?.matches(':hover') && !focusedInside && !mobileMenuOpen) {
+        if (window.scrollY > TOP_PIN_THRESHOLD_PX && !header?.matches(':hover') && !focusedInside && !mobileMenuOpen) {
           setNavHidden(true);
         }
       }, 2600);
     };
 
+    const showNavigation = () => {
+      setNavHidden(false);
+      scheduleAutoHide();
+    };
+
+    scheduleAutoHide();
     window.addEventListener('pointermove', showNavigation, { passive: true });
     window.addEventListener('keydown', showNavigation);
     window.addEventListener('scroll', showNavigation, { passive: true });
@@ -67,9 +81,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
 
   return (
     <header
-      className={`premium-header fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navHidden ? 'nav-is-hidden' : ''} ${
+      className={`premium-header fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${!navEntered ? 'hero-nav-enter' : ''} ${navHidden ? 'nav-is-hidden' : ''} ${
         scrolled ? 'glass-nav py-3 shadow-lg' : 'bg-transparent py-5'
       }`}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) setNavEntered(true);
+      }}
       onPointerEnter={() => setNavHidden(false)}
       onFocusCapture={() => setNavHidden(false)}
     >
@@ -131,6 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
               {link.name}
               {activeSection === link.href.replace('/#', '') && (
                 <span
+                  className="nav-active-underline"
                   style={{
                     position: 'absolute',
                     bottom: '-4px',

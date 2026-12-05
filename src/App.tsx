@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { FloatingControls } from './components/FloatingControls';
 import { SplashScreen } from './components/SplashScreen';
@@ -15,7 +15,6 @@ function preparePortfolio() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
   // Intro video only plays on root home page without hash deep-links
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -29,7 +28,7 @@ export default function App() {
       {/* Portfolio mounts once the intro finishes so the Hero reveal begins cleanly from frame 1 */}
       {!showSplash && (
         <Suspense fallback={null}>
-          <div style={pathname === '/' ? { animation: 'hero-concept-load 0.8s ease-out' } : undefined}>
+          <div>
             <Routes>
               <Route path="/" element={<PortfolioPage />} />
               <Route path="/pricing" element={<PricingPage />} />
