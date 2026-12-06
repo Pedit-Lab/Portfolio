@@ -73,7 +73,7 @@ export function useVisualMotion() {
         '.faq-list',
         '.contact-grid',
       ].join(',')).forEach(element => {
-        if (element.closest('#services, #why-us')) return;
+        if (element.closest('#services, #why-us, #products')) return;
         observer?.observe(element);
       });
     };

@@ -1,17 +1,30 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React from 'react';
-import { PentagonShowcase } from './PentagonShowcase';
-import { Cpu as Microchip, ArrowRight, Check, MonitorCog, Brain, Cloud, Wifi, Palette } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  Cpu as Microchip,
+  ArrowRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  MonitorCog,
+  Brain,
+  Cloud,
+  Wifi,
+  Palette,
+  Sparkles,
+} from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 export interface InnovationProduct {
   id: string;
   name: string;
+  shortName?: string;
   tagline: string;
   category: 'Software Development' | 'AI' | 'Cloud' | 'IoT' | 'UI/UX & Design';
   description: string;
   features: string[];
-  specs: { [key: string]: string };
+  specs: Record<string, string>;
   image: string;
   thumbnail: string;
   icon: React.ReactNode;
@@ -21,116 +34,260 @@ interface ProductsInnovationsProps {
   onOpenProductModal: (product: InnovationProduct) => void;
 }
 
+type CategoryFilter = 'All' | InnovationProduct['category'];
+
+const PROJECTS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const CATEGORY_TABS: { value: CategoryFilter; label: string }[] = [
+  { value: 'All', label: 'All' },
+  { value: 'Software Development', label: 'Software' },
+  { value: 'AI', label: 'AI' },
+  { value: 'Cloud', label: 'Cloud' },
+  { value: 'IoT', label: 'IoT' },
+  { value: 'UI/UX & Design', label: 'UI/UX & Design' },
+];
+
+const SHORT_CATEGORY_LABEL: Record<InnovationProduct['category'], string> = {
+  'Software Development': 'Software',
+  AI: 'AI',
+  Cloud: 'Cloud',
+  IoT: 'IoT',
+  'UI/UX & Design': 'UI/UX',
+};
+
 export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpenProductModal }) => {
   const { colors } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
 
-  const products: InnovationProduct[] = [
-  {
-    "id": "software",
-    "name": "BizFlow (Business Operations)",
-    "tagline": "One workspace for orders, inventory, and customer accounts",
-    "category": "Software Development",
-    "description": "One workspace for small teams to manage orders, inventory, customers, and reports.",
-    "features": [
-      "Order and inventory management",
-      "Customer portal and staff workspaces",
-      "Role-based access and business reports",
-      "API integrations and automated task reminders"
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
+  const [selectedProductId, setSelectedProductId] = useState<string>('software');
+  const [hasEntered, setHasEntered] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [tabHidden, setTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
+
+  const products = useMemo(
+    (): InnovationProduct[] => [
+      {
+        id: 'software',
+        name: 'BizFlow (Business Operations)',
+        shortName: 'BizFlow',
+        tagline: 'One workspace for orders, inventory, and customer accounts',
+        category: 'Software Development',
+        description: 'One workspace for small teams to manage orders, inventory, customers, and reports.',
+        features: [
+          'Order and inventory management',
+          'Customer portal and staff workspaces',
+          'Role-based access and business reports',
+          'API integrations and automated task reminders',
+        ],
+        specs: {
+          Frontend: 'React & TypeScript',
+          Backend: 'Node.js REST API',
+          Database: 'PostgreSQL',
+          Delivery: 'Responsive Web App',
+        },
+        image: '/concepts/software.svg',
+        thumbnail: '/visuals/service-software-photo.webp',
+        icon: <MonitorCog size={22} color={colors.primary} />,
+      },
+      {
+        id: 'ai',
+        name: 'DocPilot (Document Assistant)',
+        shortName: 'DocPilot',
+        tagline: 'Turn business documents into useful answers',
+        category: 'AI',
+        description: 'Search business documents, ask questions, and verify answers against their sources.',
+        features: [
+          'Document search with source references',
+          'Structured information extraction',
+          'Human review and approval workflow',
+        ],
+        specs: {
+          Approach: 'RAG Architecture',
+          Stack: 'Python & LLM APIs',
+          Knowledge: 'Vector Search',
+          Review: 'Cited Source Checks',
+        },
+        image: '/concepts/ai.svg',
+        thumbnail: '/visuals/service-ai-photo.webp',
+        icon: <Brain size={22} color={colors.accentPurple} />,
+      },
+      {
+        id: 'cloud',
+        name: 'DeployDock (Cloud Delivery)',
+        shortName: 'DeployDock',
+        tagline: 'A clear path from commit to deployment',
+        category: 'Cloud',
+        description: 'A repeatable cloud workflow for testing, deploying, monitoring, and backing up web apps.',
+        features: [
+          'Automated build and release pipeline',
+          'Service health and log monitoring',
+          'Environment management and recovery planning',
+        ],
+        specs: {
+          Hosting: 'AWS Containers',
+          Automation: 'GitHub Actions & IaC',
+          Packaging: 'Docker Runtime',
+          Operations: 'Logs, Alerts & Backups',
+        },
+        image: '/concepts/cloud.svg',
+        thumbnail: '/visuals/service-cloud-photo.webp',
+        icon: <Cloud size={22} color={colors.primary} />,
+      },
+      {
+        id: 'iot',
+        name: 'GrowSense (Smart Greenhouse)',
+        shortName: 'GrowSense',
+        tagline: 'Make growing conditions visible in real time',
+        category: 'IoT',
+        description: 'Live greenhouse readings, alerts, device status, and remote irrigation controls.',
+        features: [
+          'Soil moisture and environmental readings',
+          'Threshold alerts and live device status',
+          'Remote irrigation control with manual override',
+        ],
+        specs: {
+          Device: 'ESP32 Prototype',
+          Sensors: 'Moisture, Temp & RH',
+          Messaging: 'MQTT Telemetry',
+          Controls: 'Relay & Override',
+        },
+        image: '/concepts/iot.svg',
+        thumbnail: '/visuals/service-iot-photo.webp',
+        icon: <Wifi size={22} color={colors.accentEmerald} />,
+      },
+      {
+        id: 'design',
+        name: 'CarePath (Appointment Experience)',
+        shortName: 'CarePath',
+        tagline: 'A simpler clinic booking journey',
+        category: 'UI/UX & Design',
+        description:
+          'A sample clinic booking experience with user journeys, accessible screens, and a consistent visual identity.',
+        features: [
+          'End-to-end booking user flow & wireframes',
+          'Accessible mobile-first patient screens',
+          'Reusable component tokens & visual system',
+        ],
+        specs: {
+          Tool: 'Figma & Tokens',
+          Screens: 'Mobile & Web Flows',
+          Standard: 'WCAG AA Accessible',
+          Handoff: 'Interactive Prototype',
+        },
+        image: '/concepts/design.svg',
+        thumbnail: '/visuals/service-design-photo.webp',
+        icon: <Palette size={22} color={colors.accentPurple} />,
+      },
     ],
-    "specs": {
-      "Frontend": "React & TypeScript",
-      "Backend": "Node.js REST API",
-      "Database": "PostgreSQL",
-      "Delivery": "Responsive web application"
-    },
-    "image": "/concepts/software.svg",
-    "thumbnail": "/visuals/service-software-photo.webp",
-    "icon": <MonitorCog size={25} color={colors.primary} />
-  },
-  {
-    "id": "ai",
-    "name": "DocPilot (Document Assistant)",
-    "tagline": "Turn business documents into useful answers",
-    "category": "AI",
-    "description": "Search business documents, ask questions, and verify answers against their sources.",
-    "features": [
-      "Document search with source references",
-      "Structured information extraction",
-      "Human review and feedback"
-    ],
-    "specs": {
-      "Approach": "Retrieval-augmented generation",
-      "Stack": "Python & LLM APIs",
-      "Knowledge": "Document ingestion & vector search",
-      "Review": "Source checks and human approval"
-    },
-    "image": "/concepts/ai.svg",
-    "thumbnail": "/visuals/service-ai-photo.webp",
-    "icon": <Brain size={25} color={colors.accentPurple} />
-  },
-  {
-    "id": "cloud",
-    "name": "DeployDock (Cloud Delivery)",
-    "tagline": "A clear path from commit to deployment",
-    "category": "Cloud",
-    "description": "A repeatable cloud workflow for testing, deploying, monitoring, and backing up web apps.",
-    "features": [
-      "Automated build and release pipeline",
-      "Service health and log monitoring",
-      "Environment management and recovery planning"
-    ],
-    "specs": {
-      "Hosting": "AWS container services",
-      "Automation": "GitHub Actions & Terraform",
-      "Packaging": "Docker",
-      "Operations": "Logs, alerts & database backups"
-    },
-    "image": "/concepts/cloud.svg",
-    "thumbnail": "/visuals/service-cloud-photo.webp",
-    "icon": <Cloud size={25} color={colors.primary} />
-  },
-  {
-    "id": "iot",
-    "name": "GrowSense (Smart Greenhouse)",
-    "tagline": "Make growing conditions visible",
-    "category": "IoT",
-    "description": "Live greenhouse readings, alerts, device status, and remote irrigation controls.",
-    "features": [
-      "Soil moisture and environmental readings",
-      "Threshold alerts and device status",
-      "Remote irrigation control with manual override"
-    ],
-    "specs": {
-      "Device": "ESP32 sensor prototype",
-      "Sensors": "Soil moisture, temperature & humidity",
-      "Messaging": "MQTT",
-      "Controls": "Irrigation relay & manual override"
-    },
-    "image": "/concepts/iot.svg",
-    "thumbnail": "/visuals/service-iot-photo.webp",
-    "icon": <Wifi size={25} color={colors.accentEmerald} />
-  },
-  {
-    "id": "design",
-    "name": "CarePath (Appointment Experience)",
-    "tagline": "A simpler booking journey",
-    "category": "UI/UX & Design",
-    "description": "A sample clinic booking experience with user journeys, accessible screens, and a consistent visual identity.",
-    "features": [
-      "Booking flow, prototype & design system"
-    ],
-    "specs": {
-      "Tool": "Figma",
-      "Deliverables": "User flow, clickable prototype & visual system"
-    },
-    "image": "/concepts/design.svg",
-    "thumbnail": "/visuals/service-design-photo.webp",
-    "icon": <Palette size={25} color={colors.accentPurple} />
-  }
-];
+    [colors.primary, colors.accentPurple, colors.accentEmerald]
+  );
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const intro = introRef.current;
+    if (!section || !intro) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+
+    const updateHeading = () => {
+      frame = 0;
+      if (motionQuery.matches || document.hidden) {
+        intro.style.removeProperty('--products-heading-offset');
+        return;
+      }
+
+      const height = window.innerHeight;
+      const start = height * 0.98;
+      const end = height * 0.48;
+      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
+      const eased = progress * progress * (3 - 2 * progress);
+      const distance = Math.min(64, Math.max(16, window.innerWidth * 0.04));
+      const offset = `${(distance * (1 - eased)).toFixed(2)}px`;
+      intro.style.setProperty('--products-heading-offset', offset);
+    };
+
+    const scheduleHeading = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateHeading);
+    };
+
+    const onVisibilityChange = () => {
+      setTabHidden(document.hidden);
+      scheduleHeading();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setHasEntered(true);
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(section);
+    window.addEventListener('scroll', scheduleHeading, { passive: true });
+    window.addEventListener('resize', scheduleHeading);
+    motionQuery.addEventListener('change', scheduleHeading);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    scheduleHeading();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleHeading);
+      window.removeEventListener('resize', scheduleHeading);
+      motionQuery.removeEventListener('change', scheduleHeading);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.cancelAnimationFrame(frame);
+      intro.style.removeProperty('--products-heading-offset');
+    };
+  }, []);
+
+  const filteredProducts = useMemo(
+    () => (selectedCategory === 'All' ? products : products.filter(p => p.category === selectedCategory)),
+    [products, selectedCategory]
+  );
+
+  const activeIndex = useMemo(() => {
+    const idx = filteredProducts.findIndex(p => p.id === selectedProductId);
+    return idx >= 0 ? idx : 0;
+  }, [filteredProducts, selectedProductId]);
+
+  const activeProduct = filteredProducts[activeIndex] ?? products[0];
+
+  const handleSelectCategory = (category: CategoryFilter) => {
+    setSelectedCategory(category);
+    const nextList = category === 'All' ? products : products.filter(p => p.category === category);
+    if (nextList.length > 0 && !nextList.some(p => p.id === selectedProductId)) {
+      setSelectedProductId(nextList[0].id);
+    }
+  };
+
+  const handleStep = (delta: number) => {
+    if (filteredProducts.length <= 1) return;
+    const nextIdx = (activeIndex + delta + filteredProducts.length) % filteredProducts.length;
+    setSelectedProductId(filteredProducts[nextIdx].id);
+  };
+
+  const reveal = (delay: number, y = 12, duration = 0.34) => ({
+    initial: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y },
+    animate: hasEntered
+      ? prefersReducedMotion
+        ? { opacity: 1, transition: { duration: 0.25 } }
+        : { opacity: 1, y: 0, transition: { duration, delay, ease: PROJECTS_EASE } }
+      : prefersReducedMotion
+        ? { opacity: 0 }
+        : { opacity: 0, y },
+  });
+
+  const canAutoPlay =
+    filteredProducts.length > 1 && inView && hasEntered && !hovered && !tabHidden && !prefersReducedMotion;
 
   return (
     <section
+      ref={sectionRef}
       id="products"
       className="premium-section products-section"
       style={{
@@ -140,9 +297,10 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
     >
       <AnimatedBackground />
       <div className="container-custom">
-        {/* Header */}
-        <div className="section-intro section-intro-centered">
-          <div
+        {/* Centered Single-Line Header with Scroll-Linked Opposing Glide */}
+        <div className="section-intro section-intro-centered" ref={introRef}>
+          <motion.div
+            {...reveal(0, 10, 0.3)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -158,109 +316,255 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
             <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.accentEmerald, letterSpacing: '0.5px' }}>
               ILLUSTRATIVE PROJECTS
             </span>
-          </div>
+          </motion.div>
 
-          <h2
-            className="flow-heading"
+          <motion.h2
+            {...reveal(0.08, 12, 0.34)}
             style={{
-              fontSize: 'clamp(2.2rem, 4vw, 3rem)',
+              fontSize: 'clamp(2.1rem, 3.6vw, 3.2rem)',
               fontWeight: 800,
               color: colors.textPrimary,
-              marginBottom: '16px',
+              marginBottom: '12px',
             }}
           >
-            <span className="flow-heading-line">Sample Project</span>
-            <span className="flow-heading-line">Concepts</span>
-          </h2>
+            Sample Project Concepts
+          </motion.h2>
 
-          <p style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6 }}>
+          <motion.p
+            {...reveal(0.14, 12, 0.34)}
+            style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6 }}
+          >
             Explore practical examples of what we can design and build. These are illustrative concepts.
-          </p>
+          </motion.p>
         </div>
 
-        {/* Software leads; AI, cloud and IoT share equal space; design stays compact. */}
-        <PentagonShowcase items={products} title={prod => prod.name} label={prod => prod.category === 'Software Development' ? 'Software' : prod.category}>
-          {(prod) => (
-            <div
-              key={prod.id}
-              className={`glass-card concept-project concept-${prod.id}`}
-              style={{
-                borderRadius: '24px',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div>
-                {/* Product Image */}
-                <div className="concept-preview" style={{ position: 'relative', width: '100%', height: '220px', overflow: 'hidden' }}>
-                  <img
-                    loading="lazy"
-                    width="1200"
-                    height="760"
-                    src={prod.image}
-                    alt={`Illustrative interface for ${prod.name}`}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '16px',
-                      left: '16px',
-                      background: 'rgba(15, 23, 42, 0.85)',
-                      backdropFilter: 'blur(10px)',
-                      color: colors.primary,
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      padding: '4px 12px',
-                      borderRadius: '8px',
-                      border: `1px solid ${colors.borderGlow}`,
-                    }}
-                  >
-                    Concept · {prod.category}
-                  </div>
-                </div>
+        {/* Dynamic Category Filter Pill Bar */}
+        <motion.div
+          className="projects-filter-wrap"
+          {...reveal(0.18, 12, 0.34)}
+        >
+          <div className="projects-filter-bar" role="tablist" aria-label="Filter projects by category">
+            {CATEGORY_TABS.map(tab => {
+              const count =
+                tab.value === 'All' ? products.length : products.filter(p => p.category === tab.value).length;
+              if (tab.value !== 'All' && count === 0) return null;
+              const isSelected = selectedCategory === tab.value;
 
-                {/* Product Details */}
-                <div className="concept-details" style={{ padding: '28px' }}>
-                  <div className="concept-title-line">
-                    <span className={`concept-title-icon concept-icon-${prod.id}`}>{prod.icon}</span>
-                    <h3>{prod.name}</h3>
-                  </div>
-                  <p style={{ fontSize: '0.85rem', fontWeight: 600, color: colors.primary, margin: '0 0 16px 0' }}>
-                    {prod.tagline}
-                  </p>
-                  <p style={{ fontSize: '0.92rem', color: colors.textSecondary, lineHeight: 1.6, marginBottom: '20px' }}>
-                    {prod.description}
-                  </p>
-
-                  {/* Highlights */}
-                  <div className="concept-feature-preview" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-                    {prod.features.slice(0, 3).map((feat, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Check size={16} color={colors.accentEmerald} />
-                        <span style={{ fontSize: '0.82rem', color: colors.textPrimary }}>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Button */}
-              <div style={{ padding: '0 28px 28px 28px' }}>
+              return (
                 <button
-                  onClick={() => onOpenProductModal(prod)}
-                  className="btn-secondary"
-                  style={{ width: '100%', justifyContent: 'center' }}
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`projects-filter-tab${isSelected ? ' is-selected' : ''}`}
+                  onClick={() => handleSelectCategory(tab.value)}
                 >
-                  <span>Explore Project Concept</span>
-                  <ArrowRight size={16} />
+                  {isSelected && (
+                    <motion.span
+                      layoutId="projects-active-filter-pill"
+                      className="projects-filter-pill-bg"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0.15 }
+                          : { type: 'spring', stiffness: 420, damping: 34 }
+                      }
+                    />
+                  )}
+                  <span className="projects-filter-label">
+                    {tab.label} <small>({count})</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Option A: Left Project Selector Rail + Right Live App-Window Stage */}
+        <div
+          className="projects-explorer-grid"
+          data-playing={canAutoPlay || undefined}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onFocusCapture={() => setHovered(true)}
+          onBlurCapture={() => setHovered(false)}
+        >
+          {/* Left Column: Scalable Project Selector Rail */}
+          <motion.div className="projects-rail glass-card" {...reveal(0.24, 14, 0.38)}>
+            <div className="projects-rail-header">
+              <span className="projects-rail-counter">
+                <strong>{String(activeIndex + 1).padStart(2, '0')}</strong>
+                <span> / {String(filteredProducts.length).padStart(2, '0')}</span>
+              </span>
+              <div className="projects-rail-arrows">
+                <button
+                  type="button"
+                  onClick={() => handleStep(-1)}
+                  disabled={filteredProducts.length <= 1}
+                  aria-label="Previous project"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStep(1)}
+                  disabled={filteredProducts.length <= 1}
+                  aria-label="Next project"
+                >
+                  <ChevronRight size={16} />
                 </button>
               </div>
             </div>
-          )}
-        </PentagonShowcase>
+
+            <div className="projects-rail-list" role="listbox" aria-label="Projects in selected category">
+              {filteredProducts.map(prod => {
+                const isActive = prod.id === activeProduct.id;
+                const shortTitle = prod.shortName ?? prod.name.split(' (')[0];
+                return (
+                  <button
+                    key={prod.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    className={`projects-rail-item${isActive ? ' is-active' : ''}`}
+                    onClick={() => setSelectedProductId(prod.id)}
+                  >
+                    <div className="projects-rail-item-main">
+                      <span className="projects-rail-item-icon">{prod.icon}</span>
+                      <div className="projects-rail-item-text">
+                        <div className="projects-rail-item-title">
+                          <strong>{shortTitle}</strong>
+                          <span>· {SHORT_CATEGORY_LABEL[prod.category]}</span>
+                        </div>
+                        <p>{prod.tagline}</p>
+                      </div>
+                    </div>
+                    <span className="projects-rail-progress" aria-hidden="true">
+                      {isActive && filteredProducts.length > 1 && (
+                        <span
+                          key={`${selectedCategory}-${prod.id}`}
+                          className="projects-rail-progress-fill"
+                          onAnimationEnd={() => handleStep(1)}
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Keeps single/two-project filtered views visually balanced and purposeful */}
+            {filteredProducts.length <= 2 && (
+              <div className="projects-rail-callout">
+                <div className="projects-rail-callout-badge">
+                  <Sparkles size={13} color={colors.primary} />
+                  <span>Custom {selectedCategory === 'All' ? 'Product' : SHORT_CATEGORY_LABEL[activeProduct.category]} Build</span>
+                </div>
+                <p>
+                  Have a custom {selectedCategory === 'All' ? 'product' : SHORT_CATEGORY_LABEL[activeProduct.category]} concept in mind? We design and engineer tailored architectures around your workflow.
+                </p>
+                <a href="#contact" className="projects-rail-callout-link">
+                  <span>Discuss a Similar Project</span>
+                  <ArrowRight size={14} />
+                </a>
+              </div>
+            )}
+          </motion.div>
+
+          {/* Right Column: Live App-Window Case-Study Stage */}
+          <motion.div className="projects-stage glass-card" {...reveal(0.3, 14, 0.4)}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeProduct.id}
+                className="projects-stage-inner"
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1, transition: { duration: 0.25 } }
+                    : { opacity: 1, y: 0, transition: { duration: 0.3, ease: PROJECTS_EASE } }
+                }
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0, transition: { duration: 0.18 } }
+                    : { opacity: 0, y: -8, transition: { duration: 0.18, ease: PROJECTS_EASE } }
+                }
+              >
+                {/* Top App-Window Preview Backdrop */}
+                <div className="projects-browser-backdrop">
+                  <div className="projects-browser-window">
+                    <div className="projects-browser-chrome">
+                      <div className="projects-browser-dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                      <div className="projects-browser-pill">
+                        Concept · {activeProduct.category}
+                      </div>
+                      <span className="projects-browser-spacer" aria-hidden="true" />
+                    </div>
+                    <div className="projects-browser-viewport">
+                      <img
+                        loading="lazy"
+                        width="1200"
+                        height="760"
+                        src={activeProduct.image}
+                        alt={`Illustrative interface for ${activeProduct.name}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Case-Study Details */}
+                <div className="projects-stage-body">
+                  <div className="projects-stage-heading">
+                    <span className={`concept-title-icon concept-icon-${activeProduct.id}`}>
+                      {activeProduct.icon}
+                    </span>
+                    <div className="projects-stage-titles">
+                      <h3>{activeProduct.name}</h3>
+                      <p className="projects-stage-tagline">{activeProduct.tagline}</p>
+                    </div>
+                  </div>
+
+                  <p className="projects-stage-desc">{activeProduct.description}</p>
+
+                  <div className="projects-stage-meta-grid">
+                    {/* Left: Feature Checkmarks */}
+                    <div className="projects-stage-features">
+                      {activeProduct.features.slice(0, 3).map((feat, idx) => (
+                        <div key={idx} className="projects-stage-feature">
+                          <CheckCircle2 size={16} color={colors.accentEmerald} />
+                          <span>{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Right: 2x2 Architecture Spec Chips */}
+                    <div className="projects-stage-specs">
+                      {Object.entries(activeProduct.specs)
+                        .slice(0, 4)
+                        .map(([key, val]) => (
+                          <div key={key} className="projects-stage-spec-chip">
+                            <small>{key}</small>
+                            <strong>{val}</strong>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenProductModal(activeProduct)}
+                    className="btn-primary projects-stage-cta"
+                  >
+                    <span>Explore Project Concept</span>
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
