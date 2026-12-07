@@ -191,10 +191,6 @@ export const AboutUs: React.FC = () => {
       ref={sectionRef}
       id="about"
       className="premium-section about-section"
-      style={{
-        position: 'relative',
-        background: colors.bgSecondary,
-      }}
     >
       <AnimatedBackground />
       <div className="container-custom">
@@ -265,8 +261,8 @@ export const AboutUs: React.FC = () => {
                   >
                     <defs>
                       <linearGradient id="about-arc-grad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.18" />
-                        <stop offset="50%" stopColor="var(--color-accent-cyan, #49d9f5)" stopOpacity="0.55" />
+                        <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.18" />
+                        <stop offset="50%" stopColor="var(--accent-primary)" stopOpacity="0.55" />
                         <stop offset="100%" stopColor="var(--color-accent-purple, #8b5cf6)" stopOpacity="0.18" />
                       </linearGradient>
                     </defs>

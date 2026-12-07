@@ -119,7 +119,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
       style={{
         position: 'relative',
         overflow: 'hidden',
-        background: `radial-gradient(ellipse at 50% 0%, ${colors.glowPrimary} 0%, transparent 70%)`,
       }}
     >
       <AnimatedBackground />
@@ -364,8 +363,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                     style={{
                       fontSize: '0.72rem',
                       fontWeight: 700,
-                      background: 'rgba(0, 240, 255, 0.2)',
-                      color: '#00F0FF',
+                      background: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
+                      color: 'var(--accent-primary)',
                       padding: '4px 10px',
                       borderRadius: '8px',
                     }}
@@ -382,7 +381,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                 <div
                   className="hero-logo-badge-float"
                   style={{
-                    background: colors.bgModal,
+                    background: 'var(--bg-elevated-2)',
                     border: `1px solid ${colors.primary}`,
                     borderRadius: '16px',
                     padding: '12px 18px',

@@ -343,10 +343,6 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       ref={sectionRef}
       id="services"
       className="premium-section services-section"
-      style={{
-        position: 'relative',
-        background: colors.bgPrimary,
-      }}
     >
       <AnimatedBackground />
       <div className="container-custom">
@@ -360,7 +356,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               gap: '8px',
               padding: '4px 14px',
               borderRadius: '20px',
-              background: 'rgba(0, 240, 255, 0.1)',
+              background: 'color-mix(in srgb, var(--accent-primary) 10%, transparent)',
               border: `1px solid ${colors.borderGlow}`,
               marginBottom: '16px',
             }}
@@ -447,7 +443,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                       fontSize: '0.74rem',
                       fontWeight: 700,
                       color: colors.primary,
-                      background: 'rgba(0, 240, 255, 0.1)',
+                      background: 'color-mix(in srgb, var(--accent-primary) 10%, transparent)',
                       padding: '4px 11px',
                       borderRadius: '8px',
                     }}
@@ -489,7 +485,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                         fontSize: '0.72rem',
                         fontWeight: 600,
                         color: colors.textMuted,
-                        background: colors.bgTertiary,
+                        background: 'var(--bg-elevated-2)',
                         border: `1px solid ${colors.borderColor}`,
                         padding: '4px 9px',
                         borderRadius: '7px',
@@ -544,7 +540,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   onMouseEnter={(e) => {
                     e.currentTarget.style.borderColor = colors.primary;
                     e.currentTarget.style.color = colors.primary;
-                    e.currentTarget.style.background = 'rgba(0, 240, 255, 0.05)';
+                    e.currentTarget.style.background = 'color-mix(in srgb, var(--accent-primary) 5%, transparent)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = colors.borderColor;

@@ -290,10 +290,6 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
       ref={sectionRef}
       id="products"
       className="premium-section products-section"
-      style={{
-        position: 'relative',
-        background: colors.bgSecondary,
-      }}
     >
       <AnimatedBackground />
       <div className="container-custom">

@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
               overflow: 'hidden',
               border: `2px solid ${colors.primary}`,
               boxShadow: `0 0 15px ${colors.glowPrimary}`,
-              background: '#000',
+              background: 'var(--bg-elevated-2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -228,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
       {mobileMenuOpen && (
         <div
           style={{
-            background: colors.bgModal,
+            background: 'var(--bg-elevated-2)',
             borderBottom: `1px solid ${colors.borderColor}`,
             padding: '24px 16px',
             display: 'flex',
@@ -250,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
                 textDecoration: 'none',
                 padding: '8px 12px',
                 borderRadius: '8px',
-                background: activeSection === link.href.replace('/#', '') ? 'rgba(0, 240, 255, 0.1)' : 'transparent',
+                background: activeSection === link.href.replace('/#', '') ? 'color-mix(in srgb, var(--accent-primary) 10%, transparent)' : 'transparent',
               }}
             >
               {link.name}

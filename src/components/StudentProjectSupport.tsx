@@ -3,12 +3,10 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Brain, CheckCircle2, Cloud, Code2, Cpu, FileText, GraduationCap, Microscope, Tag } from 'lucide-react';
 import { AnimatedBackground } from './AnimatedBackground';
-import { useTheme } from '../context/ThemeContext';
 
 const STUDENTS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const StudentProjectSupport: React.FC = () => {
-  const { colors } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
@@ -62,7 +60,6 @@ export const StudentProjectSupport: React.FC = () => {
       ref={sectionRef}
       id="student-support"
       className="premium-section student-support-section"
-      style={{ background: colors.bgSecondary }}
     >
       <AnimatedBackground />
       <div className="container-custom">

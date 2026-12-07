@@ -5,155 +5,79 @@ import type { ParticleTransitionHandle } from '../components/ParticleTransition'
 interface UseSectionTransitionOptions {
   particleRef: React.RefObject<ParticleTransitionHandle | null>;
   activeSection: string;
-  onSectionChange?: (sectionId: string) => void;
 }
 
-/**
- * Coordinates 3D particle dissolve transitions between existing sections.
- * Automatically identifies all sections under <main> dynamically.
- */
-export function useSectionTransition({
-  particleRef,
-  activeSection,
-}: UseSectionTransitionOptions) {
-  const previousSectionRef = useRef<string>(activeSection);
-  const isTransitioningRef = useRef<boolean>(false);
-  const lastTransitionTimeRef = useRef<number>(0);
-  const currentTimelineRef = useRef<gsap.core.Timeline | null>(null);
+const sectionsWithOwnEntrance = new Set(['hero', 'about', 'faq', 'cta', 'contact']);
 
-  // Dynamic discovery of existing sections in document order
-  const getOrderedSections = (): HTMLElement[] => {
-    return Array.from(document.querySelectorAll<HTMLElement>('main section[id]'));
-  };
+export function useSectionTransition({ particleRef, activeSection }: UseSectionTransitionOptions) {
+  const previousSection = useRef(activeSection);
 
-  const executeTransition = (fromId: string, toId: string) => {
-    if (!fromId || !toId || fromId === toId) return;
-
-    const sections = getOrderedSections();
-    const fromIndex = sections.findIndex(s => s.id === fromId);
-    const toIndex = sections.findIndex(s => s.id === toId);
-
-    if (fromIndex === -1 || toIndex === -1) {
-      previousSectionRef.current = toId;
-      return;
-    }
-
-    // Home, About, FAQ, and Start Project handle their own entrance animations.
-    if (toId === 'hero' || toId === 'about' || toId === 'faq' || toId === 'cta' || toId === 'contact') {
-      previousSectionRef.current = toId;
-      return;
-    }
-
-    const now = Date.now();
-    // Cooldown prevents overlapping glitching during rapid wheel spins
-    if (now - lastTransitionTimeRef.current < 450) {
-      previousSectionRef.current = toId;
-      return;
-    }
-
-    const direction: 'up' | 'down' = toIndex > fromIndex ? 'down' : 'up';
-    const outgoingEl = sections[fromIndex];
-    const incomingEl = sections[toIndex];
-    const animateOutgoing = fromId !== 'hero' && fromId !== 'about' && fromId !== 'faq' && fromId !== 'cta' && fromId !== 'contact';
-
-    lastTransitionTimeRef.current = now;
-    isTransitioningRef.current = true;
-
-    // The full-screen particle wave is a desktop effect. Keep mobile section
-    // changes lightweight while retaining the content reveal transition.
-    if (window.innerWidth >= 768) {
-      particleRef.current?.triggerTransition(direction);
-    }
-
-    // Cancel any previous GSAP timeline cleanly and reset props
-    if (currentTimelineRef.current) {
-      currentTimelineRef.current.kill();
-      const allSections = getOrderedSections();
-      gsap.set(allSections, { clearProps: 'opacity,filter,transform' });
-    }
-
-    // Synchronized GSAP Cinematic Dissolve & Reveal
-    const tl = gsap.timeline({
-      onComplete: () => {
-        gsap.set([outgoingEl, incomingEl], { clearProps: 'opacity,filter,transform' });
-        isTransitioningRef.current = false;
-      },
-    });
-
-    currentTimelineRef.current = tl;
-
-    // 1. Outgoing section dissolves into glowing digital dust with electric blue aura (skip distortion on hero)
-    if (animateOutgoing) {
-      tl.to(outgoingEl, {
-        opacity: 0.35,
-        filter: 'blur(5px) brightness(1.28) drop-shadow(0 0 35px rgba(0, 180, 255, 0.7))',
-        scale: direction === 'down' ? 0.98 : 1.02,
-        duration: 0.45,
-        ease: 'power2.inOut',
-      }).to(outgoingEl, {
-        opacity: 1,
-        filter: 'blur(0px) brightness(1) drop-shadow(0 0 0px rgba(0, 0, 0, 0))',
-        scale: 1,
-        duration: 0.35,
-        clearProps: 'opacity,filter,transform',
-      });
-    }
-
-    // 2. Incoming section emerges smoothly from the glowing blue energy wave
-    tl.fromTo(
-      incomingEl,
-      {
-        opacity: 0.38,
-        filter: 'blur(6px) brightness(1.22) drop-shadow(0 0 40px rgba(0, 220, 255, 0.75))',
-        scale: direction === 'down' ? 1.02 : 0.98,
-      },
-      {
-        opacity: 1,
-        filter: 'blur(0px) brightness(1) drop-shadow(0 0 0px rgba(0, 0, 0, 0))',
-        scale: 1,
-        duration: 0.6,
-        ease: 'power2.out',
-        clearProps: 'opacity,filter,transform',
-      },
-      animateOutgoing ? '-=0.4' : 0 // Smooth timing overlap
-    );
-
-    previousSectionRef.current = toId;
-  };
-
-  // Scrolling only keeps the current section reference in sync. The cinematic
-  // transition is intentionally reserved for explicit navigation-link clicks.
+  // Native scrolling updates the active section. Only explicit navigation clicks animate.
   useEffect(() => {
-    previousSectionRef.current = activeSection;
+    previousSection.current = activeSection;
   }, [activeSection]);
 
-  // Intercept navigation link clicks across the page for immediate transition sync
   useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let transition: gsap.core.Timeline | undefined;
+    let lastTransition = 0;
+
+    const cancelTransition = () => {
+      transition?.revert();
+      transition = undefined;
+    };
+    const cancelIfPaused = () => {
+      if (motion.matches || document.hidden) cancelTransition();
+    };
+
     const handleNavClick = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement).closest('a');
-      if (!target) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!link || link.origin !== location.origin || link.pathname !== location.pathname) return;
+      const targetId = link.hash.slice(1);
+      const fromId = previousSection.current;
+      if (!targetId || targetId === fromId) return;
 
-      const href = target.getAttribute('href');
-      if (!href) return;
+      const sections = [...document.querySelectorAll<HTMLElement>('.portfolio-main > section[id]')];
+      const incomingIndex = sections.findIndex(section => section.id === targetId);
+      const outgoingIndex = sections.findIndex(section => section.id === fromId);
+      if (incomingIndex < 0 || outgoingIndex < 0) return;
 
-      const match = href.match(/#([a-zA-Z0-9_-]+)$/);
-      if (!match) return;
+      previousSection.current = targetId;
+      cancelTransition();
+      const now = performance.now();
+      if (motion.matches || document.hidden || sectionsWithOwnEntrance.has(targetId) || now - lastTransition < 300) return;
 
-      const targetId = match[1];
-      const targetSection = document.getElementById(targetId);
-      if (targetSection && targetSection.tagName.toLowerCase() === 'section') {
-        if (targetId !== previousSectionRef.current) {
-          executeTransition(previousSectionRef.current, targetId);
-        }
+      const incoming = sections[incomingIndex].querySelector(':scope > .container-custom');
+      const outgoing = sections[outgoingIndex].querySelector(':scope > .container-custom');
+      if (!incoming) return;
+
+      const down = incomingIndex > outgoingIndex;
+      lastTransition = now;
+      if (window.innerWidth >= 768) particleRef.current?.triggerTransition(down ? 'down' : 'up');
+
+      const timeline = gsap.timeline({
+        onComplete: () => {
+          if (transition === timeline) cancelTransition();
+        },
+      });
+      transition = timeline;
+      timeline.fromTo(incoming, { opacity: 0.9, y: down ? 8 : -8 }, {
+        opacity: 1, y: 0, duration: 0.38, ease: 'power2.out',
+      }, 0);
+      if (outgoing && !sectionsWithOwnEntrance.has(fromId)) {
+        timeline.to(outgoing, { opacity: 0.86, duration: 0.14, repeat: 1, yoyo: true }, 0);
       }
     };
 
     document.addEventListener('click', handleNavClick, { capture: true });
+    document.addEventListener('visibilitychange', cancelIfPaused);
+    motion.addEventListener('change', cancelIfPaused);
     return () => {
+      cancelTransition();
       document.removeEventListener('click', handleNavClick, { capture: true });
-      if (currentTimelineRef.current) {
-        currentTimelineRef.current.kill();
-      }
+      document.removeEventListener('visibilitychange', cancelIfPaused);
+      motion.removeEventListener('change', cancelIfPaused);
     };
-  }, []);
+  }, [particleRef]);
 }

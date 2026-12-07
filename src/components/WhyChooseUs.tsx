@@ -138,10 +138,6 @@ export const WhyChooseUs: React.FC = () => {
       ref={sectionRef}
       id="why-us"
       className="premium-section why-us-section"
-      style={{
-        position: 'relative',
-        background: colors.bgSecondary,
-      }}
     >
       <AnimatedBackground />
       <div className="container-custom">
@@ -235,7 +231,7 @@ export const WhyChooseUs: React.FC = () => {
                           border: `1px solid ${reason.accentColor}`,
                           padding: '4px 12px',
                           borderRadius: '20px',
-                          background: 'rgba(0, 0, 0, 0.24)',
+                          background: 'color-mix(in srgb, var(--bg-base) 76%, transparent)',
                         }}
                       >
                         {reason.badge}

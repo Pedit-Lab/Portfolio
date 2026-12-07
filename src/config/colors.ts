@@ -55,13 +55,16 @@ export interface ColorScheme {
   shadowCard: string;
 }
 
+const heroCyan = '#49D9F5';
+const heroBlue = '#6B9AFF';
+
 export const darkModeColors: ColorScheme = {
-  primary: '#48D9F2',           // Electric Cyan
+  primary: heroCyan,
   primaryHover: '#81E9FC',
-  primaryGradient: 'linear-gradient(135deg, #00F0FF 0%, #7000FF 100%)',
-  secondary: '#2465EB',         // Quantum Purple
+  primaryGradient: `linear-gradient(135deg, ${heroCyan}, ${heroBlue})`,
+  secondary: heroBlue,
   secondaryHover: '#477FF0',
-  accentCyan: '#48D9F2',
+  accentCyan: heroCyan,
   accentTeal: '#00E5FF',
   accentPurple: '#8DA9FF',
   accentAmber: '#F59E0B',
@@ -83,7 +86,7 @@ export const darkModeColors: ColorScheme = {
   textSecondary: '#94A3B8',     // Muted Blue-Grey
   textMuted: '#8295AE',         // Muted slate
   textInverse: '#102035',
-  textAccent: '#48D9F2',
+  textAccent: heroCyan,
 
   borderColor: 'rgba(255, 255, 255, 0.1)',
   borderHover: 'rgba(0, 240, 255, 0.4)',
@@ -147,4 +150,22 @@ export type ThemeMode = 'dark' | 'light';
 
 export function getThemeColors(mode: ThemeMode): ColorScheme {
   return mode === 'dark' ? darkModeColors : lightModeColors;
+}
+
+export function getSemanticColorVariables(colors: ColorScheme) {
+  return {
+    '--bg-base': colors.bgPrimary,
+    '--bg-elevated-1': colors.bgSecondary,
+    '--bg-elevated-2': colors.bgTertiary,
+    '--border-subtle': colors.borderColor,
+    '--border-active': 'color-mix(in srgb, var(--accent-primary) 40%, transparent)',
+    '--text-primary': colors.textPrimary,
+    '--text-secondary': colors.textSecondary,
+    '--text-muted': colors.textMuted,
+    '--accent-primary': colors.primary,
+    '--accent-secondary': colors.secondary,
+    '--text-on-accent': colors.textInverse,
+    '--media-base': darkModeColors.bgPrimary,
+    '--text-on-media': darkModeColors.textPrimary,
+  };
 }
