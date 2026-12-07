@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, HelpCircle, MessageCircleQuestion } from 'lucide-react';
-import { AnimatedBackground } from './AnimatedBackground';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
 const questions = [
@@ -40,65 +38,44 @@ const questions = [
 
 export function FrequentlyAskedQuestions() {
   const { colors } = useTheme();
-  const introRef = useRef<HTMLDivElement>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    const intro = introRef.current;
-    if (!intro) return;
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
 
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    const updateHeading = () => {
-      frame = 0;
-      if (motion.matches || document.hidden) {
-        intro.style.removeProperty('--faq-heading-offset');
-        return;
-      }
+    const bounds = list.getBoundingClientRect();
+    if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+      list.dataset.entered = '';
+      return;
+    }
 
-      const height = window.innerHeight;
-      const start = height * .98;
-      const end = height * .48;
-      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
-      const eased = progress * progress * (3 - 2 * progress);
-      const distance = Math.min(64, Math.max(16, window.innerWidth * .04));
-      intro.style.setProperty('--faq-heading-offset', `${(distance * (1 - eased)).toFixed(2)}px`);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(updateHeading);
-    };
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      list.dataset.entered = '';
+      observer.disconnect();
+    }, { rootMargin: '0px 0px 80px' });
 
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    motion.addEventListener('change', schedule);
-    document.addEventListener('visibilitychange', schedule);
-    schedule();
-    return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      motion.removeEventListener('change', schedule);
-      document.removeEventListener('visibilitychange', schedule);
-      cancelAnimationFrame(frame);
-      intro.style.removeProperty('--faq-heading-offset');
-    };
+    observer.observe(list);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <section id="faq" className="premium-section faq-section" style={{ background: colors.bgPrimary }}>
-      <AnimatedBackground />
       <div className="container-custom">
-        <div className="section-intro section-intro-centered faq-intro" ref={introRef}>
-          <div className="faq-kicker"><HelpCircle size={15} aria-hidden="true" /><span>QUESTIONS &amp; ANSWERS</span></div>
-          <h2>Answers Before You Get Started</h2>
-          <p>Clear answers about our process, pricing, delivery, ownership, and student project support.</p>
-        </div>
-
         <div className="faq-layout">
-          <div className="faq-list">
+          <header className="section-intro section-intro-centered faq-intro">
+            <h2>Frequently asked questions</h2>
+            <p>Clear answers about our process, pricing, delivery, ownership, and student project support.</p>
+          </header>
+
+          <div className="faq-list" ref={listRef}>
             {questions.map((item, index) => {
               const isOpen = openIndex === index;
               return (
-                <article className={`faq-item${isOpen ? ' is-open' : ''}`} key={item.question}>
+                <article className={`faq-item${isOpen ? ' is-open' : ''}`} key={item.question} style={{ animationDelay: `${index * 70}ms` }}>
                   <h3 className="faq-item-heading">
                     <button
                       id={`faq-question-${index}`}
@@ -108,9 +85,8 @@ export function FrequentlyAskedQuestions() {
                       aria-controls={`faq-answer-${index}`}
                       onClick={() => setOpenIndex(current => current === index ? null : index)}
                     >
-                      <span className="faq-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                      <span>{item.question}</span>
-                      <ChevronDown className="faq-chevron" size={20} aria-hidden="true" />
+                      <span className="faq-label">{item.question}</span>
+                      <span className="faq-icon" aria-hidden="true" />
                     </button>
                   </h3>
                   <div
@@ -128,8 +104,7 @@ export function FrequentlyAskedQuestions() {
           </div>
 
           <a className="faq-contact-link" href="#contact">
-            <MessageCircleQuestion size={18} aria-hidden="true" />
-            <span>Still have a question? Talk to us</span>
+            Still have a question? Talk to us
           </a>
         </div>
       </div>

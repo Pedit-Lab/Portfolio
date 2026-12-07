@@ -1,119 +1,101 @@
-import { AnimatedBackground } from './AnimatedBackground';
-import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { Sparkles, Send, Mail, BriefcaseBusiness, GraduationCap } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Sparkles, Send, Mail, BriefcaseBusiness, GraduationCap, Clock } from 'lucide-react';
 
-interface CallToActionProps {
-  onOpenQuote: () => void;
-}
+const copy = {
+  badge: 'From idea to launch',
+  availability: 'Now booking new projects',
+  heading: 'Ready to build your next project?',
+  description: 'Tell us what you need. We will review your idea, suggest the best approach, and send a clear quote within one business day.',
+  chips: ['Web apps', 'Mobile apps', 'IoT systems', 'Final-year projects'],
+  contact: 'Contact us today',
+  email: 'hello@peditlab.com',
+  service: 'Service pricing',
+  student: 'Student pricing',
+  note: 'Typical reply within one business day. No obligation.',
+  live: 'Live',
+  copied: 'Email address copied',
+};
 
-export const CallToAction: React.FC<CallToActionProps> = ({ onOpenQuote }) => {
-  const { mode } = useTheme();
-  const introRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
+export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
+  const navigate = useNavigate();
+  const panel = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [toast, setToast] = useState(false);
   useEffect(() => {
-    const intro = introRef.current;
-    const panel = panelRef.current;
-    if (!intro || !panel) return;
-
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    let visible = false;
-    const updateHeading = () => {
-      frame = 0;
-      if (motion.matches || document.hidden) {
-        intro.style.removeProperty('--cta-heading-offset');
-        return;
-      }
-
-      const height = window.innerHeight;
-      const start = height * .98;
-      const end = height * .48;
-      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
-      const eased = progress * progress * (3 - 2 * progress);
-      const distance = Math.min(64, Math.max(16, window.innerWidth * .04));
-      intro.style.setProperty('--cta-heading-offset', `${(distance * (1 - eased)).toFixed(2)}px`);
-    };
-    const scheduleHeading = () => {
-      if (!frame) frame = requestAnimationFrame(updateHeading);
-    };
-    const sync = () => {
-      panel.dataset.artMoving = String(visible && !document.hidden && !motion.matches);
-      scheduleHeading();
-    };
-
+    const element = panel.current;
+    if (!element) return;
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
+      if (entry.isIntersecting) element.dataset.entered = 'true';
+      element.dataset.moving = String(entry.isIntersecting);
     });
-    observer.observe(panel);
-    window.addEventListener('scroll', scheduleHeading, { passive: true });
-    window.addEventListener('resize', scheduleHeading);
-    motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
-    scheduleHeading();
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', scheduleHeading);
-      window.removeEventListener('resize', scheduleHeading);
-      motion.removeEventListener('change', sync);
-      document.removeEventListener('visibilitychange', sync);
-      cancelAnimationFrame(frame);
-      intro.style.removeProperty('--cta-heading-offset');
-      delete panel.dataset.artMoving;
-    };
+    observer.observe(element);
+    return () => { observer.disconnect(); clearTimeout(timer.current); };
   }, []);
-
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(copy.email);
+      clearTimeout(timer.current);
+      setToast(true);
+      timer.current = setTimeout(() => setToast(false), 1800);
+    } catch { /* The mailto link remains available when clipboard permission is denied. */ }
+  }
   return (
-    <section id="cta" className="cta-section premium-section">
-      <AnimatedBackground />
+    <section id="cta" className="premium-section cta-section">
       <div className="container-custom">
-        <div className="section-intro section-intro-centered cta-intro" ref={introRef}>
-          <div className="cta-kicker">
-            <Sparkles size={16} aria-hidden="true" />
-            <span>START YOUR PROJECT TODAY</span>
+        <div className="project-card" ref={panel}>
+          <div className="project-left">
+            <span className="project-pill"><Sparkles size={15} aria-hidden="true" />{copy.badge}</span>
+            <div className="project-art" aria-hidden="true">
+              <svg viewBox="0 0 440 330" focusable="false">
+                <ellipse className="project-shadow" cx="220" cy="275" rx="100" ry="23" fill="#06152c" opacity=".6" />
+                <path d="M70 215 220 130 370 215 220 300Z" fill="#38d5f5" fillOpacity=".07" stroke="#38d5f5" strokeOpacity=".15" strokeDasharray="3 5" />
+                <g className="project-ring"><ellipse cx="220" cy="215" rx="155" ry="75" fill="none" stroke="#58bbef" strokeOpacity=".3" strokeDasharray="3 6" /></g>
+                <g className="project-float">
+                  {[{x:118,y:230,w:102,h:50},{x:148,y:196,w:72,h:36},{x:174,y:165,w:46,h:23},{x:191,y:112,w:29,h:15}].map((s,i) => (
+                    <g className="project-layer" key={i} style={{ animationDelay: i*160+'ms' }}>
+                      <path d={`M${s.x} ${s.y}l${s.w} ${-s.h} ${s.w} ${s.h} -${s.w} ${s.h}Z`} fill={i===3?'#97edff':'#52c7f4'} />
+                      <path d={`M${s.x} ${s.y}v${i===3?36:18}l${s.w} ${s.h}v-${i===3?36:18}Z`} fill="#228fce" />
+                      <path d={`M220 ${s.y+s.h}l${s.w} -${s.h}v${i===3?36:18}l-${s.w} ${s.h}Z`} fill="#1761a5" />
+                    </g>
+                  ))}
+                </g>
+                {[{x:62,y:89},{x:302,y:171}].map((p,i)=>(
+                  <g transform={`translate(${p.x} ${p.y}) skewY(-12)`} key={i}>
+                    <g className={`project-code-enter project-code-${i}`}>
+                      <g className={`project-code-float project-code-${i}`}>
+                        <rect width="78" height="58" rx="7" fill="#16365c" stroke="#38729b" />
+                        {[15,26,36,46].map((y,j)=><path key={y} d={`M12 ${y}h${44-j*6}`} stroke={j?'#658bb3':'#38d5f5'} strokeWidth="3" strokeLinecap="round" />)}
+                      </g>
+                    </g>
+                  </g>
+                ))}
+              </svg>
+              <span className="project-live"><i />{copy.live}</span>
+            </div>
+            <div className="project-chips">{copy.chips.map(chip=><span key={chip}>{chip}</span>)}</div>
           </div>
-          <h2>Ready to Build Something Extraordinary?</h2>
-          <p>Tell us what you want to build. We will help shape the right solution and next steps.</p>
-        </div>
-
-        <div className="glass-card cta-panel" ref={panelRef}>
-          <div className="cta-visual" aria-hidden="true">
-            <img
-              loading="lazy"
-              decoding="async"
-              src={mode === 'dark' ? '/visuals/innovation-lab-dark.svg' : '/visuals/innovation-lab.svg'}
-              width="900"
-              height="800"
-              alt=""
-            />
-            <span className="cta-visual-orbit cta-visual-orbit-one" />
-            <span className="cta-visual-orbit cta-visual-orbit-two" />
+          <div className="project-content">
+            <span className="project-availability"><i />{copy.availability}</span>
+            <h2>{copy.heading}</h2>
+            <p>{copy.description}</p>
+            <div className="project-actions" onPointerMove={event => {
+              const target = (event.target as HTMLElement).closest<HTMLElement>('.project-action');
+              if (!target) return;
+              const rect = target.getBoundingClientRect();
+              target.style.setProperty('--mx', event.clientX-rect.left+'px');
+              target.style.setProperty('--my', event.clientY-rect.top+'px');
+            }}>
+              <a className="project-action project-primary" href="#contact" onClick={event=>{event.preventDefault();onOpenQuote();}}>{copy.contact}<Send aria-hidden="true" size={19}/></a>
+              <a className="project-action" href={'mailto:'+copy.email} onClick={copyEmail}><Mail aria-hidden="true" size={19}/>{copy.email}</a>
+              <a className="project-action" href="#service-pricing" onClick={event => { if (!document.getElementById("service-pricing")) { event.preventDefault(); navigate("/pricing"); } }}><BriefcaseBusiness aria-hidden="true" size={19}/>{copy.service}</a>
+              <a className="project-action" href="#student-pricing" onClick={event => { if (!document.getElementById("student-pricing")) { event.preventDefault(); navigate("/pricing?audience=student"); } }}><GraduationCap aria-hidden="true" size={20}/>{copy.student}</a>
+            </div>
+            <div className="project-note"><Clock aria-hidden="true" size={17}/>{copy.note}</div>
           </div>
-
-          <div className="cta-actions">
-            <button type="button" onClick={onOpenQuote} className="btn-primary">
-              <span>Contact Us Today</span>
-              <Send size={18} aria-hidden="true" />
-            </button>
-            <a href="mailto:hello@peditlab.com" className="btn-secondary">
-              <Mail size={18} aria-hidden="true" />
-              <span>hello@peditlab.com</span>
-            </a>
-            <Link to="/pricing" className="btn-secondary">
-              <BriefcaseBusiness size={18} aria-hidden="true" />
-              <span>Service Pricing</span>
-            </Link>
-            <Link to="/pricing?audience=student" className="btn-secondary">
-              <GraduationCap size={18} aria-hidden="true" />
-              <span>Student Pricing</span>
-            </Link>
-          </div>
+          <div className="project-toast" role="status" aria-live="polite">{toast ? copy.copied : ''}</div>
         </div>
       </div>
     </section>
   );
-};
+}
