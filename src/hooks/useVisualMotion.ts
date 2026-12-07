@@ -48,7 +48,7 @@ export function useVisualMotion() {
             { opacity: 1, transform: 'translateY(0)' },
           ], {
             duration: 720,
-            delay: entry.target.matches('.section-intro>p, .cta-section .flow-heading~p') ? 420 : 0,
+            delay: entry.target.matches('.section-intro>p') ? 420 : 0,
             easing: 'cubic-bezier(.22,1,.36,1)',
             fill: 'both',
           });
@@ -64,15 +64,13 @@ export function useVisualMotion() {
         '.section-intro>div',
         '.section-intro>.flow-heading',
         '.section-intro>p',
-        '.cta-section .flow-heading',
-        '.cta-section .flow-heading~p',
         '.service-card',
         '.concept-project',
         '.advantage-card',
         '.metric-value',
         '.contact-grid',
       ].join(',')).forEach(element => {
-        if (element.closest('#services, #why-us, #products, #impact, #faq')) return;
+        if (element.closest('#services, #why-us, #products, #impact, #faq, #cta')) return;
         observer?.observe(element);
       });
     };
