@@ -38,8 +38,8 @@ export function useSectionTransition({
       return;
     }
 
-    // Home and About handle their own entrance animations.
-    if (toId === 'hero' || toId === 'about') {
+    // Home, About, and FAQ handle their own entrance animations.
+    if (toId === 'hero' || toId === 'about' || toId === 'faq') {
       previousSectionRef.current = toId;
       return;
     }
@@ -54,7 +54,7 @@ export function useSectionTransition({
     const direction: 'up' | 'down' = toIndex > fromIndex ? 'down' : 'up';
     const outgoingEl = sections[fromIndex];
     const incomingEl = sections[toIndex];
-    const animateOutgoing = fromId !== 'hero' && fromId !== 'about';
+    const animateOutgoing = fromId !== 'hero' && fromId !== 'about' && fromId !== 'faq';
 
     lastTransitionTimeRef.current = now;
     isTransitioningRef.current = true;

@@ -70,10 +70,9 @@ export function useVisualMotion() {
         '.concept-project',
         '.advantage-card',
         '.metric-value',
-        '.faq-list',
         '.contact-grid',
       ].join(',')).forEach(element => {
-        if (element.closest('#services, #why-us, #products, #impact')) return;
+        if (element.closest('#services, #why-us, #products, #impact, #faq')) return;
         observer?.observe(element);
       });
     };
