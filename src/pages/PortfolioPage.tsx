@@ -50,13 +50,41 @@ export default function PortfolioPage() {
   };
 
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) setActiveSection(entry.target.id);
-      });
-    }, { rootMargin: '-15% 0px -55% 0px' });
-    document.querySelectorAll('main section[id]').forEach(section => observer.observe(section));
-    return () => observer.disconnect();
+    const sections = [...document.querySelectorAll<HTMLElement>('.portfolio-main > section[id]')];
+    const header = document.querySelector('.premium-header');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // Use layout coordinates so entrance transforms cannot change the selected section.
+      const headerHeight = header?.getBoundingClientRect().height ?? 80;
+      const marker = window.scrollY + Math.max(headerHeight + 32, window.innerHeight * 0.25);
+      let current = sections[0]?.id ?? 'hero';
+      for (const section of sections) {
+        let top = 0;
+        let element: HTMLElement | null = section;
+        while (element) {
+          top += element.offsetTop;
+          element = element.offsetParent as HTMLElement | null;
+        }
+        if (top > marker) break;
+        current = section.id;
+      }
+      setActiveSection(previous => previous === current ? previous : current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = new ResizeObserver(schedule);
+    sections.forEach(section => resize.observe(section));
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
 
   useEffect(() => {

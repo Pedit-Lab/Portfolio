@@ -135,9 +135,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
             <a
               key={link.name}
               href={link.href}
+              aria-current={activeSection === link.href.replace('/#', '') ? 'location' : undefined}
               style={{
                 color: activeSection === link.href.replace('/#', '') ? colors.primary : colors.textSecondary,
-                fontWeight: activeSection === link.href.replace('/#', '') ? 700 : 500,
+                fontWeight: 600,
                 fontSize: '0.92rem',
                 textDecoration: 'none',
                 transition: 'color 0.2s ease',
@@ -240,6 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
             <a
               key={link.name}
               href={link.href}
+              aria-current={activeSection === link.href.replace('/#', '') ? 'location' : undefined}
               onClick={() => setMobileMenuOpen(false)}
               style={{
                 color: colors.textPrimary,

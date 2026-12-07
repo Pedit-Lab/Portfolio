@@ -70,7 +70,7 @@ export function useVisualMotion() {
         '.metric-value',
         '.contact-grid',
       ].join(',')).forEach(element => {
-        if (element.closest('#services, #why-us, #products, #impact, #faq, #cta')) return;
+        if (element.closest('#services, #why-us, #products, #impact, #faq, #cta, #contact')) return;
         observer?.observe(element);
       });
     };
