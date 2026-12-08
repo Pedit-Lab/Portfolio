@@ -18,14 +18,12 @@ import { ProductDetailModal } from '../components/ProductDetailModal';
 import { useVisualMotion } from '../hooks/useVisualMotion';
 import { useSectionTransition } from '../hooks/useSectionTransition';
 import { useSectionReveals } from '../hooks/useSectionReveals';
-import { useSectionHeadingMotion } from '../hooks/useSectionHeadingMotion';
 import { ParticleTransition } from '../components/ParticleTransition';
 import type { ParticleTransitionHandle } from '../components/ParticleTransition';
 
 export default function PortfolioPage() {
   useVisualMotion();
   useSectionReveals();
-  useSectionHeadingMotion();
   const [activeSection, setActiveSection] = useState('hero');
   const particleRef = useRef<ParticleTransitionHandle | null>(null);
   const [service, setService] = useState<ServiceDetail | null>(null);
@@ -38,11 +36,9 @@ export default function PortfolioPage() {
     if (!header) return;
 
     const updateOffset = () => {
-      const bounds = header.getBoundingClientRect();
-      const visibleBottom = bounds.bottom > 0
-        ? bounds.bottom
-        : Number.parseFloat(window.getComputedStyle(header).top) + header.offsetHeight;
-      document.documentElement.style.setProperty('--section-scroll-offset', `${Math.ceil(visibleBottom)}px`);
+      const top = Number.parseFloat(window.getComputedStyle(header).top);
+      const layoutBottom = Number.isFinite(top) ? top + header.offsetHeight : header.offsetHeight;
+      document.documentElement.style.setProperty('--section-scroll-offset', `${Math.ceil(layoutBottom)}px`);
     };
 
     updateOffset();

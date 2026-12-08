@@ -162,17 +162,10 @@ export const WhyChooseUs: React.FC = () => {
             </span>
           </motion.div>
 
-          <motion.h2
-            {...reveal(0.08, 12, 0.34)}
-            style={{
-              fontSize: 'clamp(2.2rem, 4vw, 3.25rem)',
-              fontWeight: 800,
-              color: colors.textPrimary,
-              marginBottom: '12px',
-            }}
-          >
-            Why Choose Us
-          </motion.h2>
+          <h2 className="flow-heading" style={{ color: colors.textPrimary }}>
+            <span className="flow-heading-line section-heading-part section-heading-part--first">Why Choose</span>{' '}
+            <span className="flow-heading-line section-heading-part section-heading-part--second">Us</span>
+          </h2>
 
           <motion.p
             {...reveal(0.14, 12, 0.34)}

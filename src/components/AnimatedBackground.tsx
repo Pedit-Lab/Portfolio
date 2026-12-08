@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { Pause, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
-export function AnimatedBackground() {
+export function AnimatedBackground({ pauseControl = false }: { pauseControl?: boolean }) {
   const backgroundRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const background = backgroundRef.current;
@@ -10,7 +12,7 @@ export function AnimatedBackground() {
     let visible = false;
 
     const sync = () => {
-      background.classList.toggle('is-running', visible && !document.hidden && !motion.matches);
+      background.classList.toggle('is-running', visible && !document.hidden && !motion.matches && !paused);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -25,11 +27,24 @@ export function AnimatedBackground() {
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
     };
-  }, []);
+  }, [paused]);
 
   return (
-    <div ref={backgroundRef} className="hero-background animated-background" aria-hidden="true">
-      <div className="hero-aurora" />
-    </div>
+    <>
+      <div ref={backgroundRef} className="hero-background animated-background" aria-hidden="true">
+        <div className="hero-aurora" />
+      </div>
+      {pauseControl && (
+        <button
+          type="button"
+          className="ambient-motion-toggle"
+          aria-label={paused ? 'Resume ambient background motion' : 'Pause ambient background motion'}
+          aria-pressed={paused}
+          onClick={() => setPaused(current => !current)}
+        >
+          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button>
+      )}
+    </>
   );
 }

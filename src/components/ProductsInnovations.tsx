@@ -293,7 +293,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
     >
       <AnimatedBackground />
       <div className="container-custom">
-        {/* Centered Single-Line Header with Scroll-Linked Opposing Glide */}
+        {/* Centered two-part section heading */}
         <div className="section-intro section-intro-centered" ref={introRef}>
           <motion.div
             {...reveal(0, 10, 0.3)}
@@ -314,17 +314,10 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
             </span>
           </motion.div>
 
-          <motion.h2
-            {...reveal(0.08, 12, 0.34)}
-            style={{
-              fontSize: 'clamp(2.1rem, 3.6vw, 3.2rem)',
-              fontWeight: 800,
-              color: colors.textPrimary,
-              marginBottom: '12px',
-            }}
-          >
-            Sample Project Concepts
-          </motion.h2>
+          <h2 className="flow-heading" style={{ color: colors.textPrimary }}>
+            <span className="flow-heading-line section-heading-part section-heading-part--first">Sample Project</span>{' '}
+            <span className="flow-heading-line section-heading-part section-heading-part--second">Concepts</span>
+          </h2>
 
           <motion.p
             {...reveal(0.14, 12, 0.34)}

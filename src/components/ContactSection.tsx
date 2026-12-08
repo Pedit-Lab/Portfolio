@@ -76,7 +76,7 @@ export const ContactSection: React.FC = () => {
         background: colors.bgPrimary,
       }}
     >
-      <AnimatedBackground />
+      <AnimatedBackground pauseControl />
       <div className="container-custom">
         {/* Header */}
         <div className="section-intro section-intro-centered">
@@ -107,8 +107,8 @@ export const ContactSection: React.FC = () => {
               marginBottom: '16px',
             }}
           >
-            <span className="flow-heading-line">Contact</span>{' '}
-            <span className="flow-heading-line">PEDIT Lab</span>
+            <span className="flow-heading-line section-heading-part section-heading-part--first">Contact</span>{' '}
+            <span className="flow-heading-line section-heading-part section-heading-part--second">PEDIT Lab</span>
           </h2>
 
           <p style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6 }}>
@@ -142,7 +142,7 @@ export const ContactSection: React.FC = () => {
                     width: '50px',
                     height: '50px',
                     borderRadius: '14px',
-                    background: 'rgba(0, 240, 255, 0.1)',
+                    background: `color-mix(in srgb, ${colors.primary} 10%, transparent)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -177,7 +177,7 @@ export const ContactSection: React.FC = () => {
                     width: '50px',
                     height: '50px',
                     borderRadius: '14px',
-                    background: 'rgba(112, 0, 255, 0.1)',
+                    background: `color-mix(in srgb, ${colors.accentPurple} 10%, transparent)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -216,7 +216,7 @@ export const ContactSection: React.FC = () => {
                     width: '50px',
                     height: '50px',
                     borderRadius: '14px',
-                    background: 'rgba(16, 185, 129, 0.1)',
+                    background: `color-mix(in srgb, ${colors.accentEmerald} 10%, transparent)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -277,7 +277,7 @@ export const ContactSection: React.FC = () => {
                     width: '72px',
                     height: '72px',
                     borderRadius: '50%',
-                    background: 'rgba(16, 185, 129, 0.15)',
+                    background: `color-mix(in srgb, ${colors.success} 15%, transparent)`,
                     border: `2px solid ${colors.accentEmerald}`,
                     display: 'flex',
                     alignItems: 'center',
@@ -463,7 +463,7 @@ export const ContactSection: React.FC = () => {
                   )}
                 </button>
                 {submitError && (
-                  <p role="alert" style={{ margin: 0, color: '#fb7185', fontSize: '0.8rem', lineHeight: 1.55 }}>
+                  <p role="alert" style={{ margin: 0, color: colors.danger, fontSize: '0.8rem', lineHeight: 1.55 }}>
                     {submitError}{' '}
                     <a href={`https://wa.me/${envConfig.whatsappNumber}`} target="_blank" rel="noreferrer" style={{ color: colors.primary, fontWeight: 700 }}>
                       Open WhatsApp

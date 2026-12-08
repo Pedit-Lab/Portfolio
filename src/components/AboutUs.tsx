@@ -199,7 +199,10 @@ export const AboutUs: React.FC = () => {
             <Users size={14} aria-hidden="true" />
             <span>ABOUT PEDIT LAB</span>
           </motion.div>
-          <motion.h2 {...reveal(0.08, 12, 0.34)}>Who We Are</motion.h2>
+          <h2 className="flow-heading">
+            <span className="flow-heading-line section-heading-part section-heading-part--first">Who We</span>{' '}
+            <span className="flow-heading-line section-heading-part section-heading-part--second">Are</span>
+          </h2>
           <motion.p {...reveal(0.14, 12, 0.34)}>
             One team for software engineering, design, cloud, IoT, and applied AI.
           </motion.p>

@@ -367,19 +367,14 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
             </span>
           </motion.div>
 
-          <motion.h2
-            {...reveal(0.08, 12, 0.34)}
-            className="services-heading"
-            style={{
-              fontSize: 'clamp(2rem, 3.2vw, 3.15rem)',
-              fontWeight: 800,
-              color: colors.textPrimary,
-              marginBottom: '16px',
-              lineHeight: 1.12,
-            }}
-          >
-            Software Development &amp; Technology Services
-          </motion.h2>
+          <h2 className="flow-heading services-heading" style={{ color: colors.textPrimary }}>
+            <span className="flow-heading-line section-heading-part section-heading-part--first">
+              Software Development &amp;
+            </span>{' '}
+            <span className="flow-heading-line section-heading-part section-heading-part--second">
+              Technology Services
+            </span>
+          </h2>
 
           <motion.p
             {...reveal(0.14, 12, 0.34)}

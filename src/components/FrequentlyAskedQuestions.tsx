@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ListChecks } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const questions = [
@@ -46,8 +46,8 @@ export function FrequentlyAskedQuestions() {
       <div className="container-custom">
         <div className="faq-layout">
           <header className="section-intro section-intro-centered faq-intro">
-            <div>
-              <ListChecks
+            <div className="faq-eyebrow">
+              <CircleHelp
                 size={14}
                 color={colors.secondaryHover}
                 aria-hidden="true"
@@ -55,7 +55,10 @@ export function FrequentlyAskedQuestions() {
               />
               <span style={{ color: colors.secondaryHover, textTransform: 'uppercase' }}> Go With Correct Plan</span>
             </div>
-            <h2>Frequently asked questions</h2>
+            <h2 className="flow-heading">
+              <span className="flow-heading-line section-heading-part section-heading-part--first">Frequently asked</span>{' '}
+              <span className="flow-heading-line section-heading-part section-heading-part--second">questions</span>
+            </h2>
             <p>Clear answers about our process, pricing, delivery, ownership, and student project support.</p>
           </header>
 

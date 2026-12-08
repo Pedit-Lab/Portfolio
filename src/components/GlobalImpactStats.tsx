@@ -49,7 +49,7 @@ export const GlobalImpactStats: React.FC = () => {
         background: colors.bgPrimary,
       }}
     >
-      <AnimatedBackground />
+      <AnimatedBackground pauseControl />
       <div className="container-custom">
         <div className="section-intro section-intro-centered">
           <div
@@ -71,6 +71,7 @@ export const GlobalImpactStats: React.FC = () => {
           </div>
 
           <h2
+            className="flow-heading"
             style={{
               fontSize: 'clamp(2.1rem, 3.5vw, 3.2rem)',
               fontWeight: 800,
@@ -78,8 +79,8 @@ export const GlobalImpactStats: React.FC = () => {
               marginBottom: '12px',
             }}
           >
-            <span className="impact-heading-part impact-heading-part--first">Our Track Record</span>{' '}
-            <span className="impact-heading-part impact-heading-part--second">&amp; Global Reach</span>
+            <span className="flow-heading-line section-heading-part section-heading-part--first">Our Track Record</span>{' '}
+            <span className="flow-heading-line section-heading-part section-heading-part--second">&amp; Global Reach</span>
           </h2>
 
           <p

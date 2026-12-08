@@ -1,22 +1,20 @@
 import { useEffect } from 'react';
 
 const revealTargets = [
-  '#faq .faq-intro > div',
-  '#faq .faq-intro > h2',
+  '.portfolio-main .section-heading-part',
+  '#faq .faq-eyebrow',
   '#faq .faq-intro > p',
   '#faq .faq-item',
   '#cta .project-card',
   '#cta .project-content > .project-availability',
-  '#cta .project-content > h2',
   '#cta .project-content > p',
-  '#contact .section-intro > *',
+  '#contact .section-intro > div',
+  '#contact .section-intro > p',
   '#contact .contact-grid > *',
   '#impact .section-intro > div',
-  '#impact .section-intro > h2 .impact-heading-part',
   '#impact .section-intro > p',
   '#impact .impact-card',
   '#student-support .student-support-kicker',
-  '#student-support .student-heading-part',
 ].join(',');
 
 export function useSectionReveals() {
@@ -34,7 +32,7 @@ export function useSectionReveals() {
     const maxDelay = Number.parseFloat(motionTokens.getPropertyValue('--section-reveal-max-delay'));
 
     targets.forEach(target => {
-      const group = target.closest('#faq, #cta, #contact, #impact, #student-support') ?? target;
+      const group = target.closest('#about, #services, #why-us, #products, #student-support, #faq, #cta, #contact, #impact') ?? target;
       const index = groupIndexes.get(group) ?? 0;
       groupIndexes.set(group, index + 1);
       delays.set(target, Math.min(index * stagger, maxDelay));

@@ -84,10 +84,10 @@ export const StudentProjectSupport: React.FC = () => {
               <span>UNIVERSITY PROJECT SUPPORT</span>
             </div>
             <h2 className="flow-heading">
-              <span className="flow-heading-line student-heading-part student-heading-part--first">
+              <span className="flow-heading-line section-heading-part section-heading-part--first">
                 Build Your Project
               </span>
-              <span className="flow-heading-line student-heading-part student-heading-part--second">
+              <span className="flow-heading-line section-heading-part section-heading-part--second">
                 With Expert Guidance
               </span>
             </h2>
