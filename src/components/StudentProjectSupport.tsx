@@ -54,7 +54,6 @@ export const StudentProjectSupport: React.FC = () => {
         ? { opacity: 0 }
         : { opacity: 0, y, ...(scale !== undefined ? { scale } : {}) },
   });
-
   return (
     <section
       ref={sectionRef}
@@ -80,15 +79,19 @@ export const StudentProjectSupport: React.FC = () => {
           </motion.div>
 
           <div className="student-support-panel glass-card">
-            <motion.div className="student-support-kicker" {...reveal(0.06, 10, 0.3)}>
+            <div className="student-support-kicker">
               <GraduationCap size={16} />
               <span>UNIVERSITY PROJECT SUPPORT</span>
-            </motion.div>
-            <motion.h2 className="flow-heading" {...reveal(0.12, 12, 0.34)}>
-              <span className="flow-heading-line">Build Your Project</span>
-              <span className="flow-heading-line">With Expert Guidance</span>
-            </motion.h2>
-            <motion.p className="student-support-intro" {...reveal(0.18, 12, 0.34)}>
+            </div>
+            <h2 className="flow-heading">
+              <span className="flow-heading-line student-heading-part student-heading-part--first">
+                Build Your Project
+              </span>
+              <span className="flow-heading-line student-heading-part student-heading-part--second">
+                With Expert Guidance
+              </span>
+            </h2>
+            <motion.p className="student-support-intro" {...reveal(0.32, 12, 0.34)}>
               Expert guidance for planning, development, testing, documentation, and presentation.
             </motion.p>
 

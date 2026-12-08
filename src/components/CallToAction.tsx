@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { Sparkles, Send, Mail, BriefcaseBusiness, GraduationCap, Clock } from 'lucide-react';
+import { Sparkles, Send, Mail, BriefcaseBusiness, GraduationCap, Clock, Pause, Play } from 'lucide-react';
 
 const copy = {
   badge: 'From idea to launch',
@@ -19,19 +19,10 @@ const copy = {
 
 export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
   const navigate = useNavigate();
-  const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [toast, setToast] = useState(false);
-  useEffect(() => {
-    const element = panel.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) element.dataset.entered = 'true';
-      element.dataset.moving = String(entry.isIntersecting);
-    });
-    observer.observe(element);
-    return () => { observer.disconnect(); clearTimeout(timer.current); };
-  }, []);
+  const [artPaused, setArtPaused] = useState(false);
+  useEffect(() => () => clearTimeout(timer.current), []);
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(copy.email);
@@ -43,11 +34,11 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
   return (
     <section id="cta" className="premium-section cta-section">
       <div className="container-custom">
-        <div className="project-card" ref={panel}>
+        <div className="project-card" data-user-paused={artPaused}>
           <div className="project-left">
             <span className="project-pill"><Sparkles size={15} aria-hidden="true" />{copy.badge}</span>
-            <div className="project-art" aria-hidden="true">
-              <svg viewBox="0 0 440 330" focusable="false">
+            <div className="project-art" role="group" aria-label="Project illustration animation controls">
+              <svg viewBox="0 0 440 330" focusable="false" aria-hidden="true">
                 <ellipse className="project-shadow" cx="220" cy="275" rx="100" ry="23" fill="#06152c" opacity=".6" />
                 <path d="M70 215 220 130 370 215 220 300Z" fill="#38d5f5" fillOpacity=".07" stroke="#38d5f5" strokeOpacity=".15" strokeDasharray="3 5" />
                 <g className="project-ring"><ellipse cx="220" cy="215" rx="155" ry="75" fill="none" stroke="#58bbef" strokeOpacity=".3" strokeDasharray="3 6" /></g>
@@ -72,6 +63,15 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
                 ))}
               </svg>
               <span className="project-live"><i />{copy.live}</span>
+              <button
+                type="button"
+                className="project-art-pause"
+                aria-label={artPaused ? 'Resume illustration animation' : 'Pause illustration animation'}
+                aria-pressed={artPaused}
+                onClick={() => setArtPaused(paused => !paused)}
+              >
+                {artPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+              </button>
             </div>
             <div className="project-chips">{copy.chips.map(chip=><span key={chip}>{chip}</span>)}</div>
           </div>

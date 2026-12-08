@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { ListChecks } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const questions = [
@@ -38,44 +39,31 @@ const questions = [
 
 export function FrequentlyAskedQuestions() {
   const { colors } = useTheme();
-  const listRef = useRef<HTMLDivElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-
-    const bounds = list.getBoundingClientRect();
-    if (bounds.top < window.innerHeight && bounds.bottom > 0) {
-      list.dataset.entered = '';
-      return;
-    }
-
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      list.dataset.entered = '';
-      observer.disconnect();
-    }, { rootMargin: '0px 0px 80px' });
-
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section id="faq" className="premium-section faq-section" style={{ background: colors.bgPrimary }}>
       <div className="container-custom">
         <div className="faq-layout">
           <header className="section-intro section-intro-centered faq-intro">
+            <div>
+              <ListChecks
+                size={14}
+                color={colors.secondaryHover}
+                aria-hidden="true"
+                style={{ transform: 'translateY(2px)' }}
+              />
+              <span style={{ color: colors.secondaryHover, textTransform: 'uppercase' }}> Go With Correct Plan</span>
+            </div>
             <h2>Frequently asked questions</h2>
             <p>Clear answers about our process, pricing, delivery, ownership, and student project support.</p>
           </header>
 
-          <div className="faq-list" ref={listRef}>
+          <div className="faq-list">
             {questions.map((item, index) => {
               const isOpen = openIndex === index;
               return (
-                <article className={`faq-item${isOpen ? ' is-open' : ''}`} key={item.question} style={{ animationDelay: `${index * 70}ms` }}>
+                <article className={`faq-item${isOpen ? ' is-open' : ''}`} key={item.question}>
                   <h3 className="faq-item-heading">
                     <button
                       id={`faq-question-${index}`}

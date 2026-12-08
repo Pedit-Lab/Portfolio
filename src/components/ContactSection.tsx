@@ -1,5 +1,5 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Mail, MapPin, Phone, Send, CheckCircle2, Clock, MessageSquare } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { envConfig } from '../config/env';
@@ -7,51 +7,6 @@ import emailjs from '@emailjs/browser';
 
 export const ContactSection: React.FC = () => {
   const { colors } = useTheme();
-  const introRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      section.dataset.entered = 'true';
-      observer.disconnect();
-    }, { threshold: 0.08 });
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    const intro = introRef.current;
-    if (!intro) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (motion.matches || document.hidden) {
-        intro.style.removeProperty('--contact-heading-offset');
-        return;
-      }
-      const height = window.innerHeight;
-      const progress = Math.max(0, Math.min(1, (height * .98 - intro.getBoundingClientRect().top) / (height * .5)));
-      const eased = progress * progress * (3 - 2 * progress);
-      const distance = Math.min(64, Math.max(16, window.innerWidth * .04));
-      intro.style.setProperty('--contact-heading-offset', (distance * (1 - eased)).toFixed(2) + 'px');
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    motion.addEventListener('change', schedule);
-    document.addEventListener('visibilitychange', schedule);
-    schedule();
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      motion.removeEventListener('change', schedule);
-      document.removeEventListener('visibilitychange', schedule);
-      intro.style.removeProperty('--contact-heading-offset');
-    };
-  }, []);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -114,7 +69,6 @@ export const ContactSection: React.FC = () => {
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
       className="premium-section contact-section"
       style={{
@@ -125,7 +79,7 @@ export const ContactSection: React.FC = () => {
       <AnimatedBackground />
       <div className="container-custom">
         {/* Header */}
-        <div className="section-intro section-intro-centered" ref={introRef}>
+        <div className="section-intro section-intro-centered">
           <div
             style={{
               display: 'inline-flex',
@@ -133,13 +87,13 @@ export const ContactSection: React.FC = () => {
               gap: '8px',
               padding: '4px 14px',
               borderRadius: '20px',
-              background: 'rgba(0, 240, 255, 0.1)',
-              border: `1px solid ${colors.borderGlow}`,
+              background: `color-mix(in srgb, ${colors.primaryHover} 10%, transparent)`,
+              border: `1px solid color-mix(in srgb, ${colors.primaryHover} 30%, transparent)`,
               marginBottom: '16px',
             }}
           >
-            <MessageSquare size={14} color={colors.primary} />
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.primary, letterSpacing: '0.5px' }}>
+            <MessageSquare size={14} color={colors.primaryHover} />
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.primaryHover, letterSpacing: '0.5px' }}>
               GET IN TOUCH WITH OUR ENGINEERS
             </span>
           </div>
@@ -173,7 +127,7 @@ export const ContactSection: React.FC = () => {
               {/* Email Card */}
               <a
                 href={`mailto:${envConfig.companyEmail}`}
-                className="glass-card"
+                className="glass-card shared-section-card"
                 style={{
                   padding: '24px',
                   borderRadius: '16px',
@@ -209,7 +163,7 @@ export const ContactSection: React.FC = () => {
 
               {/* Location Card */}
               <div
-                className="glass-card"
+                className="glass-card shared-section-card"
                 style={{
                   padding: '24px',
                   borderRadius: '16px',
@@ -247,7 +201,7 @@ export const ContactSection: React.FC = () => {
                 href={`https://wa.me/${envConfig.whatsappNumber}`}
                 target="_blank"
                 rel="noreferrer"
-                className="glass-card"
+                className="glass-card shared-section-card"
                 style={{
                   padding: '24px',
                   borderRadius: '16px',
@@ -284,6 +238,7 @@ export const ContactSection: React.FC = () => {
 
             {/* Operating SLA Banner */}
             <div
+              className="shared-section-card contact-sla-card"
               style={{
                 background: colors.bgTertiary,
                 border: `1px solid ${colors.borderColor}`,
@@ -308,7 +263,7 @@ export const ContactSection: React.FC = () => {
 
           {/* Contact Interactive Form */}
           <div
-            className="glass-card"
+            className="glass-card shared-section-card"
             style={{
               padding: '40px',
               borderRadius: '24px',

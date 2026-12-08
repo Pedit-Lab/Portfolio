@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { AboutUs } from '../components/AboutUs';
@@ -17,17 +17,46 @@ import { ServiceDetailModal } from '../components/ServiceDetailModal';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { useVisualMotion } from '../hooks/useVisualMotion';
 import { useSectionTransition } from '../hooks/useSectionTransition';
+import { useSectionReveals } from '../hooks/useSectionReveals';
+import { useSectionHeadingMotion } from '../hooks/useSectionHeadingMotion';
 import { ParticleTransition } from '../components/ParticleTransition';
 import type { ParticleTransitionHandle } from '../components/ParticleTransition';
 
 export default function PortfolioPage() {
   useVisualMotion();
+  useSectionReveals();
+  useSectionHeadingMotion();
   const [activeSection, setActiveSection] = useState('hero');
   const particleRef = useRef<ParticleTransitionHandle | null>(null);
   const [service, setService] = useState<ServiceDetail | null>(null);
   const [product, setProduct] = useState<InnovationProduct | null>(null);
 
   useSectionTransition({ particleRef, activeSection });
+
+  useLayoutEffect(() => {
+    const header = document.querySelector<HTMLElement>('.premium-header');
+    if (!header) return;
+
+    const updateOffset = () => {
+      const bounds = header.getBoundingClientRect();
+      const visibleBottom = bounds.bottom > 0
+        ? bounds.bottom
+        : Number.parseFloat(window.getComputedStyle(header).top) + header.offsetHeight;
+      document.documentElement.style.setProperty('--section-scroll-offset', `${Math.ceil(visibleBottom)}px`);
+    };
+
+    updateOffset();
+    const observer = new ResizeObserver(updateOffset);
+    observer.observe(header);
+    window.addEventListener('resize', updateOffset);
+    header.addEventListener('animationend', updateOffset);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateOffset);
+      header.removeEventListener('animationend', updateOffset);
+      document.documentElement.style.removeProperty('--section-scroll-offset');
+    };
+  }, []);
 
   useEffect(() => {
     const targetId = window.location.hash.slice(1);
@@ -44,7 +73,8 @@ export default function PortfolioPage() {
     setService(null);
     setProduct(null);
     window.setTimeout(() => {
-      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      document.getElementById('contact')?.scrollIntoView({ behavior, block: 'start' });
       window.history.replaceState(window.history.state, '', '#contact');
     }, 0);
   };

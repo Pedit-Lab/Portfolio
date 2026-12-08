@@ -356,13 +356,13 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               gap: '8px',
               padding: '4px 14px',
               borderRadius: '20px',
-              background: 'color-mix(in srgb, var(--accent-primary) 10%, transparent)',
-              border: `1px solid ${colors.borderGlow}`,
+              background: `color-mix(in srgb, ${colors.accentTeal} 10%, transparent)`,
+              border: `1px solid color-mix(in srgb, ${colors.accentTeal} 30%, transparent)`,
               marginBottom: '16px',
             }}
           >
-            <Layers size={14} color={colors.primary} />
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.primary, letterSpacing: '0.5px' }}>
+            <Layers size={14} color={colors.accentTeal} />
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.accentTeal, letterSpacing: '0.5px' }}>
               OUR CORE CAPABILITIES
             </span>
           </motion.div>
