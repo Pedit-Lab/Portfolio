@@ -4,7 +4,7 @@ export interface EnvironmentConfig {
   companyEmail: string;
   companyPhone: string;
   whatsappNumber: string;
-  socialLinks: Record<'linkedin' | 'facebook' | 'twitter' | 'github' | 'instagram' | 'youtube' | 'whatsapp', string>;
+  socialLinks: Record<'linkedin' | 'facebook' | 'twitter' | 'github' | 'instagram' | 'tiktok' | 'youtube' | 'whatsapp', string>;
   companyLocation: string;
   emailjsServiceId: string;
   emailjsTemplateId: string;
@@ -33,6 +33,7 @@ export const envConfig: EnvironmentConfig = {
     twitter: socialUrl(import.meta.env.VITE_SOCIAL_TWITTER_URL),
     github: socialUrl(import.meta.env.VITE_SOCIAL_GITHUB_URL),
     instagram: socialUrl(import.meta.env.VITE_SOCIAL_INSTAGRAM_URL),
+    tiktok: socialUrl(import.meta.env.VITE_SOCIAL_TIKTOK_URL),
     youtube: socialUrl(import.meta.env.VITE_SOCIAL_YOUTUBE_URL),
     whatsapp: socialUrl(import.meta.env.VITE_SOCIAL_WHATSAPP_URL),
   },
