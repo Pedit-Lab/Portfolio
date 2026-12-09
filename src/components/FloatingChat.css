@@ -537,7 +537,8 @@
 
 /* ─── Responsive ─── */
 @media (max-width: 640px) {
-  .floating-controls { --floating-edge: 16px; --floating-control-size: 64px; --floating-panel-height: 420px; }
+  .floating-controls { --floating-edge: 14px; --floating-control-size: 60px; --floating-panel-height: 420px; gap: 8px; }
+  .floating-scroll-top { width: 40px; height: 40px; }
   .chat-input { font-size: 16px; min-height: 44px; }
   .chat-send-btn { width: 44px; height: 44px; }
 }

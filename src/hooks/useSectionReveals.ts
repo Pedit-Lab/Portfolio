@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 const revealTargets = [
-  '#hero .hero-subheadline-enter',
   '#faq .faq-item',
   '#cta .project-card',
   '#contact .contact-grid > *',
@@ -41,9 +40,10 @@ export function useSectionReveals() {
         if (!baseSize || !availableWidth) return;
 
         const parts = [...heading.children] as HTMLElement[];
-        const naturalWidth = heading.closest('#student-support')
-          ? Math.max(...parts.map(part => part.getBoundingClientRect().width))
-          : parts.reduce((width, part) => width + part.getBoundingClientRect().width, 0)
+        const partWidths = parts.map(part => part.getBoundingClientRect().width);
+        const naturalWidth = style.flexDirection === 'column'
+          ? Math.max(...partWidths)
+          : partWidths.reduce((width, partWidth) => width + partWidth, 0)
             + Number.parseFloat(style.columnGap) * Math.max(parts.length - 1, 0);
         if (naturalWidth > availableWidth) {
           const fittedSize = baseSize * Math.max(0, availableWidth - 8) / naturalWidth;

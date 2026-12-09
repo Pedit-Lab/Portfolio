@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { Globe, CheckCircle2, Users, Radio } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
+import { AnimatedCounter } from './AnimatedCounter';
+import projectFlow from '../assets/proj-flow.png';
 
 export const GlobalImpactStats: React.FC = () => {
   const { colors } = useTheme();
@@ -97,7 +99,7 @@ export const GlobalImpactStats: React.FC = () => {
 
         {/* 4 Cohesive Glassmorphic Stat Cards */}
         <div className="metric-grid">
-          {metrics.map(m => (
+          {metrics.map((m, index) => (
             <div
               key={m.label}
               className="glass-card impact-card shared-section-card"
@@ -105,12 +107,23 @@ export const GlobalImpactStats: React.FC = () => {
             >
               <div className="impact-card-icon">{m.icon}</div>
               <h3 className="gradient-text metric-value">
-                  <span aria-label={m.value}>{m.value}</span>
+                <AnimatedCounter value={m.value} delayMs={index * 90} />
               </h3>
               <h4>{m.label}</h4>
               <p>{m.subtext}</p>
             </div>
           ))}
+        </div>
+        <div className="impact-card shared-section-card impact-flow-card">
+          <div className="impact-flow-frame">
+            <img
+              className="impact-flow-image"
+              src={projectFlow}
+              alt="End-to-end software development, UI, backend, and cloud deployment workflow"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         </div>
       </div>
     </section>

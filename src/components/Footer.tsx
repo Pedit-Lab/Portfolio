@@ -1,6 +1,6 @@
 import { AnimatedBackground } from './AnimatedBackground';
 import React from 'react';
-import { ArrowUp, Camera, GitFork, Mail, MapPin, MessageCircle, Play } from 'lucide-react';
+import { Camera, Mail, MapPin, MessageCircle, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { envConfig } from '../config/env';
 
@@ -29,7 +29,14 @@ const socialLinks = [
       </svg>
     ),
   },
-  { name: 'GitHub', href: envConfig.socialLinks.github, icon: <GitFork size={18} aria-hidden="true" /> },
+  {
+    name: 'GitHub', href: envConfig.socialLinks.github,
+    icon: (
+      <svg aria-hidden="true" width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 .297a12 12 0 0 0-3.79 23.4c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.3-5.466-1.334-5.466-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.233 1.91 1.233 3.221 0 4.609-2.803 5.628-5.475 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.216.694.825.576A12 12 0 0 0 12 .297z" />
+      </svg>
+    ),
+  },
   { name: 'Instagram', href: envConfig.socialLinks.instagram, icon: <Camera size={18} aria-hidden="true" /> },
   { name: 'YouTube', href: envConfig.socialLinks.youtube, icon: <Play size={18} aria-hidden="true" /> },
   { name: 'WhatsApp', href: envConfig.socialLinks.whatsapp, icon: <MessageCircle size={18} aria-hidden="true" /> },
@@ -37,10 +44,6 @@ const socialLinks = [
 
 export const Footer: React.FC = () => {
   const { colors } = useTheme();
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   return (
     <footer className="premium-footer"
@@ -206,32 +209,6 @@ export const Footer: React.FC = () => {
           <p style={{ fontSize: '0.85rem', color: colors.textMuted, margin: 0 }}>
             © 2026 PEDIT Lab. All rights reserved. Built with care for software & innovation.
           </p>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            {socialLinks.length > 0 && (
-              <span style={{ fontSize: '0.85rem', color: colors.textMuted }}>
-                Socials: {socialLinks.map(({ name }) => name).join(' | ')}
-              </span>
-            )}
-            <button
-              onClick={scrollToTop}
-              aria-label="Scroll to Top"
-              style={{
-                background: colors.bgTertiary,
-                border: `1px solid ${colors.borderColor}`,
-                color: colors.primary,
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowUp size={18} />
-            </button>
-          </div>
         </div>
       </div>
     </footer>

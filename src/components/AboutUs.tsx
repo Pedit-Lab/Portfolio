@@ -219,7 +219,7 @@ export const AboutUs: React.FC = () => {
 
               {/* Equal-sized icon arc + highlighted text box synced with the 5-pillar bar */}
               <div
-                className="about-arc-showcase"
+                className="about-arc-showcase glass-card shared-section-card"
                 onPointerEnter={() => setHovered(true)}
                 onPointerLeave={() => setHovered(false)}
                 onFocusCapture={() => setHovered(true)}
@@ -268,7 +268,8 @@ export const AboutUs: React.FC = () => {
                         }
                         {...reveal(0.4 + index * 0.045, 10, 0.32, 0.9)}
                       >
-                        {badge.icon}
+                        <span className="about-arc-node-icon">{badge.icon}</span>
+                        <span className="about-arc-node-label">{badge.label}</span>
                       </motion.button>
                     );
                   })}

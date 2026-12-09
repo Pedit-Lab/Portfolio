@@ -239,7 +239,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
               </AnimatePresence>
             </h1>
 
-            {/* 440ms: Subheadline fades up 12px */}
+            {/* Subheadline fades up after the opening hand intro clears */}
             <p
               className="hero-subheadline-enter"
               style={{

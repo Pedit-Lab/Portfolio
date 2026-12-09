@@ -123,12 +123,12 @@ export const ContactSection: React.FC = () => {
 
         <div className="contact-grid">
           {/* Contact Information & Cards */}
-          <div className="contact-info">
+          <div className="contact-info glass-card shared-section-card">
             <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '24px' }}>
               Direct Contact & Headquarters
             </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
+            <div className="contact-methods">
               {/* Email Card */}
               <a
                 href={`mailto:${envConfig.companyEmail}`}
@@ -239,29 +239,28 @@ export const ContactSection: React.FC = () => {
                   </span>
                 </div>
               </a>
-            </div>
-
-            {/* Operating SLA Banner */}
-            <div
-              className="shared-section-card contact-sla-card"
-              style={{
-                background: colors.bgTertiary,
-                border: `1px solid ${colors.borderColor}`,
-                padding: '20px',
-                borderRadius: '16px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px',
-              }}
-            >
-              <Clock size={24} color={colors.primary} />
-              <div>
-                <h5 style={{ fontSize: '0.9rem', fontWeight: 700, color: colors.textPrimary, margin: 0 }}>
-                  24-Hour Engineer SLA
-                </h5>
-                <p style={{ fontSize: '0.78rem', color: colors.textMuted, margin: 0 }}>
-                  Project consultations are handled by our software, design, cloud, IoT, and AI specialists.
-                </p>
+              {/* Operating SLA Banner */}
+              <div
+                className="glass-card shared-section-card contact-sla-card"
+                style={{
+                  background: colors.bgTertiary,
+                  border: `1px solid ${colors.borderColor}`,
+                  padding: '20px',
+                  borderRadius: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '14px',
+                }}
+              >
+                <Clock size={24} color={colors.primary} />
+                <div>
+                  <h5 style={{ fontSize: '0.9rem', fontWeight: 700, color: colors.textPrimary, margin: 0 }}>
+                    24-Hour Engineer SLA
+                  </h5>
+                  <p style={{ fontSize: '0.78rem', color: colors.textMuted, margin: 0 }}>
+                    Project consultations are handled by our software, design, cloud, IoT, and AI specialists.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
