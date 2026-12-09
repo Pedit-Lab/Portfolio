@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Sun, Moon, Menu, X, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 interface NavbarProps {
-  onOpenQuote: () => void;
   activeSection: string;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
   const { mode, toggleTheme, colors } = useTheme();
+  const { navigateToSection } = useQuickNavigation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
@@ -79,6 +80,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
     { name: 'Contact Us', href: '/#contact' },
   ];
 
+  const handleSectionClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (
+      event.button !== 0
+      || event.metaKey
+      || event.ctrlKey
+      || event.shiftKey
+      || event.altKey
+    ) return;
+
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    navigateToSection(href.slice(href.indexOf('#') + 1));
+  };
+
   return (
     <header
       className={`premium-header fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${!navEntered ? 'hero-nav-enter' : ''} ${navHidden ? 'nav-is-hidden' : ''} ${
@@ -92,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
     >
       <div className="container-custom flex items-center justify-between" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {/* Brand Logo & Name */}
-        <a href="/#hero" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+        <a href="/#hero" onClick={event => handleSectionClick(event, '/#hero')} style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
           <div
             style={{
               position: 'relative',
@@ -135,6 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
             <a
               key={link.name}
               href={link.href}
+              onClick={event => handleSectionClick(event, link.href)}
               aria-current={activeSection === link.href.replace('/#', '') ? 'location' : undefined}
               style={{
                 color: activeSection === link.href.replace('/#', '') ? colors.primary : colors.textSecondary,
@@ -192,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
 
           {/* Quick Quote CTA Button */}
           <button
-            onClick={onOpenQuote}
+            onClick={() => navigateToSection('contact')}
             className="btn-primary desktop-nav"
             style={{
               padding: '10px 20px',
@@ -242,7 +258,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
               key={link.name}
               href={link.href}
               aria-current={activeSection === link.href.replace('/#', '') ? 'location' : undefined}
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={event => handleSectionClick(event, link.href)}
               style={{
                 color: colors.textPrimary,
                 fontSize: '1.05rem',
@@ -259,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuote, activeSection }) =>
           <button
             onClick={() => {
               setMobileMenuOpen(false);
-              onOpenQuote();
+              navigateToSection('contact');
             }}
             className="btn-primary"
             style={{ marginTop: '12px', width: '100%', justifyContent: 'center' }}

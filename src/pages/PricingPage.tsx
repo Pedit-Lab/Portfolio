@@ -340,7 +340,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
   return (
     <div className="restored-portfolio" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar activeSection="pricing" onOpenQuote={() => { window.location.href = '/#contact'; }} />
+      <Navbar activeSection="pricing" />
 
       
 

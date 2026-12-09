@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navbar } from '../components/Navbar';
+import { QuickNavigationOverlay } from '../components/QuickNavigationOverlay';
 import { Hero } from '../components/Hero';
 import { AboutUs } from '../components/AboutUs';
 import { Services } from '../components/Services';
@@ -18,12 +19,14 @@ import { ProductDetailModal } from '../components/ProductDetailModal';
 import { useVisualMotion } from '../hooks/useVisualMotion';
 import { useSectionTransition } from '../hooks/useSectionTransition';
 import { useSectionReveals } from '../hooks/useSectionReveals';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import { ParticleTransition } from '../components/ParticleTransition';
 import type { ParticleTransitionHandle } from '../components/ParticleTransition';
 
 export default function PortfolioPage() {
   useVisualMotion();
   useSectionReveals();
+  const { startPendingNavigation } = useQuickNavigation();
   const [activeSection, setActiveSection] = useState('hero');
   const particleRef = useRef<ParticleTransitionHandle | null>(null);
   const [service, setService] = useState<ServiceDetail | null>(null);
@@ -55,6 +58,8 @@ export default function PortfolioPage() {
   }, []);
 
   useEffect(() => {
+    if (startPendingNavigation()) return;
+
     const targetId = window.location.hash.slice(1);
     if (!targetId || targetId === 'hero') return;
 
@@ -63,7 +68,7 @@ export default function PortfolioPage() {
     };
     const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToTarget));
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [startPendingNavigation]);
 
   const goToContact = () => {
     setService(null);
@@ -133,7 +138,8 @@ export default function PortfolioPage() {
   return <div className="restored-portfolio">
     <a className="skip-link" href="#main">Skip to content</a>
     <ParticleTransition ref={particleRef} />
-    <Navbar activeSection={activeSection} onOpenQuote={goToContact} />
+    <Navbar activeSection={activeSection} />
+    <QuickNavigationOverlay />
     <main id="main" className="portfolio-main">
       <Hero onOpenQuote={goToContact} />
       <AboutUs />

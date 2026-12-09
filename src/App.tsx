@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { QuickNavigationProvider } from './context/QuickNavigationProvider';
 import { FloatingControls } from './components/FloatingControls';
 import { SplashScreen } from './components/SplashScreen';
 
@@ -23,20 +24,22 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      {showSplash && <SplashScreen onPlaying={preparePortfolio} onComplete={() => setShowSplash(false)} />}
+      <QuickNavigationProvider>
+        {showSplash && <SplashScreen onPlaying={preparePortfolio} onComplete={() => setShowSplash(false)} />}
 
-      {/* Portfolio mounts once the intro finishes so the Hero reveal begins cleanly from frame 1 */}
-      {!showSplash && (
-        <Suspense fallback={null}>
-          <div>
-            <Routes>
-              <Route path="/" element={<PortfolioPage />} />
-              <Route path="/pricing" element={<PricingPage />} />
-            </Routes>
-          </div>
-          <FloatingControls />
-        </Suspense>
-      )}
+        {/* Portfolio mounts once the intro finishes so the Hero reveal begins cleanly from frame 1 */}
+        {!showSplash && (
+          <Suspense fallback={null}>
+            <div>
+              <Routes>
+                <Route path="/" element={<PortfolioPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+              </Routes>
+            </div>
+            <FloatingControls />
+          </Suspense>
+        )}
+      </QuickNavigationProvider>
     </ThemeProvider>
   );
 }
