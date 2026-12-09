@@ -37,31 +37,55 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     setOverlayRun(null);
   }, []);
 
+  const cancelForUserInput = useCallback(() => {
+    cancelScheduledStart();
+    pendingTargetRef.current = null;
+    stopAnimation();
+  }, [cancelScheduledStart, stopAnimation]);
+
+  const listenForUserInput = useCallback(() => {
+    if (removeUserInputListenersRef.current) return;
+    window.addEventListener('wheel', cancelForUserInput, { passive: true });
+    window.addEventListener('touchmove', cancelForUserInput, { passive: true });
+    removeUserInputListenersRef.current = () => {
+      window.removeEventListener('wheel', cancelForUserInput);
+      window.removeEventListener('touchmove', cancelForUserInput);
+    };
+  }, [cancelForUserInput]);
+
   const startAnimation = useCallback((sectionId: string) => {
     const target = document.getElementById(sectionId);
-    if (!target) return;
-
-    stopAnimation();
+    if (!target) {
+      stopAnimation();
+      return;
+    }
 
     const header = document.querySelector<HTMLElement>('.premium-header');
     const fallbackOffset = Number.parseFloat(
       window.getComputedStyle(document.documentElement).getPropertyValue('--section-scroll-offset')
     );
-    const headerOffset = header
-      ? header.getBoundingClientRect().bottom
-      : Number.isFinite(fallbackOffset) ? fallbackOffset : 0;
-    const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const destination = Math.max(0, Math.min(targetTop, maxScroll));
+    const getDestination = () => {
+      const headerOffset = header
+        ? header.getBoundingClientRect().bottom
+        : Number.isFinite(fallbackOffset) ? fallbackOffset : 0;
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(targetTop, maxScroll));
+    };
+    const destination = getDestination();
     const start = window.scrollY;
     const distance = destination - start;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stopAnimation();
       window.scrollTo({ top: destination, left: 0, behavior: 'instant' });
       return;
     }
 
-    if (Math.abs(distance) < 1) return;
+    if (Math.abs(distance) < 1) {
+      stopAnimation();
+      return;
+    }
 
     if (Math.abs(distance) > 16) {
       setOverlayRun({
@@ -69,18 +93,6 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
         direction: distance > 0 ? 'down' : 'up',
       });
     }
-
-    const cancelForUserInput = () => {
-      cancelScheduledStart();
-      pendingTargetRef.current = null;
-      stopAnimation();
-    };
-    window.addEventListener('wheel', cancelForUserInput, { passive: true });
-    window.addEventListener('touchmove', cancelForUserInput, { passive: true });
-    removeUserInputListenersRef.current = () => {
-      window.removeEventListener('wheel', cancelForUserInput);
-      window.removeEventListener('touchmove', cancelForUserInput);
-    };
 
     animationRef.current = animate(0, 1, {
       duration: NAVIGATION_DURATION,
@@ -93,14 +105,14 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
         });
       },
       onComplete: () => {
-        window.scrollTo({ top: destination, left: 0, behavior: 'instant' });
+        window.scrollTo({ top: getDestination(), left: 0, behavior: 'instant' });
         animationRef.current = null;
         removeUserInputListenersRef.current?.();
         removeUserInputListenersRef.current = null;
         setOverlayRun(null);
       },
     });
-  }, [cancelScheduledStart, stopAnimation]);
+  }, [stopAnimation]);
 
   const scheduleStart = useCallback((sectionId: string, clearPending: boolean) => {
     cancelScheduledStart();
@@ -131,13 +143,14 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     }
 
     pendingTargetRef.current = null;
+    listenForUserInput();
     window.history.replaceState(
       window.history.state,
       '',
       `${window.location.pathname}${window.location.search}#${sectionId}`
     );
     scheduleStart(sectionId, false);
-  }, [cancelScheduledStart, location.pathname, navigate, scheduleStart, stopAnimation]);
+  }, [cancelScheduledStart, listenForUserInput, location.pathname, navigate, scheduleStart, stopAnimation]);
 
   const startPendingNavigation = useCallback(() => {
     const sectionId = pendingTargetRef.current;
@@ -145,9 +158,10 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     if (scheduledTargetRef.current === sectionId) return true;
 
     stopAnimation();
+    listenForUserInput();
     scheduleStart(sectionId, true);
     return true;
-  }, [scheduleStart, stopAnimation]);
+  }, [listenForUserInput, scheduleStart, stopAnimation]);
 
   const value = useMemo(
     () => ({ navigateToSection, startPendingNavigation, overlayRun }),
