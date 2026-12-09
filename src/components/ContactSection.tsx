@@ -1,12 +1,15 @@
 import { AnimatedBackground } from './AnimatedBackground';
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Mail, MapPin, Phone, Send, CheckCircle2, Clock, MessageSquare } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 import { envConfig } from '../config/env';
 import emailjs from '@emailjs/browser';
 
 export const ContactSection: React.FC = () => {
   const { colors } = useTheme();
+  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -79,8 +82,9 @@ export const ContactSection: React.FC = () => {
       <AnimatedBackground pauseControl />
       <div className="container-custom">
         {/* Header */}
-        <div className="section-intro section-intro-centered">
+        <div ref={headerRef} className="section-intro section-intro-centered section-header-parallax">
           <div
+            className="section-eyebrow"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -98,22 +102,23 @@ export const ContactSection: React.FC = () => {
             </span>
           </div>
 
-          <h2
-            className="flow-heading"
+          <motion.h2
+            className="flow-heading section-title"
             style={{
               fontSize: 'clamp(2.2rem, 4vw, 3rem)',
               fontWeight: 800,
               color: colors.textPrimary,
               marginBottom: '16px',
+              x: headingX,
             }}
           >
             <span className="flow-heading-line section-heading-part section-heading-part--first">Contact</span>{' '}
             <span className="flow-heading-line section-heading-part section-heading-part--second">PEDIT Lab</span>
-          </h2>
+          </motion.h2>
 
-          <p style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6 }}>
+          <motion.p style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6, x: descriptionX }}>
             Tell us about your project. Our team will respond within 24 hours.
-          </p>
+          </motion.p>
         </div>
 
         <div className="contact-grid">

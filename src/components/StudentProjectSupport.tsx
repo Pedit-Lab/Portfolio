@@ -79,21 +79,23 @@ export const StudentProjectSupport: React.FC = () => {
           </motion.div>
 
           <div className="student-support-panel glass-card">
-            <div className="student-support-kicker">
-              <GraduationCap size={16} />
-              <span>UNIVERSITY PROJECT SUPPORT</span>
+            <div className="student-support-header">
+              <div className="student-support-kicker section-eyebrow">
+                <GraduationCap size={16} />
+                <span>UNIVERSITY PROJECT SUPPORT</span>
+              </div>
+              <h2 className="flow-heading section-title">
+                <span className="flow-heading-line section-heading-part section-heading-part--first">
+                  Build Your Project
+                </span>
+                <span className="flow-heading-line section-heading-part section-heading-part--second">
+                  With Expert Guidance
+                </span>
+              </h2>
+              <p className="student-support-intro">
+                Expert guidance for planning, development, testing, documentation, and presentation.
+              </p>
             </div>
-            <h2 className="flow-heading">
-              <span className="flow-heading-line section-heading-part section-heading-part--first">
-                Build Your Project
-              </span>
-              <span className="flow-heading-line section-heading-part section-heading-part--second">
-                With Expert Guidance
-              </span>
-            </h2>
-            <motion.p className="student-support-intro" {...reveal(0.32, 12, 0.34)}>
-              Expert guidance for planning, development, testing, documentation, and presentation.
-            </motion.p>
 
             <div className="student-support-grid">
               {supportAreas.map((area, index) => (

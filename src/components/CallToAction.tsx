@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Send, Mail, BriefcaseBusiness, GraduationCap, Pause, Play } from 'lucide-react';
+import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const copy = {
   availability: 'Now booking new projects',
@@ -19,6 +21,7 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [toast, setToast] = useState(false);
   const [artPaused, setArtPaused] = useState(false);
+  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
   useEffect(() => () => clearTimeout(timer.current), []);
   async function copyEmail() {
     try {
@@ -32,13 +35,13 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
     <section id="cta" className="premium-section cta-section">
       <div className="container-custom">
         <div className="project-card shared-section-card" data-user-paused={artPaused}>
-          <div className="project-content">
-            <span className="project-availability"><i />{copy.availability}</span>
-            <h2 className="flow-heading">
+          <div ref={headerRef} className="project-content section-header-parallax">
+            <span className="project-availability section-eyebrow"><i />{copy.availability}</span>
+            <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
               <span className="flow-heading-line section-heading-part section-heading-part--first">{copy.heading[0]}</span>{' '}
               <span className="flow-heading-line section-heading-part section-heading-part--second">{copy.heading[1]}</span>
-            </h2>
-            <p>{copy.description}</p>
+            </motion.h2>
+            <motion.p style={{ x: descriptionX }}>{copy.description}</motion.p>
           </div>
           <div className="project-showcase" onPointerMove={event => {
             const target = (event.target as HTMLElement).closest<HTMLElement>('.project-action');

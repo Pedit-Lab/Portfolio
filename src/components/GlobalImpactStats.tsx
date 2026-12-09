@@ -1,10 +1,13 @@
 import { AnimatedBackground } from './AnimatedBackground';
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Globe, CheckCircle2, Users, Radio } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 export const GlobalImpactStats: React.FC = () => {
   const { colors } = useTheme();
+  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
 
   const metrics = useMemo(
     () => [
@@ -51,8 +54,9 @@ export const GlobalImpactStats: React.FC = () => {
     >
       <AnimatedBackground pauseControl />
       <div className="container-custom">
-        <div className="section-intro section-intro-centered">
+        <div ref={headerRef} className="section-intro section-intro-centered section-header-parallax">
           <div
+            className="section-eyebrow"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -70,24 +74,25 @@ export const GlobalImpactStats: React.FC = () => {
             </span>
           </div>
 
-          <h2
-            className="flow-heading"
+          <motion.h2
+            className="flow-heading section-title"
             style={{
               fontSize: 'clamp(2.1rem, 3.5vw, 3.2rem)',
               fontWeight: 800,
               color: colors.textPrimary,
               marginBottom: '12px',
+              x: headingX,
             }}
           >
             <span className="flow-heading-line section-heading-part section-heading-part--first">Our Track Record</span>{' '}
             <span className="flow-heading-line section-heading-part section-heading-part--second">&amp; Global Reach</span>
-          </h2>
+          </motion.h2>
 
-          <p
-            style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6 }}
+          <motion.p
+            style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6, x: descriptionX }}
           >
             Proven delivery across projects, clients, countries, and connected devices.
-          </p>
+          </motion.p>
         </div>
 
         {/* 4 Cohesive Glassmorphic Stat Cards */}

@@ -27,22 +27,6 @@ export function useVisualMotion() {
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
-          if (entry.target.classList.contains('flow-heading')) {
-            entry.target.querySelectorAll<HTMLElement>('.flow-heading-line').forEach((line, index) => {
-              const lineAnimation = line.animate([
-                { opacity: 0, transform: 'translateY(42px)', filter: 'blur(7px)' },
-                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
-              ], {
-                duration: 900,
-                delay: index * 230,
-                easing: 'cubic-bezier(.22,1,.36,1)',
-                fill: 'both',
-              });
-              animations.add(lineAnimation);
-              lineAnimation.onfinish = () => animations.delete(lineAnimation);
-            });
-            return;
-          }
           const animation = entry.target.animate([
             { opacity: 0.2, transform: 'translateY(24px)' },
             { opacity: 1, transform: 'translateY(0)' },
@@ -62,7 +46,6 @@ export function useVisualMotion() {
       });
       document.querySelectorAll([
         '.section-intro>div',
-        '.section-intro>.flow-heading',
         '.section-intro>p',
         '.service-card',
         '.concept-project',

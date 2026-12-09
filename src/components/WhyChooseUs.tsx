@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Layers, TrendingUp, Cpu, CheckCircle, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const WHY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -15,7 +16,7 @@ export const WhyChooseUs: React.FC = () => {
   const [hovered, setHovered] = useState(false);
   const [tabHidden, setTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
   const sectionRef = useRef<HTMLElement>(null);
-  const introRef = useRef<HTMLDivElement>(null);
+  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
 
   const reasons = useMemo(
     () => [
@@ -55,36 +56,10 @@ export const WhyChooseUs: React.FC = () => {
 
   useEffect(() => {
     const section = sectionRef.current;
-    const intro = introRef.current;
-    if (!section || !intro) return;
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-
-    const updateHeading = () => {
-      frame = 0;
-      if (motionQuery.matches || document.hidden) {
-        intro.style.removeProperty('--why-heading-offset');
-        return;
-      }
-
-      const height = window.innerHeight;
-      const start = height * 0.98;
-      const end = height * 0.48;
-      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
-      const eased = progress * progress * (3 - 2 * progress);
-      const distance = Math.min(64, Math.max(16, window.innerWidth * 0.04));
-      const offset = `${(distance * (1 - eased)).toFixed(2)}px`;
-      intro.style.setProperty('--why-heading-offset', offset);
-    };
-
-    const scheduleHeading = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateHeading);
-    };
+    if (!section) return;
 
     const onVisibilityChange = () => {
       setTabHidden(document.hidden);
-      scheduleHeading();
     };
 
     const observer = new IntersectionObserver(
@@ -95,20 +70,11 @@ export const WhyChooseUs: React.FC = () => {
       { threshold: 0.12 }
     );
     observer.observe(section);
-    window.addEventListener('scroll', scheduleHeading, { passive: true });
-    window.addEventListener('resize', scheduleHeading);
-    motionQuery.addEventListener('change', scheduleHeading);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    scheduleHeading();
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', scheduleHeading);
-      window.removeEventListener('resize', scheduleHeading);
-      motionQuery.removeEventListener('change', scheduleHeading);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.cancelAnimationFrame(frame);
-      intro.style.removeProperty('--why-heading-offset');
     };
   }, []);
 
@@ -142,9 +108,9 @@ export const WhyChooseUs: React.FC = () => {
       <AnimatedBackground />
       <div className="container-custom">
         {/* Header */}
-        <div className="section-intro section-intro-centered" ref={introRef}>
+        <div ref={headerRef} className="section-intro section-intro-centered section-header-parallax">
           <motion.div
-            {...reveal(0, 10, 0.3)}
+            className="section-eyebrow"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -162,14 +128,13 @@ export const WhyChooseUs: React.FC = () => {
             </span>
           </motion.div>
 
-          <h2 className="flow-heading" style={{ color: colors.textPrimary }}>
+          <motion.h2 className="flow-heading section-title" style={{ color: colors.textPrimary, x: headingX }}>
             <span className="flow-heading-line section-heading-part section-heading-part--first">Why Choose</span>{' '}
             <span className="flow-heading-line section-heading-part section-heading-part--second">Us</span>
-          </h2>
+          </motion.h2>
 
           <motion.p
-            {...reveal(0.14, 12, 0.34)}
-            style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6 }}
+            style={{ fontSize: '1.05rem', color: colors.textSecondary, lineHeight: 1.6, x: descriptionX }}
           >
             One practical team, clear decisions, and technology chosen around your goals.
           </motion.p>

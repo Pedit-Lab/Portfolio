@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { CircleHelp } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const questions = [
   {
@@ -40,13 +42,14 @@ const questions = [
 export function FrequentlyAskedQuestions() {
   const { colors } = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
 
   return (
     <section id="faq" className="premium-section faq-section" style={{ background: colors.bgPrimary }}>
       <div className="container-custom">
         <div className="faq-layout">
-          <header className="section-intro section-intro-centered faq-intro">
-            <div className="faq-eyebrow">
+          <header ref={headerRef} className="section-intro section-intro-centered faq-intro section-header-parallax">
+            <div className="faq-eyebrow section-eyebrow">
               <CircleHelp
                 size={14}
                 color={colors.secondaryHover}
@@ -55,11 +58,13 @@ export function FrequentlyAskedQuestions() {
               />
               <span style={{ color: colors.secondaryHover, textTransform: 'uppercase' }}> Go With Correct Plan</span>
             </div>
-            <h2 className="flow-heading">
+            <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
               <span className="flow-heading-line section-heading-part section-heading-part--first">Frequently asked</span>{' '}
               <span className="flow-heading-line section-heading-part section-heading-part--second">questions</span>
-            </h2>
-            <p>Clear answers about our process, pricing, delivery, ownership, and student project support.</p>
+            </motion.h2>
+            <motion.p style={{ x: descriptionX }}>
+              Clear answers about our process, pricing, delivery, ownership, and student project support.
+            </motion.p>
           </header>
 
           <div className="faq-list">

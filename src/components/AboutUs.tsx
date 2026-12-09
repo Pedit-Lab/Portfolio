@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Cpu, Layout, Cloud, Rocket, Users, Brain, Zap, ShieldCheck, Bot, Radio } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const ABOUT_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -11,8 +12,8 @@ export const AboutUs: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const aboutImg = '/visuals/about-office-employee.webp';
   const sectionRef = useRef<HTMLElement>(null);
-  const introRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
   const [hasEntered, setHasEntered] = useState(false);
   const [activePillar, setActivePillar] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -97,37 +98,14 @@ export const AboutUs: React.FC = () => {
 
   useEffect(() => {
     const section = sectionRef.current;
-    const intro = introRef.current;
     const grid = gridRef.current;
-    if (!section || !intro || !grid) return;
+    if (!section || !grid) return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
     let gridVisible = false;
-    const updateHeading = () => {
-      frame = 0;
-      if (motionQuery.matches || document.hidden) {
-        intro.style.removeProperty('--about-heading-offset');
-        return;
-      }
-
-      const height = window.innerHeight;
-      const start = height * 0.98;
-      const end = height * 0.48;
-      const progress = Math.max(0, Math.min(1, (start - intro.getBoundingClientRect().top) / (start - end)));
-      const eased = progress * progress * (3 - 2 * progress);
-      const distance = Math.min(64, Math.max(16, window.innerWidth * 0.04));
-      const offset = `${(distance * (1 - eased)).toFixed(2)}px`;
-      intro.style.setProperty('--about-heading-offset', offset);
-    };
-
-    const scheduleHeading = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateHeading);
-    };
 
     const sync = () => {
       setPlaying(gridVisible && !document.hidden && !motionQuery.matches);
-      scheduleHeading();
     };
 
     const enterObserver = new IntersectionObserver(
@@ -146,21 +124,14 @@ export const AboutUs: React.FC = () => {
       sync();
     });
     observer.observe(grid);
-    window.addEventListener('scroll', scheduleHeading, { passive: true });
-    window.addEventListener('resize', scheduleHeading);
     motionQuery.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
-    scheduleHeading();
 
     return () => {
       enterObserver.disconnect();
       observer.disconnect();
-      window.removeEventListener('scroll', scheduleHeading);
-      window.removeEventListener('resize', scheduleHeading);
       motionQuery.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
-      window.cancelAnimationFrame(frame);
-      intro.style.removeProperty('--about-heading-offset');
     };
   }, []);
 
@@ -194,16 +165,16 @@ export const AboutUs: React.FC = () => {
     >
       <AnimatedBackground />
       <div className="container-custom">
-        <header className="about-intro" ref={introRef}>
-          <motion.div className="about-kicker" {...reveal(0, 10, 0.3)}>
+        <header ref={headerRef} className="about-intro section-header-parallax">
+          <motion.div className="about-kicker section-eyebrow">
             <Users size={14} aria-hidden="true" />
             <span>ABOUT PEDIT LAB</span>
           </motion.div>
-          <h2 className="flow-heading">
+          <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
             <span className="flow-heading-line section-heading-part section-heading-part--first">Who We</span>{' '}
             <span className="flow-heading-line section-heading-part section-heading-part--second">Are</span>
-          </h2>
-          <motion.p {...reveal(0.14, 12, 0.34)}>
+          </motion.h2>
+          <motion.p style={{ x: descriptionX }}>
             One team for software engineering, design, cloud, IoT, and applied AI.
           </motion.p>
         </header>
