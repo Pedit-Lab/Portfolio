@@ -7,12 +7,14 @@ import linkedinImg from '../assets/social/linkedin.png';
 import githubImg from '../assets/social/github.png';
 import tiktokImg from '../assets/social/tik-tok.png';
 import youtubeImg from '../assets/social/youtube.png';
+import gmailImg from '../assets/social/gmail.png';
 
 const socialLinks = [
   { name: 'LinkedIn', href: envConfig.socialLinks.linkedin, icon: <img src={linkedinImg} alt="LinkedIn" width={18} height={18} /> },
   { name: 'GitHub', href: envConfig.socialLinks.github, icon: <img src={githubImg} alt="GitHub" width={18} height={18} /> },
   { name: 'TikTok', href: envConfig.socialLinks.tiktok, icon: <img src={tiktokImg} alt="TikTok" width={18} height={18} /> },
   { name: 'YouTube', href: envConfig.socialLinks.youtube, icon: <img src={youtubeImg} alt="YouTube" width={18} height={18} /> },
+  { name: 'Gmail', href: `mailto:${envConfig.companyEmail}`, icon: <img src={gmailImg} alt="Gmail" width={18} height={18} /> },
 ].filter(({ href }) => href);
 
 export const Footer: React.FC = () => {
