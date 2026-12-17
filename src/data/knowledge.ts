@@ -34,7 +34,7 @@ const manualChunks: KnowledgeChunk[] = [
     always: true,
     text: `pedit-lab is a software engineering and technology studio delivering custom web and SaaS applications, interactive UI/UX designs, scalable cloud backends, IoT embedded hardware systems, and applied AI assistants. Location: ${envConfig.companyLocation}. Email: ${envConfig.companyEmail}, Phone: ${envConfig.companyPhone}, WhatsApp: +${envConfig.whatsappNumber}.`,
     keywords: ['about', 'about us', 'who are you', 'what is pedit', 'who is pedit', 'team', 'company', 'studio', 'portfolio'],
-    action: { label: 'ℹ️ About Us', type: 'scroll', target: 'about' },
+    action: { label: 'About Us', type: 'scroll', target: 'about' },
   },
   {
     id: 'reviews-stats',
@@ -47,7 +47,7 @@ Real client reviews & ratings (5/5 Stars):
 - "Their cloud deployment and API architecture reduced our data latency by over 60%." (David Miller, VP of Engineering, CloudCore Labs, Australia)
 - "Intuitive UI and clean modular code. They delivered ahead of schedule with zero friction." (Sarah Jenkins, Lead Designer, NovaDesign Studios, UK)`,
     keywords: ['review', 'reviews', 'testimonial', 'testimonials', 'rating', 'ratings', 'feedback', 'client review', 'clients', 'track record', 'reputation', 'past clients'],
-    action: { label: '⭐ View Client Reviews', type: 'scroll', target: 'impact' },
+    action: { label: 'View Client Reviews', type: 'scroll', target: 'impact' },
   },
   {
     id: 'projects-delivered',
@@ -60,7 +60,7 @@ Featured in-house products & past innovations:
 - CloudScale (API & Infrastructure Orchestrator): Automated zero-downtime microservice container pipeline on AWS/GCP with active metric monitoring.
 - StudioFlow (Design System & Prototype Kit): Complete component architecture with accessible tokens and interactive Figma workflows.`,
     keywords: ['how many projects', 'projects done', 'completed projects', 'portfolio work', 'past projects', 'case studies', 'products', 'innovations', 'built'],
-    action: { label: '🛠️ View Projects & Products', type: 'scroll', target: 'products' },
+    action: { label: 'View Projects & Products', type: 'scroll', target: 'products' },
   },
   {
     id: 'faq',
@@ -75,28 +75,28 @@ Featured in-house products & past innovations:
 7. Can you improve an existing system? Yes, system audits, UI redesigns, speed optimization, and feature enhancements.
 8. How to get started? Fill out the contact form, reach out on WhatsApp, or build a package on our pricing page.`,
     keywords: ['faq', 'faqs', 'frequently asked questions', 'questions', 'common questions', 'questions and answers'],
-    action: { label: '❓ View FAQ Section', type: 'scroll', target: 'faq' },
+    action: { label: 'View FAQ Section', type: 'scroll', target: 'faq' },
   },
   {
     id: 'student-support-packages',
     title: 'University Student Project Support & Packages',
     text: 'PEDIT Lab offers University Project Support and pricing packages for students. Support areas include: 1) Topic & Project Planning (scope review, roadmap, proposals), 2) Software Development (web, mobile, APIs, testing, debugging), 3) AI & Data Projects (ML, GenAI, analytics, models), 4) Embedded & IoT (Arduino, ESP32, sensors, MQTT), 5) Cloud & Databases (architecture, hosting, deployment), 6) Documentation & Presentation (reports, slides, presentation coaching), and 7) Research Support & Viva Preparation (mock viva, demo sessions, thesis/paper methodology). We help students understand their work and submit it themselves. Student packages are listed on the pricing page.',
     keywords: ['student', 'students', 'university', 'undergraduate', 'academic', 'final year', 'fyp', 'viva', 'assignment', 'research', 'thesis', 'student pricing'],
-    action: { label: '🎓 View Student Packages', type: 'navigate', target: '/pricing?audience=student' },
+    action: { label: 'View Student Packages', type: 'navigate', target: '/pricing?audience=student' },
   },
   {
     id: 'services-overview',
     title: 'Services Overview',
     text: 'We offer Software Engineering (React, Next.js, Node.js), UI/UX Design (Figma, design systems), Cloud Architecture (AWS, GCP, Docker, CI/CD), IoT Development (ESP32, STM32, MQTT), and Applied AI (LLMs, RAG, agents, computer vision).',
     keywords: ['service', 'services', 'offer', 'provide', 'capability', 'solution', 'help', 'work', 'build', 'what do you do'],
-    action: { label: '🚀 Explore Services', type: 'scroll', target: 'services' },
+    action: { label: 'Explore Services', type: 'scroll', target: 'services' },
   },
   {
     id: 'pricing',
     title: 'Standard Service Pricing, Plans & Calculator',
     text: 'We provide structured pricing tiers (Basic, Standard, Premium) and an interactive online package builder for commercial software, AI/ML systems, cloud infrastructure, IoT, and network services at the /pricing page. Project prices depend on features, deliverables, and delivery timeline.',
     keywords: ['price', 'pricing', 'cost', 'standard pricing', 'commercial pricing', 'service package', 'service packages', 'rate', 'charge', 'much', 'estimate', 'fee', 'calculator', 'plans', 'plan'],
-    action: { label: '💳 View Service Pricing', type: 'navigate', target: '/pricing' },
+    action: { label: 'View Service Pricing', type: 'navigate', target: '/pricing' },
   },
   {
     id: 'contact',
@@ -108,7 +108,7 @@ Featured in-house products & past innovations:
 - Location: ${envConfig.companyLocation}
 - Interactive Contact Form: available in the Contact section on this website to send project requirements directly.`,
     keywords: ['contact', 'contacts', 'email', 'phone', 'whatsapp', 'reach', 'hire', 'talk', 'call', 'location', 'address', 'where are you', 'how to reach'],
-    action: { label: '📞 Contact Us', type: 'scroll', target: 'contact' },
+    action: { label: 'Contact Us', type: 'scroll', target: 'contact' },
   },
   {
     id: 'process',

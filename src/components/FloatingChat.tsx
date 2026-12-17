@@ -34,10 +34,10 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'model',
-      text: 'Hi ✌️ I am pedit. How can I help you today?',
+      text: 'Hi! I am pedit. How can I help you today?',
       actions: [
-        { label: '🚀 Explore Services', type: 'scroll', target: 'services' },
-        { label: '📞 Contact Us', type: 'scroll', target: 'contact' }
+        { label: 'Explore Services', type: 'scroll', target: 'services' },
+        { label: 'Contact Us', type: 'scroll', target: 'contact' }
       ]
     }
   ]);

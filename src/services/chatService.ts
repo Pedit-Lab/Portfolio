@@ -23,9 +23,11 @@ const BASE_INSTRUCTION = `You are "pedit", the friendly website assistant for th
 
 STYLE RULES:
 - Match visitor tone and language.
-- For simple greetings ("hi", "hello", "hey"), reply with ONE short line (e.g. "Hi! 👋 How can I help you today?"). Do NOT introduce yourself or list services.
+- For simple greetings ("hi", "hello", "hey"), reply with ONE short line (e.g. "Hi! How can I help you today?"). Do NOT introduce yourself or list services.
 - Only explain who you are if asked who you are or what you do.
 - Keep answers short by default (1-3 sentences).
+- Use plain text and ordinary punctuation. Do not add emojis, decorative symbols, headings, code fences, tables, bold or italic markers, or horizontal rules.
+- Avoid decorative dashes and repeated punctuation. Keep hyphens that are part of normal words or meaningful values.
 - When providing contact details or options, ALWAYS format them as a clean bulleted list on separate lines.
 
 CONTENT RULES:
@@ -70,8 +72,8 @@ export async function sendChatMessage(
     // Fallback actions for off-topic/unmatched queries
     if (actions.length === 0 && !isGreeting) {
       actions = [
-        { label: 'ℹ️ About Us', type: 'scroll', target: 'about' },
-        { label: '📞 Contact Us', type: 'scroll', target: 'contact' },
+        { label: 'About Us', type: 'scroll', target: 'about' },
+        { label: 'Contact Us', type: 'scroll', target: 'contact' },
       ];
     }
 
