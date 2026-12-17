@@ -76,7 +76,6 @@ export const ContactSection: React.FC = () => {
       className="premium-section contact-section"
       style={{
         position: 'relative',
-        background: colors.bgPrimary,
       }}
     >
       <AnimatedBackground pauseControl />

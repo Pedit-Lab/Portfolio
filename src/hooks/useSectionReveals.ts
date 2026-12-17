@@ -28,6 +28,10 @@ export function useSectionReveals() {
       if (disposed) return;
       headings.forEach(heading => {
         const previousSize = heading.style.getPropertyValue('--section-heading-fit-size');
+        if (window.innerWidth <= 600) {
+          if (previousSize) heading.style.removeProperty('--section-heading-fit-size');
+          return;
+        }
         heading.style.removeProperty('--section-heading-fit-size');
         const style = window.getComputedStyle(heading);
         const baseSize = Number.parseFloat(style.fontSize);

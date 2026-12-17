@@ -51,7 +51,6 @@ export const GlobalImpactStats: React.FC = () => {
       className="premium-section impact-section"
       style={{
         position: 'relative',
-        background: colors.bgPrimary,
       }}
     >
       <AnimatedBackground pauseControl />
