@@ -4,6 +4,7 @@ import emailjs from '@emailjs/browser';
 import { useTheme } from '../context/ThemeContext';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import { SERVICES, STUDENT_SERVICES, calcBill, formatLKR, formatDays, formatAddonDays, getIncludedQty, CATEGORIES, STUDENT_CATEGORIES } from '../data/pricing';
 import type { Plan } from '../data/pricing';
 import './PricingPage.css';
@@ -63,6 +64,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   initialServiceId: string | null;
 }) {
   const { colors } = useTheme();
+  const { scrollToTop } = useQuickNavigation();
   const pricingServices = isStudentPricing ? STUDENT_SERVICES : SERVICES;
   const pricingCategories = isStudentPricing ? STUDENT_CATEGORIES : CATEGORIES;
 
@@ -78,8 +80,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [step]);
+    scrollToTop();
+  }, [scrollToTop, step]);
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
   const plan: Plan | null = service ? service.plans.find((p) => p.id === planId) ?? service.plans[1] : null;

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { QuickNavigationOverlay } from '../components/QuickNavigationOverlay';
 import { Hero } from '../components/Hero';
@@ -26,7 +27,8 @@ import type { ParticleTransitionHandle } from '../components/ParticleTransition'
 export default function PortfolioPage() {
   useVisualMotion();
   useSectionReveals();
-  const { startPendingNavigation } = useQuickNavigation();
+  const { navigateToSection, scrollToSection, scrollToTop, startPendingNavigation } = useQuickNavigation();
+  const location = useLocation();
   const [activeSection, setActiveSection] = useState('hero');
   const particleRef = useRef<ParticleTransitionHandle | null>(null);
   const [service, setService] = useState<ServiceDetail | null>(null);
@@ -60,24 +62,15 @@ export default function PortfolioPage() {
   useEffect(() => {
     if (startPendingNavigation()) return;
 
-    const targetId = window.location.hash.slice(1);
-    if (!targetId || targetId === 'hero') return;
-
-    const scrollToTarget = () => {
-      document.getElementById(targetId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
-    };
-    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToTarget));
-    return () => window.cancelAnimationFrame(frame);
-  }, [startPendingNavigation]);
+    const targetId = location.hash.slice(1);
+    if (targetId) scrollToSection(targetId);
+    else scrollToTop();
+  }, [location.hash, location.key, location.pathname, scrollToSection, scrollToTop, startPendingNavigation]);
 
   const goToContact = () => {
     setService(null);
     setProduct(null);
-    window.setTimeout(() => {
-      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      document.getElementById('contact')?.scrollIntoView({ behavior, block: 'start' });
-      window.history.replaceState(window.history.state, '', '#contact');
-    }, 0);
+    window.setTimeout(() => navigateToSection('contact'), 0);
   };
 
   useEffect(() => {

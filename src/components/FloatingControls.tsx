@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { FloatingChat } from './FloatingChat';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 const SHOW_AFTER_PX = 400;
 const CLEARANCE_PX = 10;
@@ -18,6 +19,7 @@ export function FloatingControls() {
   const [showTop, setShowTop] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const { pathname, search } = useLocation();
+  const { scrollToTop } = useQuickNavigation();
 
   useLayoutEffect(() => {
     const dock = dockRef.current;
@@ -129,7 +131,7 @@ export function FloatingControls() {
         aria-label="Scroll to top of page"
         aria-hidden={!showTop}
         disabled={!showTop}
-        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
+        onClick={scrollToTop}
       >
         <ArrowUp size={22} aria-hidden="true" />
       </button>

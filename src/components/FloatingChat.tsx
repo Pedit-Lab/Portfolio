@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Send, Loader2, Bot, ArrowUpRight } from 'lucide-react';
 import { sendChatMessage, type ChatMessage, type ChatAction } from '../services/chatService';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import './FloatingChat.css';
 
 const botSleep = '/visuals/bot-sleep.webp';
@@ -46,6 +47,7 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   const toggleRef = useRef<HTMLButtonElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { navigateToSection } = useQuickNavigation();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -99,25 +101,10 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   const handleActionClick = (act: ChatAction) => {
     if (act.type === 'navigate') {
       navigate(act.target);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (act.type === 'scroll') {
-      if (window.location.pathname !== '/') {
-        navigate(`/#${act.target}`);
-      } else {
-        const el = document.getElementById(act.target);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          navigate(`/#${act.target}`);
-        }
-      }
+      navigateToSection(act.target);
     } else if (act.type === 'quote') {
-      if (window.location.pathname !== '/') {
-        navigate('/#contact');
-      } else {
-        const el = document.getElementById('contact');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      navigateToSection('contact');
     }
   };
 

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 export function QuickNavigationOverlay() {
@@ -9,6 +10,7 @@ export function QuickNavigationOverlay() {
       key={overlayRun.id}
       className="quick-navigation-overlay"
       aria-hidden="true"
+      style={{ '--quick-navigation-duration': `${overlayRun.durationMs}ms` } as CSSProperties}
     >
       <div
         className="quick-navigation-overlay__streaks"
