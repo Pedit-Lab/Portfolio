@@ -1225,3 +1225,27 @@ section[data-in-view="false"] .hero-cta-talk svg path:first-of-type{animation-pl
   .ambient-motion-toggle{display:none!important}
 }
 @media(min-width:1700px){.container-custom{max-width:var(--container-wide-max)}}
+
+/* Match the navbar shell and content frame across section content. */
+:root{--navbar-shell-inline:25px;--navbar-content-inline:24px}
+@media(max-width:1399px){
+  :root{--navbar-shell-inline:21px;--navbar-content-inline:20px}
+}
+@media(max-width:600px){
+  :root{--navbar-shell-inline:11px;--navbar-content-inline:13px}
+}
+.portfolio-main>.premium-section,
+.portfolio-main>#hero,
+main.premium-section.pricing-page-main,
+.premium-footer{
+  padding-inline:var(--navbar-shell-inline)!important;
+}
+
+.portfolio-main>.premium-section>.container-custom,
+.portfolio-main>#hero>.container-custom,
+.pricing-page-main>.container-custom,
+.premium-footer>.container-custom{
+  width:100%;
+  max-width:1440px;
+  padding-inline:var(--navbar-content-inline);
+}
