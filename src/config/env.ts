@@ -4,7 +4,7 @@ export interface EnvironmentConfig {
   companyEmail: string;
   companyPhone: string;
   whatsappNumber: string;
-  socialLinks: Record<'linkedin' | 'facebook' | 'twitter' | 'github' | 'instagram' | 'tiktok' | 'youtube' | 'whatsapp', string>;
+  socialLinks: Record<'linkedin' | 'facebook' | 'twitter' | 'github' | 'instagram' | 'tiktok' | 'youtube' | 'whatsapp' | 'medium', string>;
   companyLocation: string;
   emailjsServiceId: string;
   emailjsTemplateId: string;
@@ -36,6 +36,7 @@ export const envConfig: EnvironmentConfig = {
     tiktok: socialUrl(import.meta.env.VITE_SOCIAL_TIKTOK_URL),
     youtube: socialUrl(import.meta.env.VITE_SOCIAL_YOUTUBE_URL),
     whatsapp: socialUrl(import.meta.env.VITE_SOCIAL_WHATSAPP_URL),
+    medium: socialUrl(import.meta.env.VITE_SOCIAL_MEDIUM_URL) || 'https://medium.com/@peditlab',
   },
   companyLocation: import.meta.env?.VITE_COMPANY_LOCATION || 'Tech Innovation Hub, Cyber Tower 04, Colombo, Sri Lanka',
   emailjsServiceId: import.meta.env?.VITE_EMAILJS_SERVICE_ID || '',
