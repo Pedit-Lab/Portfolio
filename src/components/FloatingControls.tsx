@@ -48,8 +48,9 @@ export function FloatingControls() {
       const panelHeight = Number.parseFloat(style.getPropertyValue('--floating-panel-height'));
       const left = isChatOpen ? Math.min(row.left, row.right - panelWidth) : row.left;
       const stackHeight = row.height + (isChatOpen ? panelHeight + CLEARANCE_PX : 0);
-      const pricingViewMoving = pricingView?.getAnimations()
-        .some(animation => animation.pending || animation.playState === 'running');
+      const pricingViewMoving = [pricingView, pricingBar].some((element) =>
+        element?.getAnimations().some(animation => animation.pending || animation.playState === 'running')
+      );
 
       const mobileFooter = window.matchMedia('(max-width: 640px)').matches ? footerColumns : null;
       const boxes = [pricingBar, footer, mobileFooter].flatMap(element => element ? [{

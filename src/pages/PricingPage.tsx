@@ -1,7 +1,21 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clock,
+  Copy,
+  ExternalLink,
+  FileText,
+  History,
+  Mail,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { Navbar } from '../components/Navbar';
 import { AnimatedBackground } from '../components/AnimatedBackground';
@@ -11,6 +25,20 @@ import { SERVICES, STUDENT_SERVICES, calcBill, formatLKR, formatDays, formatAddo
 import type { Plan } from '../data/pricing';
 import './PricingPage.css';
 import { envConfig } from '../config/env';
+import {
+  buildOrderMailtoUrl,
+  buildOrderWhatsAppUrl,
+  buildPlainOrderSummary,
+  deleteSavedOrder,
+  formatFileSize,
+  formatOrderTimestamp,
+  loadSavedOrders,
+  saveOrderRecord,
+  toSavedOrderDocuments,
+} from '../utils/orderHistory';
+import type { SavedOrderRecord } from '../utils/orderHistory';
+import gmailIcon from '../assets/social/gmail.png';
+import whatsappIcon from '../assets/social/social.png';
 
 import imgAiml from '../assets/ai.png';
 import imgIot from '../assets/iot.png';
@@ -41,6 +69,11 @@ const STEPS = [
   { n: 1, label: 'Select Service' },
   { n: 2, label: 'Plan & Add-ons' },
   { n: 3, label: 'Checkout' },
+];
+
+const SEND_CHANNELS = [
+  { id: 'email' as const, label: 'Email', icon: gmailIcon },
+  { id: 'whatsapp' as const, label: 'WhatsApp', icon: whatsappIcon },
 ];
 
 type Errors = { name?: string; email?: string; phone?: string; figmaUrl?: string };
@@ -75,15 +108,51 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [planId, setPlanId] = useState('standard');
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
-  const [projectDocument, setProjectDocument] = useState<File | null>(null);
+  const [projectDocuments, setProjectDocuments] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderRef, setOrderRef] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [mailtoUrl, setMailtoUrl] = useState('');
+  const [sendChannel, setSendChannel] = useState<'email' | 'whatsapp'>('email');
+  const [channelMenuOpen, setChannelMenuOpen] = useState(false);
+  const channelMenuRef = useRef<HTMLDivElement>(null);
+  const [savedOrders, setSavedOrders] = useState<SavedOrderRecord[]>(() => loadSavedOrders());
+  const [ordersOpen, setOrdersOpen] = useState(false);
+  const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     scrollToTop(false);
   }, [scrollToTop, step]);
+
+  useEffect(() => {
+    if (!channelMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!channelMenuRef.current?.contains(event.target as Node)) {
+        setChannelMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setChannelMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [channelMenuOpen]);
+
+  const activeChannel = SEND_CHANNELS.find((c) => c.id === sendChannel) ?? SEND_CHANNELS[0];
+
+  useEffect(() => {
+    if (!ordersOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOrdersOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [ordersOpen]);
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
   const plan: Plan | null = service ? service.plans.find((p) => p.id === planId) ?? service.plans[1] : null;
@@ -152,6 +221,46 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
     return Object.keys(e).length === 0;
   };
 
+  const getFileKey = (file: File) => `${file.name}::${file.size}::${file.lastModified}`;
+
+  const handleAddDocuments = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const incoming = Array.from(fileList);
+    setProjectDocuments((prev) => {
+      const existingKeys = new Set(prev.map(getFileKey));
+      const next = [...prev];
+      for (const file of incoming) {
+        const key = getFileKey(file);
+        if (!existingKeys.has(key)) {
+          existingKeys.add(key);
+          next.push(file);
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleRemoveDocument = (targetKey: string) => {
+    setProjectDocuments((prev) => prev.filter((file) => getFileKey(file) !== targetKey));
+  };
+
+  const handleCopyOrderSummary = async (order: SavedOrderRecord) => {
+    const summary = buildPlainOrderSummary(order);
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedOrderId(order.id);
+      window.setTimeout(() => {
+        setCopiedOrderId((current) => (current === order.id ? null : current));
+      }, 2000);
+    } catch {
+      // Clipboard API unavailable in restricted contexts.
+    }
+  };
+
+  const handleDeleteOrder = (id: string) => {
+    setSavedOrders(deleteSavedOrder(id));
+  };
+
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!service || !plan || !bill || !validate()) return;
@@ -165,58 +274,105 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
         .join('\n') || 'No add-ons selected';
 
     const ref = 'PL-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const docs = toSavedOrderDocuments(projectDocuments);
+    const docsSummary = docs.length > 0
+      ? docs.map((d) => `${d.name} (${d.sizeLabel})`).join(', ')
+      : 'Not provided';
 
-    try {
-      if (!envConfig.emailjsServiceId || !envConfig.emailjsTemplateId || !envConfig.emailjsPublicKey) {
-        throw new Error('EmailJS is not configured');
+    let emailSent = false;
+    if (envConfig.emailjsServiceId && envConfig.emailjsTemplateId && envConfig.emailjsPublicKey) {
+      try {
+        await emailjs.send(
+          envConfig.emailjsServiceId,
+          envConfig.emailjsTemplateId,
+          {
+            order_ref: ref,
+            user_name: formData.name,
+            user_email: formData.email,
+            reply_to: formData.email,
+            user_phone: formData.phone,
+            user_whatsapp: `https://wa.me/${formData.phone.replace(/[^\d]/g, '')}`,
+            to_email: envConfig.companyEmail,
+            service_name: service.name,
+            package_name: `${plan.name} (${formatLKR(plan.price)})`,
+            addons: addonLines,
+            total_price: formatLKR(bill.total),
+            duration: formatDays(bill.days),
+            message: formData.notes || (isStudentPricing ? 'University project support request' : 'Order placed from Pricing Page'),
+            figma_link: formData.figmaUrl || 'Not provided',
+            document_name: docsSummary,
+          },
+          envConfig.emailjsPublicKey
+        );
+        emailSent = true;
+      } catch (error) {
+        console.error('Email sending failed:', error);
       }
-      await emailjs.send(
-        envConfig.emailjsServiceId,
-        envConfig.emailjsTemplateId,
-        {
-          order_ref: ref,
-          user_name: formData.name,
-          user_email: formData.email,
-          reply_to: formData.email,
-          user_phone: formData.phone,
-          user_whatsapp: `https://wa.me/${formData.phone.replace(/[^\d]/g, '')}`,
-          to_email: envConfig.companyEmail,
-          service_name: service.name,
-          package_name: `${plan.name} (${formatLKR(plan.price)})`,
-          addons: addonLines,
-          total_price: formatLKR(bill.total),
-          duration: formatDays(bill.days),
-          message: formData.notes || (isStudentPricing ? 'University project support request' : 'Order placed from Pricing Page'),
-          figma_link: formData.figmaUrl || 'Not provided',
-          document_name: projectDocument?.name || 'Not provided',
-        },
-        envConfig.emailjsPublicKey
-      );
-    } catch (error) {
-      console.error('Email sending failed:', error);
     }
 
-    const msg =
-      `*${isStudentPricing ? 'New University Support Request' : 'New Order Request'}!* (${ref})\n\n` +
-      `*Client:* ${formData.name}\n` +
-      `*Email:* ${formData.email}\n` +
-      `*Phone:* ${formData.phone}\n\n` +
-      `*Service:* ${service.name}\n` +
-      `*Plan:* ${plan.name} (${formatLKR(plan.price)})\n\n` +
-      `*Add-ons:*\n${addonLines}\n\n` +
-      `*Total:* ${formatLKR(bill.total)}\n` +
-      `*Estimated Duration:* ${formatDays(bill.days)}\n\n` +
-      `*Project Brief:* ${formData.notes || 'N/A'}\n` +
-      `*Figma / Design Link:* ${formData.figmaUrl || 'N/A'}\n` +
-      `*Supporting Document:* ${projectDocument?.name || 'N/A'}${projectDocument ? '\n_(Please attach this document in the WhatsApp chat.)_' : ''}`;
+    const audience: 'student' | 'business' = isStudentPricing ? 'student' : 'business';
+    const messageInput = {
+      orderRef: ref,
+      audience,
+      serviceName: service.name,
+      planName: plan.name,
+      planPrice: plan.price,
+      lines: bill.lines,
+      total: bill.total,
+      days: bill.days,
+      clientName: formData.name.trim(),
+      clientEmail: formData.email.trim(),
+      clientPhone: formData.phone.trim(),
+      notes: formData.notes.trim(),
+      figmaUrl: formData.figmaUrl.trim(),
+      documents: docs,
+    };
 
-    const url = `https://wa.me/${envConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    const waUrl = buildOrderWhatsAppUrl(envConfig.whatsappNumber, messageInput);
+    const mailUrl = buildOrderMailtoUrl(envConfig.companyEmail, messageInput);
 
+    const deliveryChannel: SavedOrderRecord['deliveryChannel'] =
+      sendChannel === 'email'
+        ? 'Email'
+        : emailSent
+          ? 'WhatsApp + Email'
+          : 'WhatsApp';
+
+    const record: SavedOrderRecord = {
+      id: ref,
+      createdAt: new Date().toISOString(),
+      audience,
+      serviceId: service.id,
+      serviceName: service.name,
+      planId: plan.id,
+      planName: plan.name,
+      planPrice: plan.price,
+      lines: bill.lines,
+      total: bill.total,
+      days: bill.days,
+      clientName: messageInput.clientName,
+      clientEmail: messageInput.clientEmail,
+      clientPhone: messageInput.clientPhone,
+      notes: messageInput.notes,
+      figmaUrl: messageInput.figmaUrl,
+      documents: docs,
+      deliveryChannel,
+      whatsappUrl: waUrl,
+      mailtoUrl: mailUrl,
+    };
+
+    setSavedOrders(saveOrderRecord(record));
     setOrderRef(ref);
-    setWhatsappUrl(url);
+    setWhatsappUrl(waUrl);
+    setMailtoUrl(mailUrl);
     setIsSubmitting(false);
     setStep(4);
-    window.open(url, '_blank');
+
+    if (sendChannel === 'whatsapp') {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = mailUrl;
+    }
   };
 
   const startNewOrder = () => {
@@ -225,10 +381,13 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
     setPlanId('standard');
     setQtyMap({});
     setFormData({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
-    setProjectDocument(null);
+    setProjectDocuments([]);
     setErrors({});
     setOrderRef('');
     setWhatsappUrl('');
+    setMailtoUrl('');
+    setSendChannel('email');
+    setChannelMenuOpen(false);
   };
 
   // Reusable components
@@ -356,14 +515,27 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
         <div className="container-custom">
           <div className="wz-header-row">
             <div className="wz-head">
-              <Link
-                className="wz-return-link"
-                to={isStudentPricing ? '/#student-support' : '/#services'}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <ArrowLeft size={15} aria-hidden="true" />
-                Back to {isStudentPricing ? 'Student Support' : 'Services'}
-              </Link>
+              <div className="wz-top-nav">
+                <Link
+                  className="wz-return-link"
+                  to={isStudentPricing ? '/#student-support' : '/#services'}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  Back to {isStudentPricing ? 'Student Support' : 'Services'}
+                </Link>
+                <button
+                  type="button"
+                  className="wz-orders-trigger"
+                  onClick={() => setOrdersOpen(true)}
+                >
+                  <History size={14} aria-hidden="true" />
+                  <span>My Orders</span>
+                  {savedOrders.length > 0 && (
+                    <span className="wz-orders-count">{savedOrders.length}</span>
+                  )}
+                </button>
+              </div>
               <h2>{isStudentPricing ? 'University project support' : 'Service packages'}</h2>
               <p>{isStudentPricing
                 ? 'Choose the academic support you need and build a student-friendly guidance package.'
@@ -375,7 +547,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
           {/* STEP 1: SELECT SERVICE */}
           {step === 1 && (
             <div key="step1" className="wz-view">
-              <div className="wz-services">
+              <div className={`wz-services${pricingServices.length === 7 ? ' wz-services--seven' : ''}`}>
                 {pricingServices.map((s, index) => {
                   const selected = serviceId === s.id;
                   return (
@@ -413,10 +585,15 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               </div>
 
               {service && (
-                <div className="wz-bar">
-                  <div className="wz-bar-info">
-                    <small>Selected service</small>
-                    <strong style={{ fontSize: '1rem' }}>{service.name}</strong>
+                <div className="wz-bar wz-bar--step1">
+                  <div className="wz-bar-selected">
+                    <span className="wz-bar-badge" aria-hidden="true">
+                      <Check size={14} />
+                    </span>
+                    <div className="wz-bar-info">
+                      <small>Selected service</small>
+                      <strong>{service.name}</strong>
+                    </div>
                   </div>
                   <div className="wz-bar-actions">
                     <button className="btn-primary" onClick={() => setStep(2)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -574,7 +751,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               <div className="wz-checkout-layout">
                 <form id="checkout-form" onSubmit={handleSubmit} noValidate className="glass-card wz-panel">
                   <h3 className="wz-title">Your Details</h3>
-                  <p className="wz-sub">We will confirm your order through WhatsApp.</p>
+                  <p className="wz-sub">Choose whether to send your order via Email or WhatsApp.</p>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <div className="wz-field">
@@ -641,17 +818,50 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
                     <div className="wz-field">
                       <label className="wz-label" htmlFor="co-document">
-                        Supporting document <span style={{ opacity: 0.65, fontWeight: 400, marginLeft: 4 }}>(optional)</span>
+                        Supporting documents <span style={{ opacity: 0.65, fontWeight: 400, marginLeft: 4 }}>(optional)</span>
                       </label>
                       <input
                         id="co-document"
                         type="file"
+                        multiple
                         accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                         className="input-field wz-file-input"
-                        onChange={(e) => setProjectDocument(e.target.files?.[0] ?? null)}
+                        onChange={(e) => {
+                          handleAddDocuments(e.target.files);
+                          e.target.value = '';
+                        }}
                       />
+                      {projectDocuments.length > 0 && (
+                        <div className="wz-file-list" aria-live="polite">
+                          <div className="wz-file-list-head">
+                            <span>
+                              {projectDocuments.length} {projectDocuments.length === 1 ? 'document' : 'documents'} added ({formatFileSize(projectDocuments.reduce((sum, f) => sum + f.size, 0))})
+                            </span>
+                          </div>
+                          <ul>
+                            {projectDocuments.map((file) => {
+                              const key = getFileKey(file);
+                              return (
+                                <li key={key} className="wz-file-item">
+                                  <FileText size={15} aria-hidden="true" className="wz-file-item-icon" />
+                                  <span className="wz-file-item-name">{file.name}</span>
+                                  <span className="wz-file-item-size">{formatFileSize(file.size)}</span>
+                                  <button
+                                    type="button"
+                                    className="wz-file-remove"
+                                    aria-label={`Remove ${file.name}`}
+                                    onClick={() => handleRemoveDocument(key)}
+                                  >
+                                    <X size={14} aria-hidden="true" />
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
                       <span className="wz-field-hint">
-                        PDF, DOC, DOCX, or TXT. You will attach the selected file after WhatsApp opens.
+                        PDF, DOC, DOCX, or TXT. {sendChannel === 'email' ? 'Email opens' : 'WhatsApp opens'} with your full file checklist ready so you can attach these files directly before sending.
                       </span>
                     </div>
 
@@ -680,14 +890,60 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                   <small>Total ({formatDays(bill.days)})</small>
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
-                <div className="wz-bar-actions">
+                <div className="wz-bar-actions wz-bar-actions--checkout">
                   <button className="btn-secondary" type="button" onClick={() => setStep(2)} disabled={isSubmitting} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <ArrowLeft size={15} aria-hidden="true" />
                     Back
                   </button>
-                  <button className="btn-primary" type="submit" form="checkout-form" disabled={isSubmitting} style={{ padding: '12px 28px' }}>
-                    {isSubmitting ? 'Processing...' : 'Place Order'}
-                  </button>
+                  <div className="wz-checkout-submit-group">
+                    <div className="contact-channel-dropdown wz-channel-dropdown" ref={channelMenuRef}>
+                      <button
+                        type="button"
+                        id="order-send-via"
+                        className={`input-field contact-channel-trigger wz-channel-trigger${channelMenuOpen ? ' is-open' : ''}`}
+                        aria-label={`Send order via ${activeChannel.label}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={channelMenuOpen}
+                        onClick={() => setChannelMenuOpen((open) => !open)}
+                      >
+                        <img src={activeChannel.icon} alt="" width={18} height={18} className="contact-channel-icon" />
+                        <span className="contact-channel-label">{activeChannel.label}</span>
+                        <ChevronDown size={16} className="contact-channel-arrow" aria-hidden="true" />
+                      </button>
+
+                      {channelMenuOpen && (
+                        <div
+                          className="contact-channel-menu wz-channel-menu"
+                          role="listbox"
+                          aria-label="Choose send channel"
+                        >
+                          {SEND_CHANNELS.map((channel) => {
+                            const selected = channel.id === sendChannel;
+                            return (
+                              <button
+                                key={channel.id}
+                                type="button"
+                                role="option"
+                                aria-selected={selected}
+                                className={`contact-channel-option${selected ? ' is-selected' : ''}`}
+                                onClick={() => {
+                                  setSendChannel(channel.id);
+                                  setChannelMenuOpen(false);
+                                }}
+                              >
+                                <img src={channel.icon} alt="" width={18} height={18} className="contact-channel-icon" />
+                                <span>{channel.label}</span>
+                                {selected && <Check size={14} className="contact-channel-check" aria-hidden="true" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                    <button className="btn-primary wz-checkout-submit-btn" type="submit" form="checkout-form" disabled={isSubmitting} style={{ padding: '12px 24px' }}>
+                      {isSubmitting ? 'Processing...' : 'Place Order'}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -700,7 +956,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                 <div className="wz-success-icon"><Check size={28} aria-hidden="true" /></div>
                 <h3 style={{ fontSize: '1.5rem', fontWeight: 800, margin: '0 0 8px', color: colors.textPrimary }}>Order Request Sent!</h3>
                 <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: colors.textSecondary, margin: '0 0 20px' }}>
-                  Thanks, {formData.name}. We will contact you on WhatsApp shortly to confirm the details.
+                  Thanks, {formData.name}. We will contact you via {sendChannel === 'email' ? 'Email' : 'WhatsApp'} shortly to confirm the details.
                 </p>
 
                 <div style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, padding: '12px 22px', borderRadius: 14, background: 'color-mix(in srgb, var(--color-primary) 14%, transparent)', marginBottom: 24 }}>
@@ -712,9 +968,18 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                 </div>
 
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <a className="btn-primary" href={whatsappUrl} target="_blank" rel="noreferrer" style={{ padding: '12px 24px', textDecoration: 'none' }}>
-                    Open WhatsApp again
-                  </a>
+                  {sendChannel === 'email' ? (
+                    <a className="btn-primary" href={mailtoUrl} style={{ padding: '12px 24px', textDecoration: 'none' }}>
+                      Open Email again
+                    </a>
+                  ) : (
+                    <a className="btn-primary" href={whatsappUrl} target="_blank" rel="noreferrer" style={{ padding: '12px 24px', textDecoration: 'none' }}>
+                      Open WhatsApp again
+                    </a>
+                  )}
+                  <button type="button" className="btn-secondary" onClick={() => setOrdersOpen(true)} style={{ padding: '12px 24px' }}>
+                    View My Orders
+                  </button>
                   <button className="btn-secondary" onClick={startNewOrder} style={{ padding: '12px 24px' }}>
                     Start a new order
                   </button>
@@ -724,6 +989,202 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
           )}
         </div>
       </main>
+
+      {ordersOpen && (
+        <div
+          className="detail-modal-backdrop wz-orders-backdrop"
+          onClick={() => setOrdersOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="glass-modal wz-orders-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wz-orders-title"
+          >
+            <div className="wz-orders-header">
+              <div>
+                <div className="wz-orders-title-row">
+                  <h3 id="wz-orders-title">My Orders</h3>
+                  <span className="wz-orders-badge">{savedOrders.length}</span>
+                </div>
+                <p className="wz-orders-note">Orders are saved locally on this browser.</p>
+              </div>
+              <button
+                type="button"
+                className="wz-orders-close"
+                aria-label="Close My Orders"
+                onClick={() => setOrdersOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="wz-orders-body">
+              {savedOrders.length === 0 ? (
+                <div className="wz-orders-empty">
+                  <History size={28} aria-hidden="true" />
+                  <h4>No saved orders yet</h4>
+                  <p>Submitted project support requests and service orders appear here so you can review details or reopen WhatsApp anytime.</p>
+                </div>
+              ) : (
+                <div className="wz-orders-list">
+                  {savedOrders.map((order) => {
+                    const msgInput = {
+                      orderRef: order.id,
+                      audience: order.audience,
+                      serviceName: order.serviceName,
+                      planName: order.planName,
+                      planPrice: order.planPrice,
+                      lines: order.lines,
+                      total: order.total,
+                      days: order.days,
+                      clientName: order.clientName,
+                      clientEmail: order.clientEmail,
+                      clientPhone: order.clientPhone,
+                      notes: order.notes,
+                      figmaUrl: order.figmaUrl,
+                      documents: order.documents,
+                    };
+                    const waHref = order.whatsappUrl || buildOrderWhatsAppUrl(envConfig.whatsappNumber, msgInput);
+                    const mailHref = order.mailtoUrl || buildOrderMailtoUrl(envConfig.companyEmail, msgInput);
+
+                    return (
+                      <article key={order.id} className="wz-order-card">
+                        <div className="wz-order-card-top">
+                          <div className="wz-order-id-wrap">
+                            <span className="wz-order-ref">{order.id}</span>
+                            <span className="wz-order-audience">
+                              {order.audience === 'student' ? 'University Support' : 'Service Package'}
+                            </span>
+                          </div>
+                          <span className="wz-order-date">{formatOrderTimestamp(order.createdAt)}</span>
+                        </div>
+
+                        <div className="wz-order-main">
+                          <div>
+                            <h4>{order.serviceName}</h4>
+                            <p className="wz-order-plan">
+                              {order.planName} plan, {formatDays(order.days)}, {order.deliveryChannel}
+                            </p>
+                          </div>
+                          <div className="wz-order-total">{formatLKR(order.total)}</div>
+                        </div>
+
+                        <div className="wz-order-meta-grid">
+                          <div>
+                            <small>Client</small>
+                            <span>{order.clientName}</span>
+                          </div>
+                          <div>
+                            <small>Contact</small>
+                            <span>{order.clientPhone}</span>
+                          </div>
+                        </div>
+
+                        {order.lines.length > 1 && (
+                          <div className="wz-order-section">
+                            <small>Selected Add-ons</small>
+                            <ul className="wz-order-addons">
+                              {order.lines.slice(1).map((line, idx) => (
+                                <li key={idx}>
+                                  <span>{line.label}</span>
+                                  <span>{formatLKR(line.amount)}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {order.notes && (
+                          <div className="wz-order-section">
+                            <small>Project Brief</small>
+                            <p className="wz-order-notes">{order.notes}</p>
+                          </div>
+                        )}
+
+                        {order.figmaUrl && (
+                          <div className="wz-order-section">
+                            <small>Design Link</small>
+                            <a href={order.figmaUrl} target="_blank" rel="noreferrer" className="wz-order-link">
+                              {order.figmaUrl}
+                            </a>
+                          </div>
+                        )}
+
+                        <div className="wz-order-section">
+                          <small>
+                            Attached Documents ({order.documents.length})
+                          </small>
+                          {order.documents.length > 0 ? (
+                            <ul className="wz-order-docs">
+                              {order.documents.map((doc, idx) => (
+                                <li key={`${doc.name}-${idx}`}>
+                                  <FileText size={14} aria-hidden="true" />
+                                  <span className="wz-order-doc-name">{doc.name}</span>
+                                  <span className="wz-order-doc-size">{doc.sizeLabel}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="wz-order-none">No documents attached</p>
+                          )}
+                        </div>
+
+                        <div className="wz-order-actions">
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-primary wz-order-btn"
+                          >
+                            <ExternalLink size={14} aria-hidden="true" />
+                            <span>WhatsApp</span>
+                          </a>
+                          <a
+                            href={mailHref}
+                            className="btn-secondary wz-order-btn"
+                          >
+                            <Mail size={14} aria-hidden="true" />
+                            <span>Email</span>
+                          </a>
+                          <button
+                            type="button"
+                            className="btn-secondary wz-order-btn"
+                            onClick={() => handleCopyOrderSummary(order)}
+                          >
+                            {copiedOrderId === order.id ? (
+                              <>
+                                <Check size={14} aria-hidden="true" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={14} aria-hidden="true" />
+                                <span>Copy Summary</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className="wz-order-delete"
+                            aria-label={`Delete order ${order.id}`}
+                            onClick={() => handleDeleteOrder(order.id)}
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

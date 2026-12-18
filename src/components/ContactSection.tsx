@@ -510,24 +510,6 @@ export const ContactSection: React.FC = () => {
               )}
 
               <div className="contact-submit-row">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-primary contact-submit-btn"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 size={17} className="contact-submit-spinner" aria-hidden="true" />
-                      <span>Preparing...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Submit Inquiry</span>
-                      <Send size={18} aria-hidden="true" />
-                    </>
-                  )}
-                </button>
-
                 <div className="contact-channel-dropdown" ref={channelMenuRef}>
                   <button
                     type="button"
@@ -572,6 +554,24 @@ export const ContactSection: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-primary contact-submit-btn"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 size={17} className="contact-submit-spinner" aria-hidden="true" />
+                      <span>Preparing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Submit Inquiry</span>
+                      <Send size={18} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
               </div>
 
               {sentNotice && (
