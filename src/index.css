@@ -1227,9 +1227,9 @@ section[data-in-view="false"] .hero-cta-talk svg path:first-of-type{animation-pl
   --page-gutter:120px;
   --navbar-shell-inline:25px;
   --section-scroll-offset:92px;
-  --page-section-top-gap:44px;
+  --page-section-top-gap:64px;
   --page-title-to-content-gap:28px;
-  --page-section-bottom-gap:64px;
+  --page-section-bottom-gap:84px;
 }
 @media(max-width:1399px){:root{--page-gutter:88px;--navbar-shell-inline:21px;--section-scroll-offset:88px}}
 @media(max-width:1023px){:root{--page-gutter:56px}}
@@ -1253,10 +1253,10 @@ main.premium-section.pricing-page-main,
 /* Desktop (>= 1024px): Uniform spacing system benchmarked to #hero */
 @media(min-width:1024px){
   :root{
-    --page-section-height:max(calc(100svh - var(--section-scroll-offset,88px)),780px);
-    --page-section-top-gap:44px;
+    --page-section-height:max(calc(100svh - var(--section-scroll-offset,88px)),880px);
+    --page-section-top-gap:96px;
     --page-title-to-content-gap:28px;
-    --page-section-bottom-gap:64px;
+    --page-section-bottom-gap:90px;
   }
   .portfolio-main>:is(#about,#services,#student-support,#why-us,#products,#impact,#faq,#cta,#contact){
     min-height:var(--page-section-height);
@@ -1330,9 +1330,9 @@ main.premium-section.pricing-page-main,
 }
 @media(min-width:1024px) and (max-height:760px){
   :root{
-    --page-section-top-gap:36px;
+    --page-section-top-gap:84px;
     --page-title-to-content-gap:24px;
-    --page-section-bottom-gap:56px;
+    --page-section-bottom-gap:72px;
   }
   #products .projects-browser-viewport{max-height:155px}
   #products .projects-rail-list{max-height:320px}
