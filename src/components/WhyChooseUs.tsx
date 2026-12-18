@@ -276,7 +276,7 @@ export const WhyChooseUs: React.FC = () => {
             />
             <div>
               <strong>One connected delivery team</strong>
-              <span>Software · Design · Cloud · IoT · AI</span>
+              <span>Software, Design, Cloud, IoT, and AI</span>
             </div>
           </motion.div>
         </div>

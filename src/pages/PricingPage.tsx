@@ -350,7 +350,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
       
 
-      <main id="main" className="premium-section pricing-page-main" style={{ flex: 1, paddingBottom: '80px' }}>
+      <main id="main" className="premium-section pricing-page-main" style={{ flex: 1 }}>
         <div className="container-custom">
           <div className="wz-header-row">
             <div className="wz-head">

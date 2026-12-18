@@ -9,7 +9,7 @@
 @keyframes wzFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .wz-view { animation: wzFade 0.35s ease both; }
 
-.wz-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; margin-bottom: 40px; }
+.wz-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; margin-bottom: var(--page-title-to-content-gap, 28px); }
 .wz-head { text-align: left; }
 .wz-head h2 { margin: 0 0 8px; font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; color: var(--color-text-primary); }
 .wz-head p { margin: 0; font-size: 1rem; color: var(--color-text-secondary); }
@@ -347,6 +347,15 @@
 #main.pricing-page-main {
   padding-top: 112px !important;
   padding-block-start: 112px !important;
+}
+@media (min-width: 1024px) {
+  #main.pricing-page-main {
+    min-height: 100svh;
+    padding-top: calc(var(--section-scroll-offset, 88px) + var(--page-section-top-gap, 44px)) !important;
+    padding-block-start: calc(var(--section-scroll-offset, 88px) + var(--page-section-top-gap, 44px)) !important;
+    padding-bottom: var(--page-section-bottom-gap, 64px) !important;
+    padding-block-end: var(--page-section-bottom-gap, 64px) !important;
+  }
 }
 
 /* Compact desktop/laptop widths at 100% zoom. */
