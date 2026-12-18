@@ -91,9 +91,9 @@
 @media(min-width:1024px){
   .pentagon-showcase--horizontal-service{grid-template-columns:minmax(350px,420px) minmax(0,1fr);gap:clamp(20px,2.5vw,38px);align-items:stretch}
   .pentagon-showcase--horizontal-service .pentagon-stage{width:min(100%,clamp(340px,46vh,420px));align-self:center;justify-self:center}
-  .pentagon-showcase--horizontal-service .pentagon-details{display:flex;flex-direction:column;height:100%}
-  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;height:100%}
-  .pentagon-showcase--horizontal-service .service-card{flex:1 0 auto;height:100%;min-height:clamp(460px,58vh,560px)}
+  .pentagon-showcase--horizontal-service .pentagon-details{display:flex;flex-direction:column;min-height:100%;height:auto}
+  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;min-height:100%;height:auto}
+  .pentagon-showcase--horizontal-service .service-card{flex:1 0 auto;height:auto;min-height:clamp(460px,58vh,560px)}
   .pentagon-showcase--horizontal-service .service-card-body{padding:clamp(22px,2.8vh,32px) clamp(24px,2.5vw,34px)}
   .pentagon-showcase--horizontal-service .service-card-top-meta{margin-bottom:10px}
   .pentagon-showcase--horizontal-service .service-card-heading-row{margin-bottom:10px!important}

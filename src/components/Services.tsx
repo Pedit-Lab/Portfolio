@@ -1,5 +1,5 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PentagonShowcase } from './PentagonShowcase';
 import { Cloud, Globe, Cpu, Brain, ArrowUpRight, Layers, Palette } from 'lucide-react';
@@ -34,6 +34,11 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
   const { colors } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
+  const [expandedTechIds, setExpandedTechIds] = useState<Record<string, boolean>>({});
+
+  const toggleTechStack = (serviceId: string) => {
+    setExpandedTechIds((prev) => ({ ...prev, [serviceId]: !prev[serviceId] }));
+  };
 
   const servicesList: ServiceDetail[] = [
     {
@@ -402,7 +407,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
 
                 {/* Tech Stack Pills */}
                 <div className="service-card-tech" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
-                  {service.technologies.slice(0, 4).map((tech, idx) => (
+                  {(expandedTechIds[service.id] ? service.technologies : service.technologies.slice(0, 4)).map((tech, idx) => (
                     <span
                       key={idx}
                       style={{
@@ -419,16 +424,16 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                     </span>
                   ))}
                   {service.technologies.length > 4 && (
-                    <span
-                      style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 600,
-                        color: colors.primary,
-                        padding: '4px 6px',
-                      }}
+                    <button
+                      type="button"
+                      className="service-tech-toggle"
+                      aria-expanded={Boolean(expandedTechIds[service.id])}
+                      onClick={() => toggleTechStack(service.id)}
                     >
-                      +{service.technologies.length - 4} more
-                    </span>
+                      {expandedTechIds[service.id]
+                        ? 'Show less'
+                        : `+${service.technologies.length - 4} more`}
+                    </button>
                   )}
                 </div>
 
