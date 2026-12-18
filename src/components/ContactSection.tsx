@@ -1,73 +1,141 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, MapPin, Phone, Send, CheckCircle2, Clock, MessageSquare } from 'lucide-react';
+import { Mail, MapPin, Phone, Send, Clock, MessageSquare, Loader2, ChevronDown, Check } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 import { envConfig } from '../config/env';
-import emailjs from '@emailjs/browser';
+import gmailIcon from '../assets/social/gmail.png';
+import whatsappIcon from '../assets/social/social.png';
+
+const SEND_CHANNELS = [
+  { id: 'email' as const, label: 'Email', icon: gmailIcon },
+  { id: 'whatsapp' as const, label: 'WhatsApp', icon: whatsappIcon },
+];
+
+const EMPTY_FORM = {
+  name: '',
+  email: '',
+  phone: '',
+  service: '',
+  budget: '',
+  message: '',
+};
+
+type FormDataState = typeof EMPTY_FORM;
+
+function validateInquiry(data: FormDataState): string {
+  if (!data.name.trim()) return 'Please enter your full name.';
+  if (!/^\S+@\S+\.\S+$/.test(data.email.trim())) return 'Please enter a valid email address.';
+  if (!data.service) return 'Please select a service category.';
+  if (!data.budget) return 'Please select an estimated budget range.';
+  if (!data.message.trim()) return 'Please describe your project requirements.';
+  return '';
+}
 
 export const ContactSection: React.FC = () => {
   const { colors } = useTheme();
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    service: 'Custom Software Development',
-    budget: '$5,000 to $15,000',
-    message: '',
-  });
-
+  const [formData, setFormData] = useState<FormDataState>(EMPTY_FORM);
+  const [sendChannel, setSendChannel] = useState<'email' | 'whatsapp'>('email');
+  const [channelMenuOpen, setChannelMenuOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [sentNotice, setSentNotice] = useState('');
+  const [validationError, setValidationError] = useState('');
+  const submitTimerRef = useRef<number | null>(null);
+  const channelMenuRef = useRef<HTMLDivElement>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current !== null) {
+        window.clearTimeout(submitTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!channelMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!channelMenuRef.current?.contains(event.target as Node)) {
+        setChannelMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setChannelMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [channelMenuOpen]);
+
+  const activeChannel = SEND_CHANNELS.find((c) => c.id === sendChannel) ?? SEND_CHANNELS[0];
+
+  const whatsappDigits = envConfig.whatsappNumber.replace(/[^\d]/g, '');
+
+  const updateField = (field: keyof FormDataState, value: string) => {
+    const next = { ...formData, [field]: value };
+    setFormData(next);
+    if (validationError && !validateInquiry(next)) {
+      setValidationError('');
+    }
+    if (sentNotice) {
+      setSentNotice('');
+    }
+  };
+
+  const { whatsappHref, mailtoHref } = useMemo(() => {
+    const lines = [
+      'Hello PEDIT Lab,',
+      '',
+      `Name: ${formData.name.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      ...(formData.phone.trim() ? [`Phone: ${formData.phone.trim()}`] : []),
+      `Service: ${formData.service}`,
+      `Budget: ${formData.budget}`,
+      '',
+      'Project Details:',
+      formData.message.trim(),
+    ];
+    const body = lines.join('\n');
+    const subject = `Project Inquiry: ${formData.service} (${formData.name.trim()})`;
+    return {
+      whatsappHref: `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(body)}`,
+      mailtoHref: `mailto:${envConfig.companyEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    };
+  }, [formData, whatsappDigits]);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    setSubmitting(true);
-    setSubmitError('');
 
-    if (!envConfig.emailjsServiceId || !envConfig.emailjsTemplateId || !envConfig.emailjsPublicKey) {
-      setSubmitting(false);
-      setSubmitError('Email service is not configured yet. Please contact us through WhatsApp.');
+    const error = validateInquiry(formData);
+    if (error) {
+      setValidationError(error);
+      setSentNotice('');
       return;
     }
 
-    const cleanPhone = formData.phone.replace(/[^\d]/g, '');
-    const userWhatsapp = cleanPhone ? `https://wa.me/${cleanPhone}` : 'Not provided';
+    setValidationError('');
+    setSentNotice('');
+    setSubmitting(true);
 
-    try {
-      await emailjs.send(
-        envConfig.emailjsServiceId,
-        envConfig.emailjsTemplateId,
-        {
-          inquiry_type: 'Website Contact Inquiry',
-          user_name: formData.name,
-          user_email: formData.email,
-          reply_to: formData.email,
-          user_phone: formData.phone || 'Not provided',
-          user_whatsapp: userWhatsapp,
-          service_name: formData.service,
-          budget: formData.budget,
-          message: formData.message,
-          to_email: envConfig.companyEmail,
-        },
-        envConfig.emailjsPublicKey,
-      );
-
-      setSubmitted(true);
-      setFormData({
-        name: '', email: '', phone: '', service: 'Custom Software Development',
-        budget: '$5,000 to $15,000', message: '',
-      });
-    } catch (error) {
-      console.error('Contact email failed:', error);
-      setSubmitError('The message could not be sent. Please try again or contact us on WhatsApp.');
-    } finally {
-      setSubmitting(false);
+    if (sendChannel === 'whatsapp') {
+      window.open(whatsappHref, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = mailtoHref;
     }
+
+    if (submitTimerRef.current !== null) {
+      window.clearTimeout(submitTimerRef.current);
+    }
+    submitTimerRef.current = window.setTimeout(() => {
+      submitTimerRef.current = null;
+      setSubmitting(false);
+      setSentNotice(`Opened ${sendChannel === 'whatsapp' ? 'WhatsApp' : 'Email'} with your inquiry.`);
+    }, 400);
   };
 
   return (
@@ -202,7 +270,7 @@ export const ContactSection: React.FC = () => {
 
               {/* Phone Card */}
               <a
-                href={`https://wa.me/${envConfig.whatsappNumber}`}
+                href={`https://wa.me/${whatsappDigits}`}
                 target="_blank"
                 rel="noreferrer"
                 className="glass-card shared-section-card"
@@ -273,41 +341,37 @@ export const ContactSection: React.FC = () => {
               border: `1px solid ${colors.borderGlow}`,
             }}
           >
-            {submitted ? (
-              <div role="status" style={{ textAlign: 'center', padding: '40px 20px' }}>
-                <div
+            <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
+              <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '4px' }}>
+                Send Us a Project Inquiry
+              </h3>
+
+              <div>
+                <label htmlFor="contact-name"
                   style={{
-                    width: '72px',
-                    height: '72px',
-                    borderRadius: '50%',
-                    background: `color-mix(in srgb, ${colors.success} 15%, transparent)`,
-                    border: `2px solid ${colors.accentEmerald}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 20px auto',
+                    display: 'block',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    color: colors.textPrimary,
+                    marginBottom: '8px',
                   }}
                 >
-                  <CheckCircle2 size={38} color={colors.accentEmerald} />
-                </div>
-                <h3 style={{ fontSize: '1.6rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
-                  Message Received!
-                </h3>
-                <p style={{ fontSize: '0.98rem', color: colors.textSecondary, marginBottom: '28px', lineHeight: 1.6 }}>
-                  Thank you for reaching out to PEDIT Lab. An engineering team representative will inspect your request and reply to your email shortly.
-                </p>
-                <button onClick={() => setSubmitted(false)} className="btn-secondary">
-                  Send Another Inquiry
-                </button>
+                  Your Full Name *
+                </label>
+                <input
+                  type="text" autoComplete="name"
+                  required
+                  aria-invalid={Boolean(validationError && !formData.name.trim())}
+                  placeholder="e.g. Alex Morgan"
+                  className="input-field"
+                  id="contact-name" name="name" value={formData.name}
+                  onChange={(e) => updateField('name', e.target.value)}
+                />
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} aria-busy={submitting}>
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '4px' }}>
-                  Send Us a Project Inquiry
-                </h3>
 
+              <div className="form-row">
                 <div>
-                  <label htmlFor="contact-name"
+                  <label htmlFor="contact-email"
                     style={{
                       display: 'block',
                       fontSize: '0.82rem',
@@ -316,119 +380,21 @@ export const ContactSection: React.FC = () => {
                       marginBottom: '8px',
                     }}
                   >
-                    Your Full Name *
+                    Email Address *
                   </label>
                   <input
-                    type="text" autoComplete="name"
+                    type="email" autoComplete="email"
                     required
-                    placeholder="e.g. Alex Morgan"
+                    aria-invalid={Boolean(validationError && !/^\S+@\S+\.\S+$/.test(formData.email.trim()))}
+                    placeholder="alex@company.com"
                     className="input-field"
-                    id="contact-name" name="name" value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    id="contact-email" name="email" value={formData.email}
+                    onChange={(e) => updateField('email', e.target.value)}
                   />
                 </div>
 
-                <div className="form-row">
-                  <div>
-                    <label htmlFor="contact-email"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        color: colors.textPrimary,
-                        marginBottom: '8px',
-                      }}
-                    >
-                      Email Address *
-                    </label>
-                    <input
-                      type="email" autoComplete="email"
-                      required
-                      placeholder="alex@company.com"
-                      className="input-field"
-                      id="contact-email" name="email" value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-phone"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        color: colors.textPrimary,
-                        marginBottom: '8px',
-                      }}
-                    >
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel" autoComplete="tel"
-                      placeholder="+1 (555) 000-0000"
-                      className="input-field"
-                      id="contact-phone" name="phone" value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div>
-                    <label htmlFor="contact-service"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        color: colors.textPrimary,
-                        marginBottom: '8px',
-                      }}
-                    >
-                      Service Category
-                    </label>
-                    <select
-                      className="input-field"
-                      style={{ cursor: 'pointer' }}
-                      id="contact-service" name="service" value={formData.service}
-                      onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                    >
-                      <option value="Cloud Infrastructure & Backend Services">Cloud & Backend Dev</option>
-                      <option value="Custom Software Development">Software Development</option>
-                      <option value="UI/UX & Graphic Design">UI/UX & Graphic Design</option>
-                      <option value="IoT & Embedded Systems Engineering">IoT & Hardware Engineering</option>
-                      <option value="AI & Machine Learning Integration">AI & ML Models Integration</option>
-                      <option value="Product Idea Discussion">Product Idea Discussion</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-budget"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        color: colors.textPrimary,
-                        marginBottom: '8px',
-                      }}
-                    >
-                      Estimated Budget
-                    </label>
-                    <select
-                      className="input-field"
-                      style={{ cursor: 'pointer' }}
-                      id="contact-budget" name="budget" value={formData.budget}
-                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                    >
-                      <option value="Under $5,000">Under $5,000</option>
-                      <option value="$5,000 to $15,000">$5,000 to $15,000</option>
-                      <option value="$15,000 to $50,000">$15,000 to $50,000</option>
-                      <option value="$50,000+">$50,000 Enterprise</option>
-                    </select>
-                  </div>
-                </div>
-
                 <div>
-                  <label htmlFor="contact-message"
+                  <label htmlFor="contact-phone"
                     style={{
                       display: 'block',
                       fontSize: '0.82rem',
@@ -437,44 +403,183 @@ export const ContactSection: React.FC = () => {
                       marginBottom: '8px',
                     }}
                   >
-                    Project Description & Requirements *
+                    Phone Number
                   </label>
-                  <textarea
-                    rows={3}
-                    required
-                    placeholder="Tell us about your software requirements, design needs, cloud goals, IoT use case, or AI workflow..."
+                  <input
+                    type="tel" autoComplete="tel"
+                    placeholder="+1 (555) 000-0000"
                     className="input-field"
-                    style={{ resize: 'vertical' }}
-                    id="contact-message" name="message" value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    id="contact-phone" name="phone" value={formData.phone}
+                    onChange={(e) => updateField('phone', e.target.value)}
                   />
                 </div>
+              </div>
 
+              <div className="form-row">
+                <div>
+                  <label htmlFor="contact-service"
+                    style={{
+                      display: 'block',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      color: colors.textPrimary,
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Service Category *
+                  </label>
+                  <select
+                    required
+                    aria-invalid={Boolean(validationError && !formData.service)}
+                    className="input-field"
+                    style={{ cursor: 'pointer', color: formData.service ? colors.textPrimary : colors.textMuted }}
+                    id="contact-service" name="service" value={formData.service}
+                    onChange={(e) => updateField('service', e.target.value)}
+                  >
+                    <option value="" disabled style={{ color: colors.textMuted, background: colors.bgSecondary }}>
+                      Select a service
+                    </option>
+                    <option value="Cloud Infrastructure & Backend Services" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>Cloud & Backend Dev</option>
+                    <option value="Custom Software Development" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>Software Development</option>
+                    <option value="UI/UX & Graphic Design" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>UI/UX & Graphic Design</option>
+                    <option value="IoT & Embedded Systems Engineering" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>IoT & Hardware Engineering</option>
+                    <option value="AI & Machine Learning Integration" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>AI & ML Models Integration</option>
+                    <option value="Product Idea Discussion" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>Product Idea Discussion</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="contact-budget"
+                    style={{
+                      display: 'block',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      color: colors.textPrimary,
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Estimated Budget *
+                  </label>
+                  <select
+                    required
+                    aria-invalid={Boolean(validationError && !formData.budget)}
+                    className="input-field"
+                    style={{ cursor: 'pointer', color: formData.budget ? colors.textPrimary : colors.textMuted }}
+                    id="contact-budget" name="budget" value={formData.budget}
+                    onChange={(e) => updateField('budget', e.target.value)}
+                  >
+                    <option value="" disabled style={{ color: colors.textMuted, background: colors.bgSecondary }}>
+                      Select budget range
+                    </option>
+                    <option value="Under $5,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>Under $5,000</option>
+                    <option value="$5,000 to $15,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>$5,000 to $15,000</option>
+                    <option value="$15,000 to $50,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>$15,000 to $50,000</option>
+                    <option value="$50,000+" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>$50,000 Enterprise</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-message"
+                  style={{
+                    display: 'block',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    color: colors.textPrimary,
+                    marginBottom: '8px',
+                  }}
+                >
+                  Project Description & Requirements *
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  aria-invalid={Boolean(validationError && !formData.message.trim())}
+                  placeholder="Tell us about your software requirements, design needs, cloud goals, IoT use case, or AI workflow..."
+                  className="input-field"
+                  style={{ resize: 'vertical' }}
+                  id="contact-message" name="message" value={formData.message}
+                  onChange={(e) => updateField('message', e.target.value)}
+                />
+              </div>
+
+              {validationError && (
+                <p role="alert" className="contact-validation-msg">
+                  {validationError}
+                </p>
+              )}
+
+              <div className="contact-submit-row">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-primary"
-                  style={{ width: '100%', justifyContent: 'center', marginTop: '8px' }}
+                  className="btn-primary contact-submit-btn"
                 >
                   {submitting ? (
-                    <span>Sending your inquiry...</span>
+                    <>
+                      <Loader2 size={17} className="contact-submit-spinner" aria-hidden="true" />
+                      <span>Preparing...</span>
+                    </>
                   ) : (
                     <>
                       <span>Submit Inquiry</span>
-                      <Send size={18} />
+                      <Send size={18} aria-hidden="true" />
                     </>
                   )}
                 </button>
-                {submitError && (
-                  <p role="alert" style={{ margin: 0, color: colors.danger, fontSize: '0.8rem', lineHeight: 1.55 }}>
-                    {submitError}{' '}
-                    <a href={`https://wa.me/${envConfig.whatsappNumber}`} target="_blank" rel="noreferrer" style={{ color: colors.primary, fontWeight: 700 }}>
-                      Open WhatsApp
-                    </a>
-                  </p>
-                )}
-              </form>
-            )}
+
+                <div className="contact-channel-dropdown" ref={channelMenuRef}>
+                  <button
+                    type="button"
+                    id="contact-send-via"
+                    className={`input-field contact-channel-trigger${channelMenuOpen ? ' is-open' : ''}`}
+                    aria-label={`Send inquiry via ${activeChannel.label}`}
+                    aria-haspopup="listbox"
+                    aria-expanded={channelMenuOpen}
+                    onClick={() => setChannelMenuOpen((open) => !open)}
+                  >
+                    <img src={activeChannel.icon} alt="" width={18} height={18} className="contact-channel-icon" />
+                    <span className="contact-channel-label">{activeChannel.label}</span>
+                    <ChevronDown size={16} className="contact-channel-arrow" aria-hidden="true" />
+                  </button>
+
+                  {channelMenuOpen && (
+                    <div
+                      className="contact-channel-menu"
+                      role="listbox"
+                      aria-label="Choose send channel"
+                    >
+                      {SEND_CHANNELS.map((channel) => {
+                        const selected = channel.id === sendChannel;
+                        return (
+                          <button
+                            key={channel.id}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            className={`contact-channel-option${selected ? ' is-selected' : ''}`}
+                            onClick={() => {
+                              setSendChannel(channel.id);
+                              setChannelMenuOpen(false);
+                            }}
+                          >
+                            <img src={channel.icon} alt="" width={18} height={18} className="contact-channel-icon" />
+                            <span>{channel.label}</span>
+                            {selected && <Check size={14} className="contact-channel-check" aria-hidden="true" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {sentNotice && (
+                <p role="status" className="contact-send-notice">
+                  {sentNotice}
+                </p>
+              )}
+            </form>
           </div>
         </div>
       </div>
