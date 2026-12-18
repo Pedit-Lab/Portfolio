@@ -9,7 +9,7 @@ export interface OverlayRun {
 export interface QuickNavigationContextValue {
   navigateToSection: (sectionId: string) => void;
   scrollToSection: (sectionId: string) => void;
-  scrollToTop: () => void;
+  scrollToTop: (showOverlay?: boolean) => void;
   startPendingNavigation: () => boolean;
   overlayRun: OverlayRun | null;
 }

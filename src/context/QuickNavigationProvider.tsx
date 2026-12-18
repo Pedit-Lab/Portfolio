@@ -3,9 +3,9 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { QuickNavigationContext } from './QuickNavigationContext';
 
-const MIN_NAVIGATION_DURATION = 0.48;
-const MAX_NAVIGATION_DURATION = 1.4;
-const NAVIGATION_EASE = [0.45, 0, 0.25, 1] as const;
+const MIN_NAVIGATION_DURATION = 0.9;
+const MAX_NAVIGATION_DURATION = 1.65;
+const NAVIGATION_EASE = [0.65, 0, 0.35, 1] as const;
 
 export function QuickNavigationProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -88,14 +88,11 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     const getDestination = () => {
       if (!target) return 0;
 
-      const root = document.documentElement;
-      const sectionOffset = Number.parseFloat(
-        window.getComputedStyle(root).getPropertyValue('--section-scroll-offset')
-      );
       const header = document.querySelector<HTMLElement>('.premium-header');
-      const headerOffset = Number.isFinite(sectionOffset)
-        ? sectionOffset
-        : header ? header.offsetTop + header.offsetHeight : 0;
+      const headerTop = header ? Number.parseFloat(window.getComputedStyle(header).top) : 0;
+      const headerOffset = Number.isFinite(headerTop)
+        ? Math.ceil(headerTop)
+        : header ? header.offsetTop : 0;
       const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       return Math.max(0, Math.min(targetTop, maxScroll));
@@ -117,10 +114,10 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
 
     const duration = Math.min(
       MAX_NAVIGATION_DURATION,
-      MIN_NAVIGATION_DURATION + Math.sqrt(Math.abs(distance)) / 80,
+      MIN_NAVIGATION_DURATION + Math.sqrt(Math.abs(distance)) / 110,
     );
 
-    if (showOverlay && sectionId && Math.abs(distance) > 16) {
+    if (showOverlay && Math.abs(distance) > 16) {
       setOverlayRun({
         id: ++nextOverlayIdRef.current,
         direction: distance > 0 ? 'down' : 'up',
@@ -193,12 +190,12 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     scheduleStart(sectionId, false, false);
   }, [cancelScheduledStart, listenForUserInput, scheduleStart, stopAnimation]);
 
-  const scrollToTop = useCallback(() => {
+  const scrollToTop = useCallback((showOverlay = true) => {
     stopAnimation();
     cancelScheduledStart();
     pendingTargetRef.current = null;
     listenForUserInput();
-    startAnimation(null, false);
+    startAnimation(null, showOverlay);
   }, [cancelScheduledStart, listenForUserInput, startAnimation, stopAnimation]);
 
   const startPendingNavigation = useCallback(() => {

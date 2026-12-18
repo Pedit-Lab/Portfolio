@@ -2,6 +2,7 @@ import { AnimatedBackground } from './AnimatedBackground';
 import React from 'react';
 import { Mail, MapPin } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import { envConfig } from '../config/env';
 import linkedinImg from '../assets/social/linkedin.png';
 import githubImg from '../assets/social/github.png';
@@ -21,6 +22,20 @@ const socialLinks = [
 
 export const Footer: React.FC = () => {
   const { colors } = useTheme();
+  const { navigateToSection } = useQuickNavigation();
+
+  const handleSectionClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (
+      event.button !== 0
+      || event.metaKey
+      || event.ctrlKey
+      || event.shiftKey
+      || event.altKey
+    ) return;
+
+    event.preventDefault();
+    navigateToSection(href.slice(href.indexOf('#') + 1));
+  };
 
   return (
     <footer className="premium-footer"
@@ -105,11 +120,12 @@ export const Footer: React.FC = () => {
               Navigation
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {[['Home', '#hero'], ['About Us', '#about'], ['Services', '#services'], ['Why Us', '#why-us'], ['Product Ideas', '#products'], ['Impact & Stats', '#impact'], ['Contact Us', '#contact']].map(([item, href]) => {
+              {[['Home', '/#hero'], ['About Us', '/#about'], ['Services', '/#services'], ['Why Us', '/#why-us'], ['Product Ideas', '/#products'], ['Impact & Stats', '/#impact'], ['Contact Us', '/#contact']].map(([item, href]) => {
                 return (
                   <li key={item}>
                     <a
                       href={href}
+                      onClick={(event) => handleSectionClick(event, href)}
                       style={{
                         color: colors.textSecondary,
                         fontSize: '0.9rem',

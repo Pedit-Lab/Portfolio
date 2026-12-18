@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
-import { QuickNavigationOverlay } from '../components/QuickNavigationOverlay';
 import { Hero } from '../components/Hero';
 import { AboutUs } from '../components/AboutUs';
 import { Services } from '../components/Services';
@@ -132,7 +131,6 @@ export default function PortfolioPage() {
     <a className="skip-link" href="#main">Skip to content</a>
     <ParticleTransition ref={particleRef} />
     <Navbar activeSection={activeSection} />
-    <QuickNavigationOverlay />
     <main id="main" className="portfolio-main">
       <Hero onOpenQuote={goToContact} />
       <AboutUs />

@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { QuickNavigationProvider } from './context/QuickNavigationProvider';
+import { QuickNavigationOverlay } from './components/QuickNavigationOverlay';
 import { FloatingControls } from './components/FloatingControls';
 import { SplashScreen } from './components/SplashScreen';
 
@@ -36,6 +37,7 @@ export default function App() {
                 <Route path="/pricing" element={<PricingPage />} />
               </Routes>
             </div>
+            <QuickNavigationOverlay />
             <FloatingControls />
           </Suspense>
         )}

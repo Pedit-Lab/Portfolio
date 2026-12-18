@@ -131,7 +131,7 @@ export function FloatingControls() {
         aria-label="Scroll to top of page"
         aria-hidden={!showTop}
         disabled={!showTop}
-        onClick={scrollToTop}
+        onClick={() => scrollToTop()}
       >
         <ArrowUp size={22} aria-hidden="true" />
       </button>

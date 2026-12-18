@@ -81,7 +81,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
-    scrollToTop();
+    scrollToTop(false);
   }, [scrollToTop, step]);
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
