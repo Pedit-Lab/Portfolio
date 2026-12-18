@@ -42,8 +42,8 @@ export const Footer: React.FC = () => {
       style={{
         background: colors.bgSecondary,
         borderTop: `1px solid ${colors.borderColor}`,
-        paddingTop: '70px',
-        paddingBottom: '30px',
+        paddingTop: '44px',
+        paddingBottom: '20px',
         position: 'relative',
       }}
     >
@@ -53,13 +53,13 @@ export const Footer: React.FC = () => {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: '40px',
-            marginBottom: '60px',
+            gap: '28px',
+            marginBottom: '28px',
           }}
         >
           {/* Column 1: Company Logo & Overview */}
           <div className="footer-brand">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
               <img
                 src="/visuals/pedit-logo.webp"
                 decoding="async"
@@ -68,24 +68,24 @@ export const Footer: React.FC = () => {
                 height={192}
                 alt="PEDIT Lab Logo"
                 style={{
-                  width: '42px',
-                  height: '42px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '10px',
                   objectFit: 'cover',
                   border: `2px solid ${colors.primary}`,
                 }}
               />
-              <span style={{ fontWeight: 800, fontSize: '1.4rem', color: colors.textPrimary }}>
+              <span style={{ fontWeight: 800, fontSize: '1.25rem', color: colors.textPrimary }}>
                 PEDIT<span style={{ color: colors.primary }}> LAB</span>
               </span>
             </div>
 
-            <p style={{ fontSize: '0.9rem', color: colors.textSecondary, lineHeight: 1.6, marginBottom: '20px' }}>
+            <p style={{ fontSize: '0.86rem', color: colors.textSecondary, lineHeight: 1.55, marginBottom: '14px' }}>
               Clear, reliable digital products for growing businesses.
             </p>
 
             {socialLinks.length > 0 && (
-              <div className="footer-social-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+              <div className="footer-social-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                 {socialLinks.map(({ name, href, icon }) => (
                   <a
                     key={name}
@@ -94,9 +94,9 @@ export const Footer: React.FC = () => {
                     rel="noopener noreferrer"
                     aria-label={name}
                     style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '9px',
                       background: colors.bgTertiary,
                       border: `1px solid ${colors.borderColor}`,
                       display: 'flex',
@@ -116,10 +116,10 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Quick Links */}
           <div className="footer-navigation">
-            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '20px' }}>
+            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Navigation
             </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {[['Home', '/#hero'], ['About Us', '/#about'], ['Services', '/#services'], ['Why Us', '/#why-us'], ['Product Ideas', '/#products'], ['Impact & Stats', '/#impact'], ['Contact Us', '/#contact']].map(([item, href]) => {
                 return (
                   <li key={item}>
@@ -143,10 +143,10 @@ export const Footer: React.FC = () => {
 
           {/* Column 3: Engineering Services */}
           <div className="footer-services">
-            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '20px' }}>
+            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Services Stack
             </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <li style={{ color: colors.textSecondary, fontSize: '0.9rem' }}>Custom Software & Web Applications</li>
               <li style={{ color: colors.textSecondary, fontSize: '0.9rem' }}>UI/UX & Graphic Design</li>
               <li style={{ color: colors.textSecondary, fontSize: '0.9rem' }}>Cloud Infrastructure & Backend Services</li>
@@ -157,10 +157,10 @@ export const Footer: React.FC = () => {
 
           {/* Column 4: Contact Info */}
           <div className="footer-headquarters">
-            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '20px' }}>
+            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Headquarters
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                 <Mail size={18} color={colors.primary} style={{ marginTop: '3px' }} />
                 <div>
@@ -190,13 +190,13 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar & Copyright */}
         <div className="footer-bottom"
           style={{
-            paddingTop: '24px',
+            paddingTop: '16px',
             borderTop: `1px solid ${colors.borderColor}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '16px',
+            gap: '12px',
           }}
         >
           <p style={{ fontSize: '0.85rem', color: colors.textMuted, margin: 0 }}>
