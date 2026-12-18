@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Mail, BriefcaseBusiness, GraduationCap, Pause, Play } from 'lucide-react';
+import { AnimatedBackground } from './AnimatedBackground';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const copy = {
@@ -33,6 +34,7 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
   }
   return (
     <section id="cta" className="premium-section cta-section">
+      <AnimatedBackground />
       <div className="container-custom">
         <div className="project-card shared-section-card" data-user-paused={artPaused}>
           <div ref={headerRef} className="project-content section-header-parallax">

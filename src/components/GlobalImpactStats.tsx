@@ -53,7 +53,7 @@ export const GlobalImpactStats: React.FC = () => {
         position: 'relative',
       }}
     >
-      <AnimatedBackground pauseControl />
+      <AnimatedBackground />
       <div className="container-custom">
         <div ref={headerRef} className="section-intro section-intro-centered section-header-parallax">
           <div

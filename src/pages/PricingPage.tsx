@@ -4,6 +4,7 @@ import emailjs from '@emailjs/browser';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { Navbar } from '../components/Navbar';
+import { AnimatedBackground } from '../components/AnimatedBackground';
 import { Footer } from '../components/Footer';
 import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import { SERVICES, STUDENT_SERVICES, calcBill, formatLKR, formatDays, formatAddonDays, getIncludedQty, CATEGORIES, STUDENT_CATEGORIES } from '../data/pricing';
@@ -351,6 +352,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
       
 
       <main id="main" className="premium-section pricing-page-main" style={{ flex: 1 }}>
+        <AnimatedBackground />
         <div className="container-custom">
           <div className="wz-header-row">
             <div className="wz-head">

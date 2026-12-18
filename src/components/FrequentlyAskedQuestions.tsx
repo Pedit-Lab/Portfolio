@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CircleHelp } from 'lucide-react';
+import { AnimatedBackground } from './AnimatedBackground';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
@@ -46,6 +47,7 @@ export function FrequentlyAskedQuestions() {
 
   return (
     <section id="faq" className="premium-section faq-section" style={{ background: colors.bgPrimary }}>
+      <AnimatedBackground />
       <div className="container-custom">
         <div className="faq-layout">
           <header ref={headerRef} className="section-intro section-intro-centered faq-intro section-header-parallax">

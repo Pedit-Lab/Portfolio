@@ -33,6 +33,8 @@ export function AnimatedBackground({ pauseControl = false }: { pauseControl?: bo
     <>
       <div ref={backgroundRef} className="hero-background animated-background" aria-hidden="true">
         <div className="hero-aurora" />
+        <div className="hero-aurora-secondary" />
+        <div className="hero-light-sheen" />
       </div>
       {pauseControl && (
         <button
