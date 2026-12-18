@@ -74,7 +74,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       ],
       specifications: [
         { label: 'Uptime SLA', value: '99.99% Guaranteed' },
-        { label: 'Edge Latency', value: '< 45ms Worldwide' },
+        { label: 'Edge Latency', value: 'Under 45ms Worldwide' },
         { label: 'Security', value: 'TLS 1.3 & AES-256' },
         { label: 'Deployment', value: 'Multi-Region Cloud' },
       ],
@@ -152,7 +152,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       ],
       keyFeatures: [
         'Custom PCB schematic design, rapid prototyping, and component sourcing',
-        'Ultra-low power deep-sleep modes (<15µA) for battery-powered field sensors',
+        'Ultra-low power deep-sleep modes (under 15µA) for battery-powered field sensors',
         'Bidirectional cloud communication with remote relay and switch actuation',
         'Secure Over-The-Air (OTA) firmware updating with cryptographic verification',
         'Real-time telemetry ingestion pipelines and instant threshold alert triggers',
@@ -167,7 +167,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       specifications: [
         { label: 'Processing', value: 'Dual-Core ESP32 / STM32' },
         { label: 'Connectivity', value: 'Wi-Fi / BLE / LoRaWAN' },
-        { label: 'Sleep Current', value: '< 15µA Ultra-Low Power' },
+        { label: 'Sleep Current', value: 'Under 15µA Ultra-Low Power' },
         { label: 'Reliability', value: 'Hardware Watchdog' },
       ],
       image: '/visuals/service-iot-photo.webp',
@@ -211,7 +211,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         'Model evaluation benchmark reports and inference cost optimization plan',
       ],
       specifications: [
-        { label: 'Response Time', value: '< 1.2s First-Token' },
+        { label: 'Response Time', value: 'Under 1.2s First-Token' },
         { label: 'Data Privacy', value: 'Zero-Retention / VPC' },
         { label: 'Accuracy', value: 'Evaluated Benchmarks' },
         { label: 'Vector Index', value: 'Sub-10ms Hybrid Search' },

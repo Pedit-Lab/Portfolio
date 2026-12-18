@@ -387,7 +387,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
                       <div className="projects-rail-item-text">
                         <div className="projects-rail-item-title">
                           <strong>{shortTitle}</strong>
-                          <span>· {SHORT_CATEGORY_LABEL[prod.category]}</span>
+                          <span>{SHORT_CATEGORY_LABEL[prod.category]}</span>
                         </div>
                         <p>{prod.tagline}</p>
                       </div>
@@ -452,7 +452,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
                         <span />
                       </div>
                       <div className="projects-browser-pill">
-                        Concept · {activeProduct.category}
+                        Concept: {activeProduct.category}
                       </div>
                       <span className="projects-browser-spacer" aria-hidden="true" />
                     </div>

@@ -76,7 +76,7 @@ export const PackageBuilderModal = ({
     // 2. Format & Send via WhatsApp
     const whatsappNumber = "9477XXXXXXX"; // Oyage WhatsApp number eka (country code ekka, + nathiwa)
     
-    const whatsappMessage = `*New Order Request!* 🚀\n\n*Client Name:* ${formData.name}\n*Email:* ${formData.email}\n*Package:* ${selectedPackage.name} ($${selectedPackage.price})\n\n*Add-ons:*\n${activeAddonsList || 'None'}\n\n*Total Price:* $${totalPrice}\n\n*Message:* ${formData.message}`;
+    const whatsappMessage = `*New Order Request!*\n\n*Client Name:* ${formData.name}\n*Email:* ${formData.email}\n*Package:* ${selectedPackage.name} ($${selectedPackage.price})\n\n*Add-ons:*\n${activeAddonsList || 'None'}\n\n*Total Price:* $${totalPrice}\n\n*Message:* ${formData.message}`;
 
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
     

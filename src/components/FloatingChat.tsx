@@ -19,9 +19,10 @@ const formatMessage = (text: string) => {
   const html = escapeHtml(text)
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/^\s*[*-]\s+(.*)$/gm, '<div class="chat-bullet-line">• $1</div>')
+    .replace(/^\s*[*-]\s+(.*)$/gm, '<div class="chat-bullet-line"><span class="chat-bullet-dot" aria-hidden="true"></span><span>$1</span></div>')
     .replace(/\n/g, '<br />')
-    .replace(/<div class="chat-bullet-line">/g, '<div class="chat-bullet-line" style="margin: 3px 0; padding-left: 4px;">')
+    .replace(/<div class="chat-bullet-line">/g, '<div class="chat-bullet-line" style="display: flex; align-items: baseline; gap: 8px; margin: 3px 0; padding-left: 4px;">')
+    .replace(/<span class="chat-bullet-dot" aria-hidden="true"><\/span>/g, '<span class="chat-bullet-dot" aria-hidden="true" style="width: 5px; height: 5px; border-radius: 9999px; background: currentColor; opacity: 0.7; flex-shrink: 0; align-self: center;"></span>')
     .replace(/<br \/><div/g, '<div');
   return { __html: html };
 };

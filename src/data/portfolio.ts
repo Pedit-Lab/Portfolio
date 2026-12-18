@@ -50,14 +50,14 @@ export const capabilities: Capability[] = [
 
 // Retained portfolio data for the client-location and testimonial sections.
 export const countriesList = [
-  { name: 'United States', code: 'USA', flag: '🇺🇸', clients: 14, region: 'North America' },
-  { name: 'Germany', code: 'DEU', flag: '🇩🇪', clients: 8, region: 'Europe' },
-  { name: 'Japan', code: 'JPN', flag: '🇯🇵', clients: 6, region: 'Asia-Pacific' },
-  { name: 'Sri Lanka', code: 'LKA', flag: '🇱🇰', clients: 12, region: 'South Asia (HQ)' },
-  { name: 'United Kingdom', code: 'GBR', flag: '🇬🇧', clients: 5, region: 'Europe' },
-  { name: 'Australia', code: 'AUS', flag: '🇦🇺', clients: 4, region: 'Oceania' },
-  { name: 'Singapore', code: 'SGP', flag: '🇸🇬', clients: 7, region: 'SE Asia' },
-  { name: 'United Arab Emirates', code: 'ARE', flag: '🇦🇪', clients: 5, region: 'Middle East' },
+  { name: 'United States', code: 'USA', flag: 'US', clients: 14, region: 'North America' },
+  { name: 'Germany', code: 'DEU', flag: 'DE', clients: 8, region: 'Europe' },
+  { name: 'Japan', code: 'JPN', flag: 'JP', clients: 6, region: 'Asia-Pacific' },
+  { name: 'Sri Lanka', code: 'LKA', flag: 'LK', clients: 12, region: 'South Asia (HQ)' },
+  { name: 'United Kingdom', code: 'GBR', flag: 'GB', clients: 5, region: 'Europe' },
+  { name: 'Australia', code: 'AUS', flag: 'AU', clients: 4, region: 'Oceania' },
+  { name: 'Singapore', code: 'SGP', flag: 'SG', clients: 7, region: 'SE Asia' },
+  { name: 'United Arab Emirates', code: 'ARE', flag: 'AE', clients: 5, region: 'Middle East' },
 ];
 
 export const testimonials = [

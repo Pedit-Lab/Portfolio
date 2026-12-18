@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -245,7 +246,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               disabled={!clickable}
               aria-current={active ? 'step' : undefined}
             >
-              <span className="wz-step-circle">{done ? '✓' : s.n}</span>
+              <span className="wz-step-circle">{done ? <Check size={14} aria-hidden="true" /> : s.n}</span>
               <span className="wz-step-label">{s.label}</span>
             </button>
             {i < STEPS.length - 1 && <span className={`wz-step-line ${step > s.n ? 'done' : ''}`} />}
@@ -283,7 +284,10 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
         <div className="wz-sum-total">
           <div className="wz-sum-row" style={{ marginBottom: 6 }}>
             <span>Estimated delivery</span>
-            <span style={{ fontWeight: 600 }}>⏱ {formatDays(bill.days)}</span>
+            <span style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Clock size={14} aria-hidden="true" />
+              {formatDays(bill.days)}
+            </span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontSize: '1rem', fontWeight: 700, color: colors.textPrimary }}>Total</span>
@@ -353,8 +357,10 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               <Link
                 className="wz-return-link"
                 to={isStudentPricing ? '/#student-support' : '/#services'}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
               >
-                ← Back to {isStudentPricing ? 'Student Support' : 'Services'}
+                <ArrowLeft size={15} aria-hidden="true" />
+                Back to {isStudentPricing ? 'Student Support' : 'Services'}
               </Link>
               <h2>{isStudentPricing ? 'University project support' : 'Service packages'}</h2>
               <p>{isStudentPricing
@@ -378,7 +384,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       onClick={() => handleSelectService(s.id)}
                       aria-pressed={selected}
                     >
-                      {selected && <span className="wz-check">✓</span>}
+                      {selected && <span className="wz-check"><Check size={14} aria-hidden="true" /></span>}
                       <img
                         className="wz-service-image"
                         src={SERVICE_IMAGES[s.id]}
@@ -411,8 +417,9 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                     <strong style={{ fontSize: '1rem' }}>{service.name}</strong>
                   </div>
                   <div className="wz-bar-actions">
-                    <button className="btn-primary" onClick={() => setStep(2)} style={{ padding: '12px 28px' }}>
-                      Continue →
+                    <button className="btn-primary" onClick={() => setStep(2)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      Continue
+                      <ArrowRight size={15} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -438,7 +445,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       alignItems: 'flex-start',
                       gap: '10px'
                     }}>
-                      <span style={{ fontSize: '1.1rem' }}>🚨</span>
+                      <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
                       <div>
                         <strong>Hardware Note:</strong> Pricing does not include hardware costs (ESP32, sensors, motors, etc.). Required hardware must be supplied by the client or billed separately.
                       </div>
@@ -461,7 +468,10 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                           <div className="wz-pkg-price" style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-1px', color: colors.textPrimary, marginBottom: '12px' }}>
                             {formatLKR(p.price)}
                           </div>
-                          <span className="wz-chip">⏱ {formatDays(p.days)}</span>
+                          <span className="wz-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <Clock size={14} aria-hidden="true" />
+                            {formatDays(p.days)}
+                          </span>
 
                           <ul className="wz-features">
                             {p.features.map((f, i) => (
@@ -502,7 +512,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                             <div style={{ minWidth: 0 }}>
                               <div className="wz-addon-name">{addon.name}</div>
                               <div className="wz-addon-meta">
-                                {formatLKR(addon.price)} / {addon.unit} · {formatAddonDays(addon.days)}
+                                {formatLKR(addon.price)} per {addon.unit}, {formatAddonDays(addon.days)}
                               </div>
                             </div>
                             <div className="wz-qty">
@@ -538,16 +548,18 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               <div className="wz-bar">
                 <div className="wz-bar-info">
                   <small>
-                    {service.name} · {plan.name} · ⏱ {formatDays(bill.days)}
+                    {service.name}, {plan.name}, {formatDays(bill.days)}
                   </small>
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
                 <div className="wz-bar-actions">
-                  <button className="btn-secondary" onClick={() => setStep(1)} style={{ padding: '12px 22px' }}>
-                    ← Back
+                  <button className="btn-secondary" onClick={() => setStep(1)} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <ArrowLeft size={15} aria-hidden="true" />
+                    Back
                   </button>
-                  <button className="btn-primary" onClick={() => setStep(3)} style={{ padding: '12px 28px' }}>
-                    Continue →
+                  <button className="btn-primary" onClick={() => setStep(3)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    Continue
+                    <ArrowRight size={15} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -663,12 +675,13 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
               <div className="wz-bar">
                 <div className="wz-bar-info">
-                  <small>Total · ⏱ {formatDays(bill.days)}</small>
+                  <small>Total ({formatDays(bill.days)})</small>
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
                 <div className="wz-bar-actions">
-                  <button className="btn-secondary" type="button" onClick={() => setStep(2)} disabled={isSubmitting} style={{ padding: '12px 22px' }}>
-                    ← Back
+                  <button className="btn-secondary" type="button" onClick={() => setStep(2)} disabled={isSubmitting} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <ArrowLeft size={15} aria-hidden="true" />
+                    Back
                   </button>
                   <button className="btn-primary" type="submit" form="checkout-form" disabled={isSubmitting} style={{ padding: '12px 28px' }}>
                     {isSubmitting ? 'Processing...' : 'Place Order'}
@@ -682,7 +695,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
           {step === 4 && service && plan && bill && (
             <div key="step4" className="wz-view">
               <div className="glass-card wz-success">
-                <div className="wz-success-icon">✓</div>
+                <div className="wz-success-icon"><Check size={28} aria-hidden="true" /></div>
                 <h3 style={{ fontSize: '1.5rem', fontWeight: 800, margin: '0 0 8px', color: colors.textPrimary }}>Order Request Sent!</h3>
                 <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: colors.textSecondary, margin: '0 0 20px' }}>
                   Thanks, {formData.name}. We will contact you on WhatsApp shortly to confirm the details.
@@ -692,7 +705,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                   <small style={{ color: colors.textSecondary }}>Order reference</small>
                   <strong style={{ fontSize: '1.2rem', letterSpacing: 1, color: colors.textPrimary }}>{orderRef}</strong>
                   <small style={{ color: colors.textSecondary }}>
-                    {service.name} · {plan.name} · {formatDays(bill.days)} · {formatLKR(bill.total)}
+                    {service.name}, {plan.name}, {formatDays(bill.days)}, {formatLKR(bill.total)}
                   </small>
                 </div>
 

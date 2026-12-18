@@ -40,7 +40,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
           <div className="detail-modal-heading">
             <div className={`detail-modal-icon concept-title-icon concept-icon-${product.id}`}>{product.icon}</div>
             <div>
-              <span>{product.category} · CONCEPT</span>
+              <span>{product.category}, Concept</span>
               <h3 id="product-detail-title">{product.name}</h3>
             </div>
           </div>

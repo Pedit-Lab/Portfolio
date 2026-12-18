@@ -68,7 +68,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ service,
           <div className="detail-modal-heading">
             <div className={`detail-modal-icon service-icon-motion service-icon-${service.id}`}>{service.icon}</div>
             <div>
-              <span>{service.category} · SERVICE</span>
+              <span>{service.category}, Service</span>
               <h3 id="service-detail-title">{service.title}</h3>
             </div>
           </div>
