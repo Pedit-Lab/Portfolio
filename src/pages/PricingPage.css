@@ -24,8 +24,8 @@
 
 .wz-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; margin-bottom: var(--page-title-to-content-gap, 28px); }
 .wz-head { text-align: left; }
-.wz-head h2 { margin: 0 0 8px; font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; color: var(--color-text-primary); }
-.wz-head p { margin: 0; font-size: 1rem; color: var(--color-text-secondary); }
+.wz-head h2 { margin: 0 0 8px; font-size: var(--section-heading-size); font-weight: 800; letter-spacing: -1px; color: var(--section-heading-color); }
+.wz-head p { margin: 0; font-size: var(--section-description-size); color: var(--section-description-color); }
 
 /* Stepper */
 .wz-stepper { display: flex; align-items: center; gap: 12px; margin: 0; flex-shrink: 0; }
@@ -569,8 +569,8 @@
   .wz-return-link { min-height: 44px; }
   .wz-orders-trigger { min-height: 44px; padding: 6px 12px; }
   .wz-head     { text-align: left; }
-  .wz-head h2  { font-size: 1.45rem; margin-bottom: 4px; }
-  .wz-head p   { font-size: 0.875rem; line-height: 1.4; }
+  .wz-head h2  { font-size: var(--section-heading-size); margin-bottom: 4px; }
+  .wz-head p   { font-size: var(--section-description-size); line-height: 1.4; }
 
   /* Stepper */
   .wz-stepper  { align-self: stretch; justify-content: center; gap: 8px; }
@@ -818,7 +818,7 @@
     padding-top: 84px !important;
     padding-block-start: 84px !important;
   }
-  .wz-head h2 { font-size: 1.32rem; }
+  .wz-head h2 { font-size: var(--section-heading-size); }
   .wz-step-circle { width: 26px; height: 26px; font-size: 0.75rem; }
   .wz-step-line { min-width: 10px; }
   .wz-step.active .wz-step-label { font-size: 0.75rem; }
