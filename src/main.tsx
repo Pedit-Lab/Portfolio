@@ -23,7 +23,7 @@ if (isPortfolioReload && window.location.hash) {
   history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}`)
 }
 
-if (!window.location.hash || isPortfolioReload) {
+if ((!window.location.hash || isPortfolioReload) && navigationEntry?.type !== 'back_forward') {
   resetInitialScroll()
   requestAnimationFrame(() => {
     resetInitialScroll()
@@ -32,7 +32,6 @@ if (!window.location.hash || isPortfolioReload) {
 
   window.addEventListener('DOMContentLoaded', resetInitialScroll, { once: true })
   window.addEventListener('load', resetInitialScroll, { once: true })
-  window.addEventListener('pageshow', resetInitialScroll, { once: true })
   window.setTimeout(resetInitialScroll, 150)
   window.setTimeout(resetInitialScroll, 500)
 }

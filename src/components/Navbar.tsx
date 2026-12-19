@@ -60,9 +60,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
     handleScroll();
     window.addEventListener('scroll', handleScroll);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handlePageShow);
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handlePageShow);
     };
   }, []);
 

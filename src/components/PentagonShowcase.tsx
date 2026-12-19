@@ -78,6 +78,7 @@ export function PentagonShowcase<T extends PentagonItem>({
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handlePageShow);
 
     return () => {
       observer.disconnect();
@@ -85,6 +86,7 @@ export function PentagonShowcase<T extends PentagonItem>({
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handlePageShow);
     };
   }, []);
 

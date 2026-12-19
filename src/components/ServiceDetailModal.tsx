@@ -26,19 +26,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ service,
 
   const handlePricing = () => {
     onClose();
-    const serviceMap: Record<string, string> = {
-      'service-1': 'dbcloud',
-      'service-2': 'software',
-      'service-3': 'iot',
-      'service-4': 'aiml',
-      'service-5': 'software',
-    };
-    const mappedId = serviceMap[service.id];
-    if (mappedId) {
-      navigate(`/pricing?service=${mappedId}`);
-    } else {
-      navigate('/pricing');
-    }
+    navigate(`/pricing?service=${service.pricingServiceId}`);
   };
 
   return (

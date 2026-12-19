@@ -5,6 +5,7 @@ import { PentagonShowcase } from './PentagonShowcase';
 import { Cloud, Globe, Cpu, Brain, ArrowUpRight, Layers, Palette } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
+import type { PricingServiceId } from '../data/pricing';
 
 export interface ServiceSpecification {
   label: string;
@@ -13,6 +14,7 @@ export interface ServiceSpecification {
 
 export interface ServiceDetail {
   id: string;
+  pricingServiceId: PricingServiceId;
   title: string;
   category: string;
   description: string;
@@ -43,6 +45,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
   const servicesList: ServiceDetail[] = [
     {
       id: 'service-1',
+      pricingServiceId: 'dbcloud',
       title: 'Cloud Infrastructure & Backend Services',
       category: 'Cloud Systems',
       description:
@@ -89,6 +92,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
     },
     {
       id: 'service-2',
+      pricingServiceId: 'software',
       title: 'Custom Software Development',
       category: 'Software Development',
       description:
@@ -135,6 +139,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
     },
     {
       id: 'service-3',
+      pricingServiceId: 'iot',
       title: 'IoT & Embedded Systems Engineering',
       category: 'Hardware & IoT',
       description:
@@ -181,6 +186,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
     },
     {
       id: 'service-4',
+      pricingServiceId: 'aiml',
       title: 'AI & Machine Learning Integration',
       category: 'Artificial Intelligence',
       description:
@@ -227,6 +233,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
     },
     {
       id: 'service-5',
+      pricingServiceId: 'uiux',
       title: 'UI/UX & Graphic Design',
       category: 'Design',
       description:

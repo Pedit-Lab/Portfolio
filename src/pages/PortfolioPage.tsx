@@ -25,10 +25,9 @@ import type { ParticleTransitionHandle } from '../components/ParticleTransition'
 
 interface PortfolioPageProps {
   fastReveal?: boolean;
-  onFirstRevealDone?: () => void;
 }
 
-export default function PortfolioPage({ fastReveal = false, onFirstRevealDone }: PortfolioPageProps) {
+export default function PortfolioPage({ fastReveal = false }: PortfolioPageProps) {
   useVisualMotion();
   useSectionReveals();
   const { navigateToSection, scrollToSection, startPendingNavigation } = useQuickNavigation();
@@ -38,16 +37,6 @@ export default function PortfolioPage({ fastReveal = false, onFirstRevealDone }:
   const particleRef = useRef<ParticleTransitionHandle | null>(null);
   const [service, setService] = useState<ServiceDetail | null>(null);
   const [product, setProduct] = useState<InnovationProduct | null>(null);
-  const onFirstRevealDoneRef = useRef(onFirstRevealDone);
-  useEffect(() => {
-    onFirstRevealDoneRef.current = onFirstRevealDone;
-  }, [onFirstRevealDone]);
-
-  useEffect(() => {
-    return () => {
-      onFirstRevealDoneRef.current?.();
-    };
-  }, []);
 
   useSectionTransition({ particleRef, activeSection });
 
@@ -76,6 +65,9 @@ export default function PortfolioPage({ fastReveal = false, onFirstRevealDone }:
 
   useEffect(() => {
     if (startPendingNavigation()) return;
+
+    const restoredPopKey = window.history.state?.__peditScrollRestoredKey;
+    if (navigationType === 'POP' && restoredPopKey === location.key) return;
 
     const targetId = location.hash.slice(1);
     if (targetId) {

@@ -23,6 +23,8 @@ export interface Service {
   addons: Addon[];
 }
 
+export type PricingServiceId = 'software' | 'aiml' | 'iot' | 'dbcloud' | 'dataai' | 'network' | 'uiux';
+
 export interface BillLine {
   label: string;
   amount: number;
@@ -190,6 +192,36 @@ export const SERVICES: Service[] = [
       a('viva', 'Viva / demo prep session', '1 hour', 2000, 0),
       a('revision', 'Extra revision round', '1 round', 1000, 1),
       a('express', 'Express delivery (Rush)', '1 day saved', 2000, -1),
+    ],
+  },
+  {
+    id: 'uiux',
+    name: 'UI/UX & Graphic Design',
+    plans: [
+      {
+        id: 'basic', name: 'Basic', price: 5000, days: 4,
+        features: ['Landing page or 3–5 core UI screens', 'Responsive wireframe', 'Figma file', '1 revision'],
+        included: { revision: 1 },
+      },
+      {
+        id: 'standard', name: 'Standard', price: 14000, days: 8, popular: true,
+        features: ['Web or app UI kit up to 12 screens', 'Clickable Figma prototype', 'Brand color and typography guide', '2 revisions'],
+        included: { revision: 2, prototype: 1 },
+      },
+      {
+        id: 'premium', name: 'Premium', price: 30000, days: 15,
+        features: ['Multi-platform design system', 'Full interactive prototype', 'Design tokens', 'Developer handoff specifications', '3 revisions'],
+        included: { revision: 3, prototype: 1, handoff: 1 },
+      },
+    ],
+    addons: [
+      a('screen-pack', 'Extra Screen Pack', '3 screens', 3000, 2),
+      a('brand-kit', 'Logo & Brand Identity Kit', '1 kit', 8500, 4),
+      a('social-graphics', 'Social Media Graphics Pack', '6 graphics', 4000, 3),
+      a('micro-prototype', 'Interactive Micro-Prototype', '1 flow', 6000, 3),
+      a('handoff-docs', 'Developer Handoff Documentation', '1 package', 5000, 2),
+      a('revision', 'Extra revision round', '1 round', 1500, 1),
+      a('express', 'Express delivery (Rush)', '1 day saved', 2500, -1),
     ],
   },
 ];
@@ -378,6 +410,13 @@ export const CATEGORIES: Record<string, Category[]> = {
     { id: 'api', name: 'API Development', desc: 'REST APIs, third-party integration' },
     { id: 'security', name: 'Cyber Security', desc: 'Hardening, pen-testing basics, firewalls' },
     { id: 'devops', name: 'DevOps', desc: 'Docker, CI/CD, deployment pipelines' },
+  ],
+  uiux: [
+    { id: 'ui-design', name: 'UI Design', desc: 'Responsive product interfaces and screen design' },
+    { id: 'ux-research', name: 'UX Research', desc: 'User journeys, information architecture, and wireframes' },
+    { id: 'prototyping', name: 'Prototyping', desc: 'Clickable Figma flows and interaction design' },
+    { id: 'design-systems', name: 'Design Systems', desc: 'Reusable components, tokens, and guidelines' },
+    { id: 'branding', name: 'Brand Identity', desc: 'Logo, color, typography, and visual direction' },
   ],
 };
 

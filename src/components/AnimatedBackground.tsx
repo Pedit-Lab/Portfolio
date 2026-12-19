@@ -28,12 +28,14 @@ export function AnimatedBackground({ pauseControl = false }: { pauseControl?: bo
     document.addEventListener('visibilitychange', sync);
     motion.addEventListener('change', sync);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handlePageShow);
     return () => {
       observer.disconnect();
       background.classList.remove('is-running');
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handlePageShow);
     };
   }, [paused]);
 

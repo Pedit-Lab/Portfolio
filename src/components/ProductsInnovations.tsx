@@ -222,12 +222,14 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handlePageShow);
 
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handlePageShow);
     };
   }, []);
 

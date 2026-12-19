@@ -122,7 +122,7 @@ export function useSectionReveals() {
       fallbackTimers.set(target, fallbackId);
     };
 
-    const syncVisibleTargets = () => {
+    const syncVisibleTargets = (immediate = false) => {
       if (disposed) return;
       const vh = window.innerHeight || document.documentElement.clientHeight;
       targets.forEach(target => {
@@ -137,7 +137,7 @@ export function useSectionReveals() {
           // Already scrolled above the viewport: complete immediately.
           triggerReveal(target, true);
         } else if (rect.top < vh) {
-          triggerReveal(target, false);
+          triggerReveal(target, immediate);
         }
       });
     };
@@ -188,16 +188,26 @@ export function useSectionReveals() {
       });
       observeUnrevealed();
     };
+    const handleScrollRestored = () => {
+      targets.forEach(target => {
+        if (target.dataset.sectionRevealed === 'true') {
+          target.dataset.sectionRevealed = 'complete';
+        }
+      });
+      syncVisibleTargets(true);
+    };
 
     observeUnrevealed();
     motion.addEventListener('change', observeUnrevealed);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handleScrollRestored);
     return () => {
       disposed = true;
       observer?.disconnect();
       headingResizeObserver.disconnect();
       window.removeEventListener('resize', scheduleHeadingFit);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handleScrollRestored);
       if (fitFrame) window.cancelAnimationFrame(fitFrame);
       fallbackTimers.forEach(id => window.clearTimeout(id));
       fallbackTimers.clear();

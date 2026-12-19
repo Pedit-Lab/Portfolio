@@ -69,10 +69,12 @@ export function useVisualMotion() {
     start();
     media.addEventListener('change', start);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handlePageShow);
     return () => {
       reset();
       media.removeEventListener('change', start);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handlePageShow);
       visibilityObserver.disconnect();
       if (hero) delete hero.dataset.inView;
       document.removeEventListener('visibilitychange', syncTabVisibility);

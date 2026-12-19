@@ -1,5 +1,5 @@
 import { animate } from 'framer-motion';
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { QuickNavigationContext } from './QuickNavigationContext';
 
@@ -208,6 +208,16 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     scheduleStart(sectionId, true);
     return true;
   }, [listenForUserInput, scheduleStart, stopAnimation]);
+
+  useEffect(() => {
+    window.addEventListener('pedit:scroll-restored', cancelForUserInput);
+    return () => window.removeEventListener('pedit:scroll-restored', cancelForUserInput);
+  }, [cancelForUserInput]);
+
+  useEffect(() => {
+    window.addEventListener('pedit:route-exit', cancelForUserInput);
+    return () => window.removeEventListener('pedit:route-exit', cancelForUserInput);
+  }, [cancelForUserInput]);
 
   const value = useMemo(
     () => ({ navigateToSection, scrollToSection, scrollToTop, startPendingNavigation, overlayRun }),

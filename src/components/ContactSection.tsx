@@ -471,10 +471,10 @@ export const ContactSection: React.FC = () => {
                     <option value="" disabled style={{ color: colors.textMuted, background: colors.bgSecondary }}>
                       Select budget range
                     </option>
-                    <option value="Under $5,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>Under $5,000</option>
-                    <option value="$5,000 to $15,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>$5,000 to $15,000</option>
-                    <option value="$15,000 to $50,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>$15,000 to $50,000</option>
-                    <option value="$50,000+" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>$50,000 Enterprise</option>
+                    <option value="Under LKR 10,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>Under LKR 10,000</option>
+                    <option value="LKR 10,000 to LKR 25,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>LKR 10,000 to LKR 25,000</option>
+                    <option value="LKR 25,000 to LKR 50,000" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>LKR 25,000 to LKR 50,000</option>
+                    <option value="LKR 50,000+" style={{ color: colors.textPrimary, background: colors.bgSecondary }}>LKR 50,000+</option>
                   </select>
                 </div>
               </div>

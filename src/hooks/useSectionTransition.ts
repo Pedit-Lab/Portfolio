@@ -75,6 +75,7 @@ export function useSectionTransition({ particleRef, activeSection }: UseSectionT
     motion.addEventListener('change', cancelIfPaused);
     window.addEventListener('pagehide', cancelTransition);
     window.addEventListener('pageshow', cancelTransition);
+    window.addEventListener('pedit:scroll-restored', cancelTransition);
     return () => {
       cancelTransition();
       document.removeEventListener('click', handleNavClick, { capture: true });
@@ -82,6 +83,7 @@ export function useSectionTransition({ particleRef, activeSection }: UseSectionT
       motion.removeEventListener('change', cancelIfPaused);
       window.removeEventListener('pagehide', cancelTransition);
       window.removeEventListener('pageshow', cancelTransition);
+      window.removeEventListener('pedit:scroll-restored', cancelTransition);
     };
   }, [particleRef]);
 }

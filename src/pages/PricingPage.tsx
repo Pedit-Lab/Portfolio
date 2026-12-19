@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigationType } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import {
   AlertTriangle,
@@ -56,6 +56,7 @@ const SERVICE_IMAGES: Record<string, string> = {
   dbcloud: imgDbcloud,
   dataai: imgDataai,
   network: imgNetwork,
+  uiux: '/visuals/service-design-photo.webp',
   'student-planning': imgSoftware,
   'student-software': imgSoftware,
   'student-ai': imgAiml,
@@ -100,6 +101,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 }) {
   const { colors } = useTheme();
   const { scrollToTop } = useQuickNavigation();
+  const navigationType = useNavigationType();
   const pricingServices = isStudentPricing ? STUDENT_SERVICES : SERVICES;
   const pricingCategories = isStudentPricing ? STUDENT_CATEGORIES : CATEGORIES;
 
@@ -124,8 +126,14 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   useEffect(() => {
+    if (navigationType === 'PUSH') scrollToTop(false);
+  }, [navigationType, scrollToTop]);
+
+  const changeStep = (nextStep: Step) => {
+    if (nextStep === step) return;
+    setStep(nextStep);
     scrollToTop(false);
-  }, [scrollToTop, step]);
+  };
 
   useEffect(() => {
     if (!channelMenuOpen) return;
@@ -370,7 +378,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
     setWhatsappUrl(waUrl);
     setMailtoUrl(mailUrl);
     setIsSubmitting(false);
-    setStep(4);
+    changeStep(4);
 
     if (sendChannel === 'whatsapp') {
       window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -380,7 +388,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   };
 
   const startNewOrder = () => {
-    setStep(1);
+    changeStep(1);
     setServiceId(null);
     setPlanId('standard');
     setQtyMap({});
@@ -408,7 +416,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
             <button
               type="button"
               className={`wz-step ${active ? 'active' : ''} ${done ? 'done' : ''}`}
-              onClick={() => clickable && setStep(s.n as 1 | 2 | 3)}
+              onClick={() => clickable && changeStep(s.n as 1 | 2 | 3)}
               disabled={!clickable}
               aria-current={active ? 'step' : undefined}
             >
@@ -603,7 +611,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                     </div>
                   </div>
                   <div className="wz-bar-actions">
-                    <button className="btn-primary" onClick={() => setStep(2)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <button className="btn-primary" onClick={() => changeStep(2)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       Continue
                       <ArrowRight size={15} aria-hidden="true" />
                     </button>
@@ -786,11 +794,11 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
                 <div className="wz-bar-actions">
-                  <button className="btn-secondary" onClick={() => setStep(1)} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <button className="btn-secondary" onClick={() => changeStep(1)} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <ArrowLeft size={15} aria-hidden="true" />
                     Back
                   </button>
-                  <button className="btn-primary" onClick={() => setStep(3)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <button className="btn-primary" onClick={() => changeStep(3)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     Continue
                     <ArrowRight size={15} aria-hidden="true" />
                   </button>
@@ -945,7 +953,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                   <strong>{formatLKR(bill.total)}</strong>
                 </div>
                 <div className="wz-bar-actions wz-bar-actions--checkout">
-                  <button className="btn-secondary" type="button" onClick={() => setStep(2)} disabled={isSubmitting} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <button className="btn-secondary" type="button" onClick={() => changeStep(2)} disabled={isSubmitting} style={{ padding: '12px 22px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <ArrowLeft size={15} aria-hidden="true" />
                     Back
                   </button>

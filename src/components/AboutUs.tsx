@@ -154,6 +154,7 @@ export const AboutUs: React.FC = () => {
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('pedit:scroll-restored', handlePageShow);
 
     return () => {
       enterObserver.disconnect();
@@ -162,6 +163,7 @@ export const AboutUs: React.FC = () => {
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('pedit:scroll-restored', handlePageShow);
     };
   }, []);
 
