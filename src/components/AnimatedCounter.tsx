@@ -35,31 +35,49 @@ export function AnimatedCounter({ value, delayMs = 0 }: { value: string; delayMs
 
     let frame = 0;
     let delayTimer = 0;
+    let started = false;
+    const runCount = () => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min((now - start) / 1050, 1);
+        const eased = 1 - (1 - progress) ** 3;
+        const count = Math.round(parsed.target * eased);
+        setDisplay(progress === 1 ? parsed.finalFormatted : `${count}${parsed.suffix}`);
+        if (progress < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
+    const startIfNeeded = (immediate = false) => {
+      if (started) return;
+      started = true;
+      observer.disconnect();
+      if (immediate) {
+        setDisplay(parsed.finalFormatted);
+        return;
+      }
+      if (delayMs > 0) {
+        delayTimer = window.setTimeout(runCount, delayMs);
+      } else {
+        runCount();
+      }
+    };
+
     const observer = new IntersectionObserver(
       entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
-        observer.disconnect();
-        const runCount = () => {
-          const start = performance.now();
-          const tick = (now: number) => {
-            const progress = Math.min((now - start) / 1050, 1);
-            const eased = 1 - (1 - progress) ** 3;
-            const count = Math.round(parsed.target * eased);
-            setDisplay(progress === 1 ? parsed.finalFormatted : `${count}${parsed.suffix}`);
-            if (progress < 1) frame = requestAnimationFrame(tick);
-          };
-          frame = requestAnimationFrame(tick);
-        };
-
-        if (delayMs > 0) {
-          delayTimer = window.setTimeout(runCount, delayMs);
-        } else {
-          runCount();
-        }
+        startIfNeeded(false);
       },
-      { threshold: 0.35 }
+      { threshold: 0.01 }
     );
     observer.observe(element);
+
+    const checkViewport = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom <= 0) startIfNeeded(true);
+      else if (rect.top < window.innerHeight) startIfNeeded(false);
+    };
+    checkViewport();
 
     const stop = () => {
       if (!media.matches) return;
@@ -69,12 +87,14 @@ export function AnimatedCounter({ value, delayMs = 0 }: { value: string; delayMs
       setDisplay(parsed.finalFormatted);
     };
     media.addEventListener('change', stop);
+    window.addEventListener('pageshow', checkViewport);
 
     return () => {
       observer.disconnect();
       window.clearTimeout(delayTimer);
       cancelAnimationFrame(frame);
       media.removeEventListener('change', stop);
+      window.removeEventListener('pageshow', checkViewport);
     };
   }, [parsed, delayMs]);
 

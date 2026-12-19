@@ -50,22 +50,41 @@ export function PentagonShowcase<T extends PentagonItem>({
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onMotionChange = () => setReducedMotion(motionQuery.matches);
     const onVisibilityChange = () => setTabHidden(document.hidden);
+    const checkViewport = () => {
+      const rect = root.getBoundingClientRect();
+      const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+      setInView(visible);
+      if (rect.top < window.innerHeight) setEntered(true);
+    };
+    const handlePageHide = () => {
+      setPaused(false);
+    };
+    const handlePageShow = () => {
+      setPaused(false);
+      setTabHidden(document.hidden);
+      checkViewport();
+    };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
         if (entry.isIntersecting) setEntered(true);
       },
-      { threshold: 0.12 }
+      { threshold: 0.01 }
     );
     observer.observe(root);
+    checkViewport();
     motionQuery.addEventListener('change', onMotionChange);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       observer.disconnect();
       motionQuery.removeEventListener('change', onMotionChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, []);
 

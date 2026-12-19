@@ -512,7 +512,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
   return (
     <div className="restored-portfolio" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar activeSection="pricing" />
+      <Navbar activeSection="pricing" fastReveal />
 
       
 
@@ -525,6 +525,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                 <Link
                   className="wz-return-link"
                   to={isStudentPricing ? '/#student-support' : '/#services'}
+                  replace
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 >
                   <ArrowLeft size={15} aria-hidden="true" />

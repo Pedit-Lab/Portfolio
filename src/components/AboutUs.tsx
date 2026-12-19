@@ -113,6 +113,26 @@ export const AboutUs: React.FC = () => {
       setPlaying(gridVisible && !document.hidden && !motionQuery.matches);
     };
 
+    const checkViewport = () => {
+      const sectionRect = section.getBoundingClientRect();
+      if (sectionRect.top < window.innerHeight) {
+        setHasEntered(true);
+        enterObserver.disconnect();
+      }
+      const gridRect = grid.getBoundingClientRect();
+      gridVisible = gridRect.bottom > 0 && gridRect.top < window.innerHeight;
+      sync();
+    };
+
+    const handlePageHide = () => {
+      setHovered(false);
+    };
+
+    const handlePageShow = () => {
+      setHovered(false);
+      checkViewport();
+    };
+
     const enterObserver = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -120,23 +140,28 @@ export const AboutUs: React.FC = () => {
           enterObserver.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.01 }
     );
     enterObserver.observe(section);
 
     const observer = new IntersectionObserver(([entry]) => {
       gridVisible = entry.isIntersecting;
       sync();
-    });
+    }, { threshold: 0.01 });
     observer.observe(grid);
+    checkViewport();
     motionQuery.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       enterObserver.disconnect();
       observer.disconnect();
       motionQuery.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, []);
 

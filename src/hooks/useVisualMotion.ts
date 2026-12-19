@@ -57,11 +57,22 @@ export function useVisualMotion() {
         observer?.observe(element);
       });
     };
+    const handlePageShow = () => {
+      syncTabVisibility();
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+        hero.dataset.inView = String(rect.bottom > 0 && rect.top < window.innerHeight);
+      }
+      start();
+    };
+
     start();
     media.addEventListener('change', start);
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
       reset();
       media.removeEventListener('change', start);
+      window.removeEventListener('pageshow', handlePageShow);
       visibilityObserver.disconnect();
       if (hero) delete hero.dataset.inView;
       document.removeEventListener('visibilitychange', syncTabVisibility);

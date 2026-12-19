@@ -4,17 +4,20 @@ import { AnimatedBackground } from './AnimatedBackground';
 import { HeroSculpture } from './HeroSculpture';
 import { ArrowRight, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 interface HeroProps {
   onOpenQuote: () => void;
+  fastReveal?: boolean;
 }
 
 const HERO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const HERO_REVEAL_OFFSET_S = 0.95;
 const ROTATION_INTERVAL_MS = 5500;
 
-export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
+export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) => {
   const { colors } = useTheme();
+  const { navigateToSection } = useQuickNavigation();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -97,14 +100,22 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
       { threshold: 0.05 }
     );
 
+    const handlePageShow = () => {
+      const rect = sectionRef.current?.getBoundingClientRect();
+      inView = rect ? rect.bottom > 0 && rect.top < window.innerHeight : true;
+      syncTimer();
+    };
+
     if (sectionRef.current) observer.observe(sectionRef.current);
     document.addEventListener('visibilitychange', syncTimer);
+    window.addEventListener('pageshow', handlePageShow);
     syncTimer();
 
     return () => {
       clearTimer();
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncTimer);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, [prefersReducedMotion, heroSlides.length]);
 
@@ -123,19 +134,21 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
     >
       <AnimatedBackground />
 
-      <div className="hero-depth-intro" aria-hidden="true">
-        <div className="hero-depth-portal" />
-        <img
-          src="/visuals/hero-depth-hand.webp"
-          alt=""
-          fetchPriority="high"
-          decoding="async"
-          width={1536}
-          height={1024}
-          className="hero-depth-hand"
-        />
-        <div className="hero-depth-flash" />
-      </div>
+      {!fastReveal && (
+        <div className="hero-depth-intro" aria-hidden="true">
+          <div className="hero-depth-portal" />
+          <img
+            src="/visuals/hero-depth-hand.webp"
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+            width={1536}
+            height={1024}
+            className="hero-depth-hand"
+          />
+          <div className="hero-depth-flash" />
+        </div>
+      )}
 
       <div className="container-custom hero-reveal-content" style={{ position: 'relative', zIndex: 2 }}>
         <div
@@ -192,11 +205,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
                   exit="exit"
                 >
                   {currentSlide.lines.map((line, lineIndex) => {
+                    const revealOffset = fastReveal ? 0 : HERO_REVEAL_OFFSET_S;
                     const enterDelay = prefersReducedMotion
                       ? 0
                       : hasRotated
                         ? lineIndex * 0.06
-                        : HERO_REVEAL_OFFSET_S + 0.27 + lineIndex * 0.07;
+                        : revealOffset + (fastReveal ? 0.04 : 0.27) + lineIndex * 0.07;
 
                     return (
                       <span className="hero-title-line-mask" key={line}>
@@ -256,7 +270,16 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote }) => {
             {/* 540ms: CTA buttons fade up 12px, staggered 60ms apart */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '40px' }}>
               {/* Primary Button (540ms) */}
-              <a href="#services" className="btn-primary hero-cta-enter hero-cta-primary" style={{ textDecoration: 'none' }}>
+              <a
+                href="/#services"
+                onClick={(event) => {
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  navigateToSection('services');
+                }}
+                className="btn-primary hero-cta-enter hero-cta-primary"
+                style={{ textDecoration: 'none' }}
+              >
                 <span>Explore Our Services</span>
                 <ArrowRight size={18} />
               </a>

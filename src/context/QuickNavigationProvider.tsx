@@ -169,18 +169,18 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
 
     if (location.pathname !== '/') {
       pendingTargetRef.current = sectionId;
-      navigate({ pathname: '/', hash: `#${sectionId}` });
+      navigate({ pathname: '/', search: '', hash: `#${sectionId}` });
       return;
     }
 
-    pendingTargetRef.current = null;
+    pendingTargetRef.current = sectionId;
     listenForUserInput();
-    const nextUrl = `${window.location.pathname}${window.location.search}#${sectionId}`;
-    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
-      window.history.pushState(window.history.state, '', nextUrl);
+    const nextHash = `#${sectionId}`;
+    if (location.search !== '' || location.hash !== nextHash) {
+      navigate({ pathname: '/', search: '', hash: nextHash }, { replace: true });
     }
-    scheduleStart(sectionId, false);
-  }, [cancelScheduledStart, listenForUserInput, location.pathname, navigate, scheduleStart, stopAnimation]);
+    scheduleStart(sectionId, true);
+  }, [cancelScheduledStart, listenForUserInput, location.hash, location.pathname, location.search, navigate, scheduleStart, stopAnimation]);
 
   const scrollToSection = useCallback((sectionId: string) => {
     stopAnimation();

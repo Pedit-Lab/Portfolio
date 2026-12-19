@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 export interface InnovationProduct {
   id: string;
@@ -58,6 +59,7 @@ const SHORT_CATEGORY_LABEL: Record<InnovationProduct['category'], string> = {
 
 export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpenProductModal }) => {
   const { colors } = useTheme();
+  const { navigateToSection } = useQuickNavigation();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -194,20 +196,38 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
     const onVisibilityChange = () => {
       setTabHidden(document.hidden);
     };
+    const checkViewport = () => {
+      const rect = section.getBoundingClientRect();
+      setInView(rect.bottom > 0 && rect.top < window.innerHeight);
+      if (rect.top < window.innerHeight) setHasEntered(true);
+    };
+    const handlePageHide = () => {
+      setHovered(false);
+    };
+    const handlePageShow = () => {
+      setHovered(false);
+      setTabHidden(document.hidden);
+      checkViewport();
+    };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
         if (entry.isIntersecting) setHasEntered(true);
       },
-      { threshold: 0.1 }
+      { threshold: 0.01 }
     );
     observer.observe(section);
+    checkViewport();
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, []);
 
@@ -416,7 +436,15 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
                 <p>
                   Have a custom {selectedCategory === 'All' ? 'product' : SHORT_CATEGORY_LABEL[activeProduct.category]} concept in mind? We design and engineer tailored architectures around your workflow.
                 </p>
-                <a href="#contact" className="projects-rail-callout-link">
+                <a
+                  href="/#contact"
+                  onClick={(event) => {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    navigateToSection('contact');
+                  }}
+                  className="projects-rail-callout-link"
+                >
                   <span>Discuss a Similar Project</span>
                   <ArrowRight size={14} />
                 </a>

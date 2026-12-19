@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Brain, CheckCircle2, Cloud, Code2, Cpu, FileText, GraduationCap, Microscope, ShieldCheck, Tag } from 'lucide-react';
 import { AnimatedBackground } from './AnimatedBackground';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 const STUDENTS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -60,6 +61,7 @@ const supportAreas: SupportArea[] = [
 
 export const StudentProjectSupport: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const { navigateToSection } = useQuickNavigation();
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
@@ -67,6 +69,13 @@ export const StudentProjectSupport: React.FC = () => {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+    const checkViewport = () => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < window.innerHeight) {
+        setHasEntered(true);
+        observer.disconnect();
+      }
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -74,10 +83,15 @@ export const StudentProjectSupport: React.FC = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.01 }
     );
     observer.observe(section);
-    return () => observer.disconnect();
+    checkViewport();
+    window.addEventListener('pageshow', checkViewport);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('pageshow', checkViewport);
+    };
   }, []);
 
   const reveal = (delay: number, y = 12, duration = 0.34, scale?: number) => ({
@@ -162,7 +176,15 @@ export const StudentProjectSupport: React.FC = () => {
             </div>
 
             <motion.div className="student-support-actions" {...reveal(0.58, 10, 0.32)}>
-              <a href="#contact" className="btn-primary student-support-cta">
+              <a
+                href="/#contact"
+                onClick={(event) => {
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  navigateToSection('contact');
+                }}
+                className="btn-primary student-support-cta"
+              >
                 <span>Discuss Your Project</span><ArrowRight size={18} />
               </a>
               <Link to="/pricing?audience=student" className="btn-secondary student-support-cta">

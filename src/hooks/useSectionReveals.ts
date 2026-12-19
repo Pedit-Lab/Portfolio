@@ -83,10 +83,64 @@ export function useSectionReveals() {
 
     const finishReveal = (event: AnimationEvent) => {
       if (event.target === event.currentTarget && event.animationName.startsWith('section-')) {
-        (event.currentTarget as HTMLElement).dataset.sectionRevealed = 'complete';
+        const el = event.currentTarget as HTMLElement;
+        el.dataset.sectionRevealed = 'complete';
+        const timer = fallbackTimers.get(el);
+        if (timer !== undefined) {
+          window.clearTimeout(timer);
+          fallbackTimers.delete(el);
+        }
       }
     };
+    const fallbackTimers = new Map<HTMLElement, number>();
     targets.forEach(target => target.addEventListener('animationend', finishReveal));
+
+    const triggerReveal = (target: HTMLElement, immediate = false) => {
+      if (target.matches('#cta .project-card')) {
+        target.dataset.moving = 'true';
+        if (!target.dataset.entered) {
+          target.dataset.entered = 'true';
+        }
+        return;
+      }
+      if (revealed.has(target)) return;
+      revealed.add(target);
+      observer?.unobserve(target);
+      if (immediate || motion.matches) {
+        target.dataset.sectionRevealed = 'complete';
+        return;
+      }
+      const delay = delays.get(target) ?? 0;
+      target.style.setProperty('--section-reveal-delay', `${delay}ms`);
+      target.dataset.sectionRevealed = 'true';
+      const fallbackId = window.setTimeout(() => {
+        fallbackTimers.delete(target);
+        if (!disposed && target.dataset.sectionRevealed === 'true') {
+          target.dataset.sectionRevealed = 'complete';
+        }
+      }, delay + 1100);
+      fallbackTimers.set(target, fallbackId);
+    };
+
+    const syncVisibleTargets = () => {
+      if (disposed) return;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      targets.forEach(target => {
+        const rect = target.getBoundingClientRect();
+        if (target.matches('#cta .project-card')) {
+          const isVis = rect.bottom > 0 && rect.top < vh;
+          target.dataset.moving = String(isVis);
+          if (isVis && !target.dataset.entered) target.dataset.entered = 'true';
+          return;
+        }
+        if (rect.bottom <= 0) {
+          // Already scrolled above the viewport: complete immediately.
+          triggerReveal(target, true);
+        } else if (rect.top < vh) {
+          triggerReveal(target, false);
+        }
+      });
+    };
 
     let observer: IntersectionObserver | undefined;
     const observeUnrevealed = () => {
@@ -98,7 +152,10 @@ export function useSectionReveals() {
         }
         if (target.matches('#cta .project-card')) target.dataset.moving = 'false';
       });
-      if (motion.matches || typeof IntersectionObserver === 'undefined') return;
+      if (motion.matches || typeof IntersectionObserver === 'undefined') {
+        targets.forEach(target => triggerReveal(target, true));
+        return;
+      }
 
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -111,27 +168,39 @@ export function useSectionReveals() {
             return;
           }
           if (!entry.isIntersecting || revealed.has(target)) return;
-
-          target.style.setProperty('--section-reveal-delay', `${delays.get(target) ?? 0}ms`);
-          target.dataset.sectionRevealed = 'true';
-          revealed.add(target);
-          if (!target.matches('#cta .project-card')) observer?.unobserve(target);
+          triggerReveal(target, false);
         });
-      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+      }, { rootMargin: '0px', threshold: 0.01 });
 
       targets.forEach(target => {
         if (!revealed.has(target) || target.matches('#cta .project-card')) observer?.observe(target);
       });
+      syncVisibleTargets();
+    };
+
+    const handlePageShow = () => {
+      scheduleHeadingFit();
+      // Complete any in-flight reveals that may have been interrupted before BFCache freeze.
+      targets.forEach(target => {
+        if (target.dataset.sectionRevealed === 'true') {
+          target.dataset.sectionRevealed = 'complete';
+        }
+      });
+      observeUnrevealed();
     };
 
     observeUnrevealed();
     motion.addEventListener('change', observeUnrevealed);
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
       disposed = true;
       observer?.disconnect();
       headingResizeObserver.disconnect();
       window.removeEventListener('resize', scheduleHeadingFit);
+      window.removeEventListener('pageshow', handlePageShow);
       if (fitFrame) window.cancelAnimationFrame(fitFrame);
+      fallbackTimers.forEach(id => window.clearTimeout(id));
+      fallbackTimers.clear();
       motion.removeEventListener('change', observeUnrevealed);
       targets.forEach(target => target.removeEventListener('animationend', finishReveal));
     };

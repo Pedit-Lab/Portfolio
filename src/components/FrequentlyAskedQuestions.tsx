@@ -4,6 +4,7 @@ import { CircleHelp } from 'lucide-react';
 import { AnimatedBackground } from './AnimatedBackground';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
+import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 const questions = [
   {
@@ -42,6 +43,7 @@ const questions = [
 
 export function FrequentlyAskedQuestions() {
   const { colors } = useTheme();
+  const { navigateToSection } = useQuickNavigation();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [showAllMobile, setShowAllMobile] = useState(false);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
@@ -111,7 +113,15 @@ export function FrequentlyAskedQuestions() {
             {showAllMobile ? 'Show fewer questions' : `Show all ${questions.length} questions`}
           </button>
 
-          <a className="faq-contact-link" href="#contact">
+          <a
+            className="faq-contact-link"
+            href="/#contact"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigateToSection('contact');
+            }}
+          >
             Still have a question? Talk to us
           </a>
         </div>

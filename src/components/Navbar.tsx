@@ -5,15 +5,16 @@ import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
 interface NavbarProps {
   activeSection: string;
+  fastReveal?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = false }) => {
   const { mode, toggleTheme, colors } = useTheme();
   const { navigateToSection } = useQuickNavigation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
-  const [navEntered, setNavEntered] = useState(false);
+  const [navEntered, setNavEntered] = useState(fastReveal);
   const headerRef = useRef<HTMLElement>(null);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -50,8 +51,19 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
+    const handlePageShow = () => {
+      setNavHidden(false);
+      setMobileMenuOpen(false);
+      setNavEntered(true);
+      setScrolled(window.scrollY > 20);
+    };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
   }, []);
 
   useEffect(() => {
@@ -85,11 +97,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     window.addEventListener('pointermove', showNavigation, { passive: true });
     window.addEventListener('keydown', showNavigation);
     window.addEventListener('scroll', showNavigation, { passive: true });
+    window.addEventListener('pageshow', showNavigation);
     return () => {
       window.clearTimeout(idleTimer);
       window.removeEventListener('pointermove', showNavigation);
       window.removeEventListener('keydown', showNavigation);
       window.removeEventListener('scroll', showNavigation);
+      window.removeEventListener('pageshow', showNavigation);
     };
   }, [mobileMenuOpen]);
 

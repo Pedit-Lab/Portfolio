@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { AboutUs } from '../components/AboutUs';
@@ -23,15 +23,31 @@ import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import { ParticleTransition } from '../components/ParticleTransition';
 import type { ParticleTransitionHandle } from '../components/ParticleTransition';
 
-export default function PortfolioPage() {
+interface PortfolioPageProps {
+  fastReveal?: boolean;
+  onFirstRevealDone?: () => void;
+}
+
+export default function PortfolioPage({ fastReveal = false, onFirstRevealDone }: PortfolioPageProps) {
   useVisualMotion();
   useSectionReveals();
-  const { navigateToSection, scrollToSection, scrollToTop, startPendingNavigation } = useQuickNavigation();
+  const { navigateToSection, scrollToSection, startPendingNavigation } = useQuickNavigation();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const [activeSection, setActiveSection] = useState('hero');
   const particleRef = useRef<ParticleTransitionHandle | null>(null);
   const [service, setService] = useState<ServiceDetail | null>(null);
   const [product, setProduct] = useState<InnovationProduct | null>(null);
+  const onFirstRevealDoneRef = useRef(onFirstRevealDone);
+  useEffect(() => {
+    onFirstRevealDoneRef.current = onFirstRevealDone;
+  }, [onFirstRevealDone]);
+
+  useEffect(() => {
+    return () => {
+      onFirstRevealDoneRef.current?.();
+    };
+  }, []);
 
   useSectionTransition({ particleRef, activeSection });
 
@@ -62,9 +78,12 @@ export default function PortfolioPage() {
     if (startPendingNavigation()) return;
 
     const targetId = location.hash.slice(1);
-    if (targetId) scrollToSection(targetId);
-    else scrollToTop();
-  }, [location.hash, location.key, location.pathname, scrollToSection, scrollToTop, startPendingNavigation]);
+    if (targetId) {
+      scrollToSection(targetId);
+    } else if (navigationType !== 'POP') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [location.hash, location.key, location.pathname, navigationType, scrollToSection, startPendingNavigation]);
 
   const goToContact = () => {
     setService(null);
@@ -127,12 +146,12 @@ export default function PortfolioPage() {
     };
   }, [service, product]);
 
-  return <div className="restored-portfolio">
+  return <div className={`restored-portfolio${fastReveal ? ' hero-fast-reveal' : ''}`}>
     <a className="skip-link" href="#main">Skip to content</a>
     <ParticleTransition ref={particleRef} />
-    <Navbar activeSection={activeSection} />
+    <Navbar activeSection={activeSection} fastReveal={fastReveal} />
     <main id="main" className="portfolio-main">
-      <Hero onOpenQuote={goToContact} />
+      <Hero onOpenQuote={goToContact} fastReveal={fastReveal} />
       <AboutUs />
       <Services onSelectService={setService} />
       <StudentProjectSupport />

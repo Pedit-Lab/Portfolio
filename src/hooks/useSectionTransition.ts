@@ -73,11 +73,15 @@ export function useSectionTransition({ particleRef, activeSection }: UseSectionT
     document.addEventListener('click', handleNavClick, { capture: true });
     document.addEventListener('visibilitychange', cancelIfPaused);
     motion.addEventListener('change', cancelIfPaused);
+    window.addEventListener('pagehide', cancelTransition);
+    window.addEventListener('pageshow', cancelTransition);
     return () => {
       cancelTransition();
       document.removeEventListener('click', handleNavClick, { capture: true });
       document.removeEventListener('visibilitychange', cancelIfPaused);
       motion.removeEventListener('change', cancelIfPaused);
+      window.removeEventListener('pagehide', cancelTransition);
+      window.removeEventListener('pageshow', cancelTransition);
     };
   }, [particleRef]);
 }

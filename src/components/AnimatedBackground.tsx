@@ -18,14 +18,22 @@ export function AnimatedBackground({ pauseControl = false }: { pauseControl?: bo
       visible = entry.isIntersecting;
       sync();
     });
+    const handlePageShow = () => {
+      const rect = background.getBoundingClientRect();
+      visible = rect.bottom > 0 && rect.top < window.innerHeight;
+      sync();
+    };
     observer.observe(background);
+    handlePageShow();
     document.addEventListener('visibilitychange', sync);
     motion.addEventListener('change', sync);
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
       observer.disconnect();
       background.classList.remove('is-running');
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, [paused]);
 

@@ -61,20 +61,38 @@ export const WhyChooseUs: React.FC = () => {
     const onVisibilityChange = () => {
       setTabHidden(document.hidden);
     };
+    const checkViewport = () => {
+      const rect = section.getBoundingClientRect();
+      setInView(rect.bottom > 0 && rect.top < window.innerHeight);
+      if (rect.top < window.innerHeight) setHasEntered(true);
+    };
+    const handlePageHide = () => {
+      setHovered(false);
+    };
+    const handlePageShow = () => {
+      setHovered(false);
+      setTabHidden(document.hidden);
+      checkViewport();
+    };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
         if (entry.isIntersecting) setHasEntered(true);
       },
-      { threshold: 0.12 }
+      { threshold: 0.01 }
     );
     observer.observe(section);
+    checkViewport();
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, []);
 
