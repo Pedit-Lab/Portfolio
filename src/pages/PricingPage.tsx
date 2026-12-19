@@ -120,6 +120,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [savedOrders, setSavedOrders] = useState<SavedOrderRecord[]>(() => loadSavedOrders());
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
+  const [showAllAddonsMobile, setShowAllAddonsMobile] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   useEffect(() => {
     scrollToTop(false);
@@ -167,6 +169,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
       setServiceId(id);
       setPlanId('standard');
       setQtyMap({});
+      setShowAllAddonsMobile(false);
+      setMobileSummaryOpen(false);
     }
   };
 
@@ -388,6 +392,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
     setMailtoUrl('');
     setSendChannel('email');
     setChannelMenuOpen(false);
+    setShowAllAddonsMobile(false);
+    setMobileSummaryOpen(false);
   };
 
   // Reusable components
@@ -630,6 +636,24 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       </div>
                     </div>
                   )}
+                  <div className="wz-pkg-tabs mobile-only" role="tablist" aria-label="Choose a plan">
+                    {service.plans.map((p) => {
+                      const isSelected = plan.id === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          className={`wz-pkg-tab${isSelected ? ' is-selected' : ''}`}
+                          onClick={() => handleSelectPlan(p)}
+                        >
+                          <span>{p.name}</span>
+                          <small>{formatLKR(p.price)}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
                   <div className="wz-packages">
                     {service.plans.map((p) => {
                       const isSelected = plan.id === p.id;
@@ -675,9 +699,9 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
                   <div className="glass-card wz-panel">
                     <h3 className="wz-title">Additional Features</h3>
-                    <p className="wz-sub">Optional extras for {service.name}. Unit price and extra duration are shown for each item.</p>
+                    <p className="wz-sub">Optional extras for {service.name}. <span className="mobile-hide">Unit price and extra duration are shown for each item.</span></p>
 
-                    <div className="wz-addons">
+                    <div className="wz-addons" data-show-all={showAllAddonsMobile || undefined}>
                       {service.addons.map((addon) => {
                         const included = getIncludedQty(plan, addon.id);
                         const qty = qtyMap[addon.id] !== undefined ? qtyMap[addon.id] : included;
@@ -717,6 +741,35 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                         );
                       })}
                     </div>
+                    {service.addons.length > 4 && (
+                      <button
+                        type="button"
+                        className="wz-addons-toggle mobile-only"
+                        aria-expanded={showAllAddonsMobile}
+                        onClick={() => setShowAllAddonsMobile((prev) => !prev)}
+                      >
+                        {showAllAddonsMobile
+                          ? 'Show fewer add-ons'
+                          : `Show all ${service.addons.length} add-ons (+${service.addons.length - 4} more)`}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="wz-mobile-summary-wrap mobile-only">
+                    <button
+                      type="button"
+                      className="wz-mobile-summary-toggle"
+                      aria-expanded={mobileSummaryOpen}
+                      onClick={() => setMobileSummaryOpen((prev) => !prev)}
+                    >
+                      <span>{mobileSummaryOpen ? 'Hide Order Breakdown' : 'View Order Breakdown'}</span>
+                      <ChevronDown size={16} aria-hidden="true" style={{ transform: mobileSummaryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                    </button>
+                    {mobileSummaryOpen && (
+                      <div className="wz-mobile-summary-body">
+                        {renderOrderSummary()}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <aside className="wz-order-summary-side" aria-label="Order summary">
@@ -861,7 +914,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                         </div>
                       )}
                       <span className="wz-field-hint">
-                        PDF, DOC, DOCX, or TXT. {sendChannel === 'email' ? 'Email opens' : 'WhatsApp opens'} with your full file checklist ready so you can attach these files directly before sending.
+                        PDF, DOC, DOCX, or TXT. <span className="mobile-hide">{sendChannel === 'email' ? 'Email opens' : 'WhatsApp opens'} with your full file checklist ready so you can attach these files directly before sending.</span>
                       </span>
                     </div>
 

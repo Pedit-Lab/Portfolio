@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sun, Moon, Menu, X, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useQuickNavigation } from '../hooks/useQuickNavigation';
@@ -14,6 +14,32 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [navEntered, setNavEntered] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setNavEntered(true), 1400);
@@ -95,10 +121,19 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
   };
 
   return (
-    <header
-      className={`premium-header fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${!navEntered ? 'hero-nav-enter' : ''} ${navHidden ? 'nav-is-hidden' : ''} ${
-        scrolled ? 'glass-nav py-3 shadow-lg' : 'bg-transparent py-5'
-      }`}
+    <>
+      {mobileMenuOpen && (
+        <div
+          className="mobile-menu-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      <header
+        ref={headerRef}
+        className={`premium-header fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${!navEntered ? 'hero-nav-enter' : ''} ${navHidden ? 'nav-is-hidden' : ''} ${
+          scrolled ? 'glass-nav py-3 shadow-lg' : 'bg-transparent py-5'
+        }`}
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget) setNavEntered(true);
       }}
@@ -221,15 +256,20 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
 
           {/* Mobile Menu Button */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            ref={toggleBtnRef}
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
             style={{
               background: 'transparent',
               border: 'none',
               color: colors.textPrimary,
               cursor: 'pointer',
               padding: '8px',
+              minWidth: '44px',
+              minHeight: '44px',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
             }}
             className="mobile-toggle"
             aria-label="Toggle navigation"
@@ -253,31 +293,34 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           }}
           className="mobile-menu"
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              aria-current={activeSection === link.href.replace('/#', '') ? 'location' : undefined}
-              onClick={event => handleSectionClick(event, link.href)}
-              style={{
-                color: colors.textPrimary,
-                fontSize: '1.05rem',
-                fontWeight: 600,
-                textDecoration: 'none',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                background: activeSection === link.href.replace('/#', '') ? 'color-mix(in srgb, var(--accent-primary) 10%, transparent)' : 'transparent',
-              }}
-            >
-              {link.name}
-            </a>
-          ))}
+          <div className="mobile-menu-links">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                aria-current={activeSection === link.href.replace('/#', '') ? 'location' : undefined}
+                onClick={event => handleSectionClick(event, link.href)}
+                style={{
+                  color: colors.textPrimary,
+                  fontSize: '1.05rem',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  background: activeSection === link.href.replace('/#', '') ? 'color-mix(in srgb, var(--accent-primary) 10%, transparent)' : 'transparent',
+                }}
+              >
+                {link.name}
+              </a>
+            ))}
+          </div>
           <button
+            type="button"
             onClick={() => {
               setMobileMenuOpen(false);
               navigateToSection('contact');
             }}
-            className="btn-primary"
+            className="btn-primary mobile-menu-cta"
             style={{ marginTop: '12px', width: '100%', justifyContent: 'center' }}
           >
             <span>Let's Talk</span>
@@ -298,5 +341,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
         }
       `}</style>
     </header>
+    </>
   );
 };

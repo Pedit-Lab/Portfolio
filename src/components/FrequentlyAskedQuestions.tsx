@@ -43,6 +43,7 @@ const questions = [
 export function FrequentlyAskedQuestions() {
   const { colors } = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
 
   return (
@@ -69,11 +70,11 @@ export function FrequentlyAskedQuestions() {
             </motion.p>
           </header>
 
-          <div className="faq-list">
+          <div className="faq-list" data-show-all={showAllMobile || undefined}>
             {questions.map((item, index) => {
               const isOpen = openIndex === index;
               return (
-                <article className={`faq-item${isOpen ? ' is-open' : ''}`} key={item.question}>
+                <article className={`faq-item${isOpen ? ' is-open' : ''}${index >= 4 ? ' faq-item--extra' : ''}`} key={item.question}>
                   <h3 className="faq-item-heading">
                     <button
                       id={`faq-question-${index}`}
@@ -100,6 +101,15 @@ export function FrequentlyAskedQuestions() {
               );
             })}
           </div>
+
+          <button
+            type="button"
+            className="faq-show-all-btn mobile-only"
+            aria-expanded={showAllMobile}
+            onClick={() => setShowAllMobile((prev) => !prev)}
+          >
+            {showAllMobile ? 'Show fewer questions' : `Show all ${questions.length} questions`}
+          </button>
 
           <a className="faq-contact-link" href="#contact">
             Still have a question? Talk to us

@@ -550,54 +550,57 @@
   .wz-checkout-layout, .wz-split-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ─── MOBILE (≤ 640px) ─────────────────────────────────────── */
-@media (max-width: 640px) {
+/* ─── MOBILE (≤ 767px) ─────────────────────────────────────── */
+@media (max-width: 767px) {
   #main.pricing-page-main {
-    padding-top: 118px !important;
-    padding-block-start: 118px !important;
+    padding-top: 88px !important;
+    padding-block-start: 88px !important;
+    padding-bottom: 24px !important;
   }
 
   /* Header - kept as normal (left aligned) */
   .wz-header-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 28px;
+    gap: 10px;
+    margin-bottom: 16px;
   }
+  .wz-top-nav { margin-bottom: 6px; }
+  .wz-return-link { min-height: 44px; }
+  .wz-orders-trigger { min-height: 44px; padding: 6px 12px; }
   .wz-head     { text-align: left; }
-  .wz-head h2  { font-size: 1.6rem; }
-  .wz-head p   { font-size: 0.88rem; }
+  .wz-head h2  { font-size: 1.45rem; margin-bottom: 4px; }
+  .wz-head p   { font-size: 0.875rem; line-height: 1.4; }
 
   /* Stepper */
-  .wz-stepper  { align-self: stretch; justify-content: center; }
+  .wz-stepper  { align-self: stretch; justify-content: center; gap: 8px; }
   .wz-step     { padding: 4px; }
-  .wz-step.active { padding: 4px 14px 4px 4px; }
+  .wz-step.active { padding: 4px 12px 4px 4px; }
   .wz-step-label { display: none; }
-  .wz-step.active .wz-step-label { display: inline; }
+  .wz-step.active .wz-step-label { display: inline; font-size: 0.8rem; }
 
   /* Step 1 – Service grid: 2-col on phone */
   .wz-services,
-  .wz-services.wz-services--seven { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .wz-services.wz-services--seven { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .wz-service {
-    padding: 14px 12px;
+    padding: 12px 10px;
     gap: 2px;
     text-align: left;
     align-items: stretch;
+    border-radius: 13px;
   }
   .wz-service-image {
     width: 100%;
-    height: 72px;
+    height: 44px;
     object-fit: contain;
-
     transform-origin: center;
-    margin-bottom: 0;
+    margin-bottom: 2px;
     display: block;
   }
-  /* Only service name centered */
   .wz-service h3 {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 700;
-    margin: 2px 0 6px;
+    margin: 2px 0 4px;
     min-height: unset;
     text-align: center;
     justify-content: center;
@@ -605,16 +608,16 @@
     width: 100%;
     line-height: 1.25;
   }
-  /* Tags kept as normal (left aligned) */
   .wz-service-tags {
-    margin: 4px 0 0;
+    margin: 2px 0 0;
     padding: 0;
-    gap: 6px;
+    gap: 4px;
     display: flex;
     flex-direction: column;
   }
+  .wz-service-tags li:nth-child(n+4) { display: none; }
   .wz-service-tags li {
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
@@ -622,7 +625,7 @@
     line-height: 1.3;
   }
   .wz-service-tags li .wz-dot {
-    margin: 5px 8px 0 0;
+    margin: 5px 6px 0 0;
     width: 4px;
     height: 4px;
     flex-shrink: 0;
@@ -635,20 +638,95 @@
     text-align: left;
   }
 
-  /* Step 2 – Plan cards */
-  .wz-packages { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .wz-pkg      { padding: 18px 16px; }
-  .wz-pkg-price { font-size: 1.6rem !important; }
-  .wz-features { gap: 7px; margin: 12px 0 16px; }
-  .wz-features li { font-size: 0.8rem; }
+  /* Step 2 – Mobile Plan Tabs + Active Plan Card */
+  .wz-pkg-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .wz-pkg-tab {
+    min-height: 48px;
+    padding: 8px 6px;
+    border-radius: 11px;
+    border: 1px solid var(--color-border-color);
+    background: var(--color-bg-card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .wz-pkg-tab small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .wz-pkg-tab.is-selected {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 14%, var(--color-bg-card));
+    color: var(--color-text-primary);
+  }
+  .wz-pkg-tab.is-selected small {
+    color: var(--color-primary);
+  }
+  .wz-packages { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wz-pkg:not(.selected) { display: none; }
+  .wz-pkg      { padding: 16px 14px; border-radius: 14px; }
+  .wz-pkg.selected { transform: none; }
+  .wz-pkg-price { font-size: 1.45rem !important; margin-bottom: 8px !important; }
+  .wz-features { gap: 6px; margin: 10px 0 12px; }
+  .wz-features li { font-size: 0.8125rem; line-height: 1.4; }
 
   .wz-order-summary-side { display: none; }
+  .wz-mobile-summary-wrap {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .wz-mobile-summary-toggle {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-color);
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .wz-mobile-summary-body .wz-panel {
+    position: static !important;
+  }
 
   /* Step 2 – IoT notice */
-  .wz-iot-notice { flex-wrap: wrap; }
+  .wz-iot-notice { flex-wrap: wrap; padding: 10px 12px !important; font-size: 0.8125rem !important; }
 
-  /* Addons - organized 2-row layout on mobile */
-  .wz-addons   { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* Addons - compact 2-row layout on mobile */
+  .wz-addons   { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .wz-addons:not([data-show-all="true"]) > .wz-addon:nth-child(n+5) { display: none; }
+  .wz-addons-toggle {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-color);
+    background: var(--color-bg-tertiary);
+    color: var(--color-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    justify-content: center;
+    align-items: center;
+  }
   .wz-addon {
     display: grid;
     grid-template-areas:
@@ -656,16 +734,16 @@
       "meta qty";
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px 12px;
-    padding: 14px 14px;
-    border-radius: 14px;
+    gap: 6px 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
   }
   .wz-addon > div:first-child {
     display: contents;
   }
   .wz-addon-name {
     grid-area: name;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
     font-weight: 700;
     margin-bottom: 0;
     line-height: 1.3;
@@ -679,47 +757,52 @@
   .wz-qty {
     grid-area: qty;
     justify-self: end;
-    gap: 8px;
-    padding: 3px;
+    gap: 6px;
+    padding: 2px;
   }
   .wz-qty button {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
   .wz-qty span {
     min-width: 22px;
     font-size: 0.95rem;
   }
 
-  /* Panel padding */
-  .wz-panel { padding: 18px 14px; }
-  .wz-title { font-size: 1.15rem; margin-bottom: 4px; }
-  .wz-sub   { font-size: 0.78rem; margin-bottom: 16px; line-height: 1.4; }
+  /* Panel & inputs */
+  .wz-panel { padding: 14px 12px; border-radius: 14px; }
+  .wz-title { font-size: 1.08rem; margin-bottom: 4px; }
+  .wz-sub   { font-size: 0.8125rem; margin-bottom: 12px; line-height: 1.4; }
+  .wz-field .input-field { font-size: 1rem; min-height: 44px; padding: 10px 12px; }
+  .wz-file-remove { width: 44px; height: 44px; }
 
   /* Step 3 – Checkout table: hide delivery column so it's Item + Price only */
   .wz-col-delivery { display: none; }
 
   /* Bottom bar */
-  .wz-bar { bottom: 12px; padding: 12px 14px; border-radius: 14px; }
-  .wz-bar-info strong { font-size: 1.02rem; }
-  .wz-bar-actions { width: 100%; margin-left: 0; }
-  .wz-bar-actions:not(.wz-bar-actions--checkout) button { flex: 1; }
-  .wz-bar-actions--checkout { flex-direction: column; }
-  .wz-bar-actions--checkout > button { width: 100%; }
-  .wz-checkout-submit-group { width: 100%; }
-  .wz-checkout-submit-btn { flex: 1; }
-  .wz-channel-trigger { min-width: 124px; }
+  .wz-bar { bottom: 10px; padding: 10px 12px; border-radius: 13px; gap: 8px; margin-top: 16px; }
+  .wz-bar-info strong { font-size: 1rem; }
+  .wz-bar-actions { width: 100%; margin-left: 0; gap: 8px; }
+  .wz-bar-actions:not(.wz-bar-actions--checkout) button { flex: 1; min-height: 44px; padding: 10px 14px !important; }
+  .wz-bar-actions--checkout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; width: 100%; }
+  .wz-bar-actions--checkout > button { width: auto; min-height: 44px; padding: 10px 12px !important; }
+  .wz-checkout-submit-group { width: 100%; gap: 6px; }
+  .wz-checkout-submit-btn { flex: 1; min-height: 44px; padding: 10px 12px !important; }
+  .wz-channel-trigger { min-width: 104px; min-height: 44px; padding: 0 9px; font-size: 0.82rem; }
 
   /* Orders modal */
   .wz-orders-backdrop { padding: 10px; align-items: flex-end; }
   .wz-orders-modal { max-height: 92dvh; border-radius: 18px 18px 0 0 !important; }
-  .wz-orders-header { padding: 16px 16px 12px; }
-  .wz-orders-body { padding: 14px 16px 20px; }
-  .wz-order-meta-grid { grid-template-columns: minmax(0, 1fr); }
+  .wz-orders-header { padding: 14px 14px 10px; }
+  .wz-orders-close { width: 44px; height: 44px; }
+  .wz-orders-body { padding: 12px 14px 18px; }
+  .wz-order-card { padding: 12px; gap: 10px; border-radius: 14px; }
+  .wz-order-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wz-order-btn, .wz-order-delete { min-height: 44px; }
   .wz-order-delete { margin-left: 0; }
 
   /* Step 4 – Success screen */
-  .wz-success { padding: 24px 20px; }
+  .wz-success { padding: 22px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -732,25 +815,25 @@
 /* ─── XS PHONES (≤ 400px) ──────────────────────────────────── */
 @media (max-width: 400px) {
   #main.pricing-page-main {
-    padding-top: 108px !important;
-    padding-block-start: 108px !important;
+    padding-top: 84px !important;
+    padding-block-start: 84px !important;
   }
-  .wz-head h2 { font-size: 1.35rem; }
+  .wz-head h2 { font-size: 1.32rem; }
   .wz-step-circle { width: 26px; height: 26px; font-size: 0.75rem; }
   .wz-step-line { min-width: 10px; }
   .wz-step.active .wz-step-label { font-size: 0.75rem; }
-  .wz-service { padding: 12px 10px; }
-  .wz-service-image { height: 64px; margin-bottom: 0; }
+  .wz-service { padding: 10px 8px; }
+  .wz-service-image { height: 40px; margin-bottom: 2px; }
   .wz-service h3 { font-size: 0.8rem; margin: 2px 0 4px; }
-  .wz-service-tags { gap: 4px; }
-  .wz-service-tags li { font-size: 0.62rem; }
+  .wz-service-tags { gap: 3px; }
+  .wz-service-tags li { font-size: 0.68rem; }
 
   .wz-addon {
-    padding: 12px 12px;
-    gap: 6px 10px;
+    padding: 10px 10px;
+    gap: 6px 8px;
   }
-  .wz-addon-name { font-size: 0.86rem; }
-  .wz-addon-meta { font-size: 0.72rem; }
-  .wz-qty button { width: 30px; height: 30px; font-size: 1rem; }
+  .wz-addon-name { font-size: 0.84rem; }
+  .wz-addon-meta { font-size: 0.74rem; }
+  .wz-qty button { width: 44px; height: 44px; font-size: 1rem; }
   .wz-qty span { min-width: 18px; font-size: 0.88rem; }
 }

@@ -18,6 +18,7 @@ export function FloatingControls() {
   const dockRef = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [hasOpenModal, setHasOpenModal] = useState(false);
   const { pathname, search } = useLocation();
   const { scrollToTop } = useQuickNavigation();
 
@@ -104,12 +105,20 @@ export function FloatingControls() {
       pricingObserver?.observe(pricingContent, { childList: true, subtree: true });
       readPricingStep();
     }
+    const checkModals = () => {
+      setHasOpenModal(Boolean(document.querySelector('.wz-orders-backdrop, .detail-modal-backdrop')));
+    };
+    checkModals();
+    const modalObserver = new MutationObserver(checkModals);
+    modalObserver.observe(document.body, { childList: true, subtree: true });
+
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     viewport?.addEventListener('resize', schedule);
     viewport?.addEventListener('scroll', schedule);
     if (!frame) update();
     return () => {
+      modalObserver.disconnect();
       pricingObserver?.disconnect();
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -122,9 +131,10 @@ export function FloatingControls() {
 
   return (
     <div
-      className={`floating-controls${pathname === '/' ? ' floating-controls--hero-mount' : ''}`}
+      className={`floating-controls${pathname === '/' ? ' floating-controls--hero-mount' : ''}${hasOpenModal ? ' floating-controls--modal-hidden' : ''}`}
       ref={dockRef}
       style={motionStyle}
+      aria-hidden={hasOpenModal || undefined}
     >
       <button
         type="button"

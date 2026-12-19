@@ -536,15 +536,21 @@
 }
 
 /* ─── Responsive ─── */
-@media (max-width: 640px) {
-  .floating-controls { --floating-edge: 14px; --floating-control-size: 60px; --floating-panel-height: 420px; gap: 8px; }
-  .floating-scroll-top { width: 40px; height: 40px; }
-  .chat-badge { width: 34px; height: 22px; right: -3px; bottom: -4px; border-width: 1px; letter-spacing: 0; }
-  .chat-badge span:first-child { font-size: 8px; }
-  .chat-badge span:last-child { font-size: 9px; }
+@media (max-width: 767px) {
+  .floating-controls { --floating-edge: 12px; --floating-control-size: 50px; --floating-panel-height: 400px; gap: 8px; }
+  .floating-scroll-top { width: 44px; height: 44px; }
+  .chat-badge { width: 32px; height: 20px; right: -3px; bottom: -4px; border-width: 1px; letter-spacing: 0; }
+  .chat-badge span:first-child { font-size: 7.5px; }
+  .chat-badge span:last-child { font-size: 8.5px; }
   .chat-badge::after { bottom: -4px; right: 6px; border-width: 5px 4px 0; }
   .chat-input { font-size: 16px; min-height: 44px; }
   .chat-send-btn { width: 44px; height: 44px; }
+}
+
+.floating-controls--modal-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

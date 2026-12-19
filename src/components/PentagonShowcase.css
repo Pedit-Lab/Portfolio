@@ -114,11 +114,20 @@
 @media(max-width:1000px){.pentagon-showcase{grid-template-columns:minmax(0,1fr)}.pentagon-stage{width:min(100%,380px)}.pentagon-label{font-size:1rem}}
 @media(max-width:767px){
   .pentagon-showcase--horizontal-service .service-card{display:flex!important;flex-direction:column!important;min-height:0}
-  .pentagon-showcase--horizontal-service .service-card-media{height:180px;flex:0 0 180px;width:100%}
+  .pentagon-showcase--horizontal-service .service-card-media{height:115px;flex:0 0 115px;width:100%}
   .pentagon-showcase--horizontal-service .service-card-media-fade{background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--color-bg-card) 92%,transparent) 100%)}
-  .pentagon-showcase--horizontal-service .service-card-body{padding:16px}
+  .pentagon-showcase--horizontal-service .service-card-body{padding:14px}
+  .pentagon-showcase--horizontal-service .service-card-top-meta{margin-bottom:6px}
+  .pentagon-showcase--horizontal-service .service-card-heading-row{flex-direction:row!important;align-items:center!important;margin-bottom:8px!important}
+  .pentagon-showcase--horizontal-service .service-card-title-line h3{font-size:1.05rem!important;line-height:1.25!important}
+  .pentagon-showcase--horizontal-service .service-card-desc{font-size:.84rem!important;line-height:1.45!important;margin-bottom:10px!important}
+  .pentagon-showcase--horizontal-service .service-card-tech{gap:6px!important;margin-bottom:10px!important}
+  .pentagon-showcase--horizontal-service .service-card-specs{gap:6px;margin:0 0 10px}
+  .pentagon-showcase--horizontal-service .service-card-spec-item{padding:7px 9px}
+  .pentagon-showcase--horizontal-service .service-card-spec-item strong{font-size:.75rem}
+  .pentagon-showcase--horizontal-service .service-card-cta{min-height:44px;padding:10px 14px!important}
 }
-@media(max-width:600px){.pentagon-stage{width:min(100%,320px)}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:24px!important}.pentagon-showcase--horizontal-service .service-card{padding:0!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 48px)!important;height:180px!important;margin:-24px -24px 22px!important}.pentagon-showcase .concept-project .concept-preview{height:210px!important}.pentagon-showcase .concept-project .concept-details{padding:24px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 24px 24px!important}}
+@media(max-width:600px){.pentagon-stage{width:min(100%,320px)}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:14px!important}.pentagon-showcase--horizontal-service .service-card{padding:0!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 28px)!important;height:115px!important;margin:-14px -14px 12px!important}.pentagon-showcase .concept-project .concept-preview{height:160px!important}.pentagon-showcase .concept-project .concept-details{padding:14px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 14px 14px!important}}
 @media(prefers-reduced-motion:reduce){
   .pentagon-node,.pentagon-face::before,.pentagon-face img{transition:none}
   .pentagon-stage,.pentagon-node,.pentagon-details{opacity:1;transform:none}
@@ -150,7 +159,7 @@
     color:var(--color-primary);
   }
   .showcase-controls button:disabled{cursor:default;opacity:.4}
-  .showcase-indicators button{border:0;background:transparent}
+  .showcase-indicators button{border:0;background:transparent;min-inline-size:28px;min-block-size:44px;display:grid;place-items:center}
   .showcase-indicators button::before{
     content:'';
     inline-size:8px;
@@ -161,6 +170,12 @@
   .showcase-indicators button[aria-current]::before{
     background:var(--color-primary);
     border-color:var(--color-primary);
+  }
+  .pentagon-details,
+  .pentagon-showcase[data-entered="true"] .pentagon-details{
+    opacity:1!important;
+    transform:none!important;
+    animation:none!important;
   }
   .pentagon-details{
     position:relative;

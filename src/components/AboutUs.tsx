@@ -59,6 +59,7 @@ export const AboutUs: React.FC = () => {
     () => [
       {
         label: 'End-to-End Product Lifecycle',
+        shortLabel: 'End-to-End',
         icon: <Rocket size={18} aria-hidden="true" />,
         color: colors.primary,
         pillarIndex: 0,
@@ -66,6 +67,7 @@ export const AboutUs: React.FC = () => {
       },
       {
         label: 'AI & Workflow Automation',
+        shortLabel: 'AI & Auto',
         icon: <Bot size={18} aria-hidden="true" />,
         color: colors.accentPurple,
         pillarIndex: 1,
@@ -73,6 +75,7 @@ export const AboutUs: React.FC = () => {
       },
       {
         label: 'Scalable & Secure Cloud Systems',
+        shortLabel: 'Cloud',
         icon: <ShieldCheck size={18} aria-hidden="true" />,
         color: colors.accentCyan,
         pillarIndex: 2,
@@ -80,6 +83,7 @@ export const AboutUs: React.FC = () => {
       },
       {
         label: 'IoT & Remote Monitoring',
+        shortLabel: 'IoT',
         icon: <Radio size={18} aria-hidden="true" />,
         color: colors.accentEmerald,
         pillarIndex: 3,
@@ -87,6 +91,7 @@ export const AboutUs: React.FC = () => {
       },
       {
         label: 'High-Performance Architecture',
+        shortLabel: 'Speed',
         icon: <Zap size={18} aria-hidden="true" />,
         color: colors.accentPurple,
         pillarIndex: 4,
@@ -206,6 +211,7 @@ export const AboutUs: React.FC = () => {
                 PEDIT Lab is a software engineering and digital product studio. We solve complex business problems with reliable, high-performance software, from initial concept and architecture to production launch.
               </motion.p>
               <motion.p
+                className="about-body-secondary mobile-hide"
                 {...reveal(0.34, 12, 0.34)}
                 style={{
                   fontSize: '0.96rem',
@@ -269,7 +275,10 @@ export const AboutUs: React.FC = () => {
                         {...reveal(0.4 + index * 0.045, 10, 0.32, 0.9)}
                       >
                         <span className="about-arc-node-icon">{badge.icon}</span>
-                        <span className="about-arc-node-label">{badge.label}</span>
+                        <span className="about-arc-node-label">
+                          <span className="mobile-hide">{badge.label}</span>
+                          <span className="mobile-only">{badge.shortLabel}</span>
+                        </span>
                       </motion.button>
                     );
                   })}
