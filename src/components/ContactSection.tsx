@@ -260,7 +260,7 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <div>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.textMuted, display: 'block' }}>
-                    HEADQUARTERS LOCATION
+                    LOCATION
                   </span>
                   <span style={{ fontSize: '0.95rem', fontWeight: 700, color: colors.textPrimary }}>
                     {envConfig.companyLocation}
@@ -299,7 +299,7 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <div>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: colors.textMuted, display: 'block' }}>
-                    DIRECT PHONE / WHATSAPP
+                    PHONE
                   </span>
                   <span style={{ fontSize: '1.05rem', fontWeight: 700, color: colors.textPrimary }}>
                     {envConfig.companyPhone}
@@ -407,7 +407,7 @@ export const ContactSection: React.FC = () => {
                   </label>
                   <input
                     type="tel" autoComplete="tel"
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+947XXXXXXX"
                     className="input-field"
                     id="contact-phone" name="phone" value={formData.phone}
                     onChange={(e) => updateField('phone', e.target.value)}
@@ -495,7 +495,7 @@ export const ContactSection: React.FC = () => {
                   rows={3}
                   required
                   aria-invalid={Boolean(validationError && !formData.message.trim())}
-                  placeholder="Tell us about your software requirements, design needs, cloud goals, IoT use case, or AI workflow..."
+                  placeholder="Tell us about your requirements and goals"
                   className="input-field"
                   style={{ resize: 'vertical' }}
                   id="contact-message" name="message" value={formData.message}

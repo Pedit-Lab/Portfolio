@@ -62,6 +62,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   const { navigateToSection } = useQuickNavigation();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const projectsRailListRef = useRef<HTMLDivElement>(null);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
   const [selectedProductId, setSelectedProductId] = useState<string>('software');
@@ -249,6 +250,17 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
 
   const activeProduct = filteredProducts[activeIndex] ?? products[0];
 
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 720px)').matches) return;
+    const rail = projectsRailListRef.current;
+    const activeItem = rail?.querySelector<HTMLElement>('.projects-rail-item.is-active');
+    if (!rail || !activeItem) return;
+
+    const firstItem = rail.querySelector<HTMLElement>('.projects-rail-item');
+    const left = activeItem.offsetLeft - (firstItem?.offsetLeft ?? 0);
+    rail.scrollTo({ left: Math.max(0, left), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  }, [activeProduct.id, prefersReducedMotion]);
+
   const handleSelectCategory = (category: CategoryFilter) => {
     setSelectedCategory(category);
     const nextList = category === 'All' ? products : products.filter(p => p.category === category);
@@ -395,7 +407,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
               </div>
             </div>
 
-            <div className="projects-rail-list" role="listbox" aria-label="Projects in selected category">
+            <div ref={projectsRailListRef} className="projects-rail-list" role="listbox" aria-label="Projects in selected category">
               {filteredProducts.map(prod => {
                 const isActive = prod.id === activeProduct.id;
                 const shortTitle = prod.shortName ?? prod.name.split(' (')[0];

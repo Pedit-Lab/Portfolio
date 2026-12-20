@@ -891,4 +891,777 @@
       transition: none !important;
     }
   }
+
+  /* #student-support: 1-section = 1-page mobile framing below the fixed navbar */
+  .portfolio-main > .premium-section#student-support {
+    min-height: var(--mobile-page-height) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
+    padding-bottom: max(var(--mobile-bottom-safe-gap, 72px), 76px) !important;
+    overflow-x: clip !important;
+  }
+
+  #student-support > .container-custom {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: clamp(8px, 1.6svh, 14px);
+  }
+
+  #student-support .student-support-visual { display: none !important; }
+
+  /* Centered panel with symmetric left/right breathing room */
+  #student-support .student-support-panel {
+    width: 100% !important;
+    max-width: 364px !important;
+    margin-inline: auto !important;
+    padding: 12px !important;
+    border-radius: 14px !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .light #student-support .student-support-panel {
+    background: #ffffff !important;
+    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 14px 34px -18px rgba(15, 23, 42, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  /* Compact 2x4 vertical icon + title tiles (descriptions hidden on mobile) */
+  #student-support .student-support-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: none !important;
+    gap: 8px !important;
+  }
+
+  #student-support .student-support-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 9px 10px !important;
+    min-height: 46px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    border-radius: 11px !important;
+    border: 1px solid var(--border-subtle) !important;
+    position: relative !important;
+    isolation: isolate !important;
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-elevated-1)) !important;
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  #student-support .student-support-item::after,
+  #student-support .student-support-icon::after { display: none !important; }
+
+  #student-support .student-support-icon {
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    place-items: center !important;
+    overflow: hidden !important;
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-elevated-1)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, var(--border-subtle)) !important;
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  #student-support .student-support-icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  #student-support .student-support-icon--emerald { color: var(--color-accent-emerald) !important; }
+
+  #student-support .student-support-card-content {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #student-support .student-support-card-title {
+    margin: 0 !important;
+    color: var(--text-primary) !important;
+    font-size: 0.78rem !important;
+    line-height: 1.22 !important;
+    font-weight: 600 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+  }
+
+  #student-support .student-support-card-description { display: none !important; }
+
+  .light #student-support .student-support-item {
+    background: #f4f8fd !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+  }
+
+  .light #student-support .student-support-item .student-support-icon {
+    background: rgba(2, 132, 199, 0.1) !important;
+    border-color: rgba(2, 132, 199, 0.2) !important;
+    color: #0284c7 !important;
+  }
+
+  /* Header typography on mobile */
+  #student-support .about-kicker { margin-bottom: 10px !important; }
+  #student-support .about-kicker > span { font-size: 0.64rem !important; letter-spacing: 1.4px !important; }
+  #student-support .about-intro { margin-block-end: 0 !important; }
+
+  #student-support h2.section-title {
+    font-size: clamp(1.35rem, 5.5vw, 1.6rem) !important;
+    line-height: 1.15 !important;
+  }
+
+  #student-support .about-intro > p {
+    font-size: clamp(13px, 3.4vw, 13.5px) !important;
+    line-height: 1.35 !important;
+    max-width: 34ch !important;
+    margin-inline: auto !important;
+    text-align: center;
+  }
+
+  /* Visible, balanced side-by-side CTA row beneath the tile grid */
+  #student-support .student-support-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 12px !important;
+  }
+
+  #student-support .student-support-actions :is(.btn-primary, .btn-secondary) {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 8px !important;
+    gap: 5px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    justify-content: center !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  @media (max-width: 370px) {
+    #student-support .student-support-actions :is(.btn-primary, .btn-secondary) {
+      padding: 10px 6px !important;
+      font-size: 0.74rem !important;
+    }
+  }
+
+  @media (max-height: 720px) {
+    #student-support > .container-custom { gap: 8px !important; }
+    #student-support .about-kicker { margin-bottom: 8px !important; }
+    #student-support .about-intro > p {
+      max-width: 100% !important;
+      font-size: 0.75rem !important;
+      line-height: 1.15 !important;
+    }
+    #student-support h2.section-title {
+      font-size: 1.3rem !important;
+      line-height: 1.1 !important;
+    }
+    #student-support .student-support-grid { row-gap: 6px !important; }
+    #student-support .student-support-item { padding-block: 3px !important; }
+  }
+
+  /* Mobile-only GPU entrance motion (transform & opacity only) */
+  @keyframes student-support-mobile-fade-up {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  #student-support .student-support-panel {
+    animation: student-support-mobile-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #student-support .student-support-panel { animation: none !important; }
+  }
+
+  /* Show the desktop right-side team photo above the advantage card on mobile. */
+  #why-us .why-showcase {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #why-us .why-photo-panel {
+    display: block !important;
+    grid-row: 1;
+    width: 100%;
+    min-height: 0 !important;
+    height: clamp(112px, 17svh, 144px);
+    aspect-ratio: auto !important;
+    border-radius: 14px !important;
+  }
+
+  #why-us .why-photo-panel > img {
+    object-fit: cover;
+    object-position: center 24%;
+  }
+
+  #why-us .why-photo-panel > div {
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    gap: 3px;
+  }
+
+  #why-us .why-photo-panel > div strong { font-size: 0.85rem; }
+  #why-us .why-photo-panel > div span { font-size: 0.68rem; }
+
+  #why-us .why-slider-column { grid-row: 2; }
+
+  #products .projects-rail-list {
+    padding-inline-end: calc(100% - 142px) !important;
+  }
+
+  /* Stack the four impact metrics as compact, readable mobile list rows. */
+  #impact .metric-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  #impact .metric-grid > .impact-card {
+    display: grid !important;
+    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-areas:
+      "icon value"
+      "icon label"
+      "icon detail";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 0;
+    min-height: 70px;
+    padding: 8px 12px !important;
+    border-radius: 13px !important;
+  }
+
+  #impact .metric-grid > .impact-card::before { left: 12px; right: 12px; }
+  #impact .impact-card-icon { grid-area: icon; width: 34px !important; height: 34px !important; margin: 0 !important; }
+  #impact .metric-grid .metric-value { grid-area: value; margin: 0 !important; font-size: 1.45rem !important; line-height: 1 !important; letter-spacing: -0.8px !important; }
+  #impact .metric-grid h4 { grid-area: label; margin: 0 !important; font-size: 0.82rem !important; line-height: 1.2 !important; }
+  #impact .metric-grid p { grid-area: detail; margin: 0 !important; font-size: 0.72rem !important; line-height: 1.25 !important; }
+
+  /* Keep the CTA illustration between its copy and the four mobile actions. */
+  .portfolio-main > .premium-section#cta {
+    min-height: var(--mobile-page-height) !important;
+    padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
+    padding-bottom: max(var(--mobile-bottom-safe-gap, 72px), 112px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #cta > .container-custom {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  #cta .project-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 !important;
+    justify-content: space-evenly;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+  #cta .project-copy { display: contents !important; }
+  #cta .project-content { order: 1; }
+  #cta .project-art {
+    display: block !important;
+    order: 2;
+    width: 100%;
+    height: clamp(116px, 18svh, 145px);
+    aspect-ratio: auto !important;
+    border-radius: 13px;
+  }
+  #cta .project-art-pause { width: 44px; height: 44px; }
+  #cta .project-actions {
+    order: 3;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-areas: "contact email" "service student";
+    gap: 8px !important;
+    width: 100%;
+  }
+  #cta .project-actions > .project-primary { grid-area: contact; }
+  #cta .project-actions > a[href^="mailto:"] { grid-area: email; }
+  #cta .project-actions > a[href="#service-pricing"] { grid-area: service; }
+  #cta .project-actions > a[href="#student-pricing"] { grid-area: student; }
+  #cta .project-action { min-width: 0; min-height: 46px !important; padding: 10px 8px !important; }
+  #cta .project-toast { order: 4; }
+
+  /* Compact the Contact section into one mobile screen while retaining all fields. */
+  .portfolio-main > .premium-section#contact {
+    min-height: var(--mobile-page-height) !important;
+    padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
+    padding-bottom: max(var(--mobile-bottom-safe-gap, 72px), 76px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #contact > .container-custom {
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  #contact .section-intro {
+    gap: 4px !important;
+    margin-block-end: 0 !important;
+  }
+  #contact .section-intro > .section-eyebrow {
+    padding: 3px 10px !important;
+    margin-bottom: 2px !important;
+  }
+  #contact .section-intro > .section-eyebrow span { font-size: 0.64rem !important; }
+  .portfolio-main #contact h2.section-title {
+    font-size: 1.5rem !important;
+    line-height: 1.12 !important;
+    margin: 0 !important;
+  }
+  #contact .section-intro > p {
+    max-width: 36ch !important;
+    font-size: 0.82rem !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+  }
+  #contact .contact-grid { gap: 8px !important; }
+  #contact .contact-info { padding: 8px !important; }
+  #contact .contact-info .contact-methods { gap: 6px !important; }
+  #contact .contact-info .contact-methods > .glass-card { padding: 7px 8px !important; gap: 7px !important; }
+  #contact .contact-info .glass-card > div:first-child { width: 28px !important; height: 28px !important; }
+  #contact .contact-info .glass-card > div:first-child svg { width: 17px; height: 17px; }
+  #contact .contact-info .glass-card > div:last-child > span:last-child {
+    font-size: 0.8rem !important;
+    line-height: 1.15;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  #contact .contact-info .contact-methods > .glass-card:nth-child(2) > div:last-child > span:first-child { font-size: 0.56rem !important; }
+  #contact .contact-info .contact-methods > .glass-card:nth-child(3) > div:last-child > span:last-child {
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #contact .contact-grid > .glass-card:last-child { padding: 10px !important; }
+  #contact .contact-grid form { gap: 6px !important; }
+  #contact .contact-grid form h3 { font-size: 1.05rem !important; line-height: 1.15; margin: 0 0 2px !important; }
+  #contact .contact-grid form label { font-size: 0.73rem !important; line-height: 1.15; margin-bottom: 3px !important; }
+  #contact .contact-grid .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+  #contact .contact-grid form .input-field { min-height: 44px !important; padding: 7px 9px !important; font-size: 0.86rem !important; }
+  #contact .contact-grid form select.input-field { font-size: 0.76rem !important; }
+  #contact .contact-grid textarea.input-field { height: 58px !important; min-height: 58px !important; font-size: 0.82rem !important; }
+  #contact .contact-submit-row { gap: 6px !important; margin-top: 2px !important; }
+  #contact .contact-channel-trigger { min-width: 0 !important; min-height: 44px !important; padding-inline: 8px !important; font-size: 0.78rem !important; }
+  #contact .contact-grid .btn-primary { min-height: 44px !important; padding: 8px 10px !important; font-size: 0.82rem !important; }
+}
+
+/* Footer layout: keep the brand and links balanced, with contact details below. */
+@media (max-width: 600px) {
+  .premium-footer {
+    padding: 22px 0 76px !important;
+  }
+
+  .premium-footer .container-custom > .footer-columns {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+    align-items: start;
+    column-gap: 14px !important;
+    row-gap: 18px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .premium-footer .footer-brand,
+  .premium-footer .footer-navigation,
+  .premium-footer .footer-headquarters {
+    min-width: 0;
+  }
+
+  .premium-footer .footer-brand {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .premium-footer .footer-brand > div:first-child {
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+
+  .premium-footer .footer-brand > div:first-child > img {
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px;
+  }
+
+  .premium-footer .footer-brand > div:first-child > span {
+    font-size: 1.05rem !important;
+    white-space: nowrap;
+  }
+
+  .premium-footer .footer-brand p {
+    max-width: 24ch;
+    margin: 0 !important;
+    font-size: 0.8rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .premium-footer .footer-social-links {
+    gap: 6px !important;
+    justify-content: flex-start;
+  }
+
+  .premium-footer .footer-social-links a {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px;
+  }
+
+  .premium-footer .footer-social-links img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .premium-footer .footer-navigation h4,
+  .premium-footer .footer-headquarters h4 {
+    margin: 0 0 7px !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0.06em;
+  }
+
+  .premium-footer .footer-navigation ul {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 8px !important;
+  }
+
+  .premium-footer .footer-navigation a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .premium-footer .footer-services {
+    display: none !important;
+  }
+
+  .premium-footer .footer-headquarters {
+    grid-column: 1 / -1;
+  }
+
+  .premium-footer .footer-headquarters > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px !important;
+  }
+
+  .premium-footer .footer-headquarters > div > div {
+    min-width: 0;
+    gap: 8px !important;
+  }
+
+  .premium-footer .footer-headquarters svg {
+    flex: 0 0 18px;
+  }
+
+  .premium-footer .footer-headquarters > div > div > div {
+    min-width: 0;
+  }
+
+  .premium-footer .footer-headquarters > div > div > div > span:first-child {
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .premium-footer .footer-headquarters a,
+  .premium-footer .footer-headquarters > div > div > div > span:last-child {
+    display: block;
+    min-height: 0;
+    font-size: 0.8rem !important;
+    line-height: 1.3 !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .premium-footer .footer-bottom {
+    padding-top: 12px !important;
+  }
+
+  .premium-footer .footer-bottom p {
+    max-width: 42ch;
+    font-size: 0.76rem !important;
+    line-height: 1.45 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #cta .project-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto auto auto !important;
+    grid-auto-flow: row !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  #cta .project-action {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    font-size: 0.84rem !important;
+    line-height: 1.15 !important;
+    gap: 6px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box;
+  }
+
+  /* Row 1: Full-width Contact us today */
+  #cta .project-action--contact,
+  #cta .project-primary {
+    grid-row: 1 !important;
+    grid-column: 1 / -1 !important;
+    order: 1 !important;
+  }
+
+  /* Row 2: Full-width Email */
+  #cta .project-action--email {
+    grid-row: 2 !important;
+    grid-column: 1 / -1 !important;
+    order: 2 !important;
+  }
+
+  /* Row 3: Service pricing (left) */
+  #cta .project-action--service {
+    grid-row: 3 !important;
+    grid-column: 1 / 2 !important;
+    order: 3 !important;
+    padding: 10px 8px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Row 3: Student pricing (right) */
+  #cta .project-action--student {
+    grid-row: 3 !important;
+    grid-column: 2 / 3 !important;
+    order: 4 !important;
+    padding: 10px 8px !important;
+    font-size: 0.78rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .premium-footer {
+    padding-top: 28px !important;
+    padding-bottom: 84px !important; /* Clears FloatingControls (scroll-top + ASK ME) */
+  }
+
+  .premium-footer .footer-columns {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    margin-bottom: 18px !important;
+  }
+
+  /* Hide duplicate Services Stack on mobile only */
+  .premium-footer .footer-services {
+    display: none !important;
+  }
+
+  /* Tier 1: Centered Brand + Single-Row Social Bar */
+  .premium-footer .footer-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    width: 100%;
+  }
+
+  .premium-footer .footer-brand-header {
+    justify-content: center !important;
+    margin-bottom: 8px !important;
+  }
+
+  .premium-footer .footer-brand-tagline {
+    max-width: 280px;
+    font-size: 0.84rem !important;
+    line-height: 1.45 !important;
+    margin: 0 auto 14px !important;
+  }
+
+  .premium-footer .footer-social-links {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  .premium-footer .footer-social-link {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    flex-shrink: 0;
+  }
+
+  /* Tier 2: Plain Text Navigation Links (Zero Boxes) */
+  .premium-footer .footer-navigation,
+  .premium-footer .footer-headquarters {
+    width: 100%;
+  }
+
+  .premium-footer .footer-section-title {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    text-align: center !important;
+    opacity: 0.78;
+    margin: 0 0 8px !important;
+  }
+
+  .premium-footer .footer-navigation ul,
+  .premium-footer .footer-nav-list {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0 18px !important;
+    width: 100%;
+  }
+
+  .premium-footer .footer-nav-item,
+  .premium-footer .footer-nav-item:last-child {
+    grid-column: auto !important;
+    width: auto !important;
+  }
+
+  .premium-footer .footer-navigation a,
+  .premium-footer .footer-nav-link,
+  .premium-footer .footer-nav-item:last-child .footer-nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    padding: 6px 4px !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Tier 3: Stacked Full-Width Headquarters Rows (Fixes peditlab@gmail.com Split) */
+  .premium-footer .footer-headquarters > div,
+  .premium-footer .footer-hq-list {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    width: 100% !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(73, 217, 245, 0.14) !important;
+    overflow: hidden;
+  }
+
+  .premium-footer .footer-headquarters > div > div,
+  .premium-footer .footer-hq-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    padding: 10px 16px !important;
+    box-sizing: border-box;
+  }
+
+  .premium-footer .footer-headquarters > div > div + div,
+  .premium-footer .footer-hq-item + .footer-hq-item {
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .premium-footer .footer-hq-icon {
+    margin-top: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .premium-footer .footer-hq-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .premium-footer .footer-hq-value,
+  .premium-footer .footer-headquarters a {
+    display: inline-block;
+    font-size: 0.88rem !important;
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+
+  /* Tier 4: Centered Copyright */
+  .premium-footer .footer-bottom {
+    justify-content: center !important;
+    text-align: center !important;
+    padding-top: 14px !important;
+  }
+
+  .premium-footer .footer-copyright {
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+    max-width: 310px;
+  }
+
+  /* Light Mode Contrast (keeps nav links borderless & #dfe9f5 footer band intact) */
+  :root.light .premium-footer .footer-navigation a,
+  :root.light .premium-footer .footer-nav-link,
+  :root.light .premium-footer .footer-nav-item:last-child .footer-nav-link {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  :root.light .premium-footer .footer-headquarters > div,
+  :root.light .premium-footer .footer-hq-list {
+    background: rgba(255, 255, 255, 0.86) !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+  }
+
+  :root.light .premium-footer .footer-headquarters > div > div + div,
+  :root.light .premium-footer .footer-hq-item + .footer-hq-item {
+    border-top-color: rgba(15, 23, 42, 0.09) !important;
+  }
 }

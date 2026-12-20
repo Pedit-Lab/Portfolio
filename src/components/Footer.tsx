@@ -20,6 +20,16 @@ const socialLinks = [
   { name: 'Gmail', href: `mailto:${envConfig.companyEmail}`, icon: <img src={gmailImg} alt="Gmail" width={18} height={18} /> },
 ].filter(({ href }) => href);
 
+const navigationLinks = [
+  ['Home', '/#hero'],
+  ['About Us', '/#about'],
+  ['Services', '/#services'],
+  ['Why Us', '/#why-us'],
+  ['Product Ideas', '/#products'],
+  ['Impact & Stats', '/#impact'],
+  ['Contact Us', '/#contact'],
+] as const;
+
 export const Footer: React.FC = () => {
   const { colors } = useTheme();
   const { navigateToSection } = useQuickNavigation();
@@ -38,7 +48,8 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="premium-footer"
+    <footer
+      className="premium-footer"
       style={{
         background: colors.bgSecondary,
         borderTop: `1px solid ${colors.borderColor}`,
@@ -49,7 +60,8 @@ export const Footer: React.FC = () => {
     >
       <AnimatedBackground />
       <div className="container-custom">
-        <div className="footer-columns"
+        <div
+          className="footer-columns"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
@@ -59,7 +71,7 @@ export const Footer: React.FC = () => {
         >
           {/* Column 1: Company Logo & Overview */}
           <div className="footer-brand">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+            <div className="footer-brand-header" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
               <img
                 src="/visuals/pedit-logo.webp"
                 decoding="async"
@@ -80,7 +92,7 @@ export const Footer: React.FC = () => {
               </span>
             </div>
 
-            <p style={{ fontSize: '0.86rem', color: colors.textSecondary, lineHeight: 1.55, marginBottom: '14px' }}>
+            <p className="footer-brand-tagline" style={{ fontSize: '0.86rem', color: colors.textSecondary, lineHeight: 1.55, marginBottom: '14px' }}>
               Clear, reliable digital products for growing businesses.
             </p>
 
@@ -93,6 +105,7 @@ export const Footer: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={name}
+                    className="footer-social-link"
                     style={{
                       width: '34px',
                       height: '34px',
@@ -116,34 +129,33 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Quick Links */}
           <div className="footer-navigation">
-            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
+            <h4 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Navigation
             </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {[['Home', '/#hero'], ['About Us', '/#about'], ['Services', '/#services'], ['Why Us', '/#why-us'], ['Product Ideas', '/#products'], ['Impact & Stats', '/#impact'], ['Contact Us', '/#contact']].map(([item, href]) => {
-                return (
-                  <li key={item}>
-                    <a
-                      href={href}
-                      onClick={(event) => handleSectionClick(event, href)}
-                      style={{
-                        color: colors.textSecondary,
-                        fontSize: '0.9rem',
-                        textDecoration: 'none',
-                        transition: 'color 0.2s ease',
-                      }}
-                    >
-                      {item}
-                    </a>
-                  </li>
-                );
-              })}
+            <ul className="footer-nav-list" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {navigationLinks.map(([item, href]) => (
+                <li key={item} className="footer-nav-item">
+                  <a
+                    href={href}
+                    className="footer-nav-link"
+                    onClick={(event) => handleSectionClick(event, href)}
+                    style={{
+                      color: colors.textSecondary,
+                      fontSize: '0.9rem',
+                      textDecoration: 'none',
+                      transition: 'color 0.2s ease',
+                    }}
+                  >
+                    {item}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Column 3: Engineering Services */}
           <div className="footer-services">
-            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
+            <h4 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Services Stack
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -157,16 +169,17 @@ export const Footer: React.FC = () => {
 
           {/* Column 4: Contact Info */}
           <div className="footer-headquarters">
-            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
+            <h4 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Headquarters
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <Mail size={18} color={colors.primary} style={{ marginTop: '3px' }} />
-                <div>
-                  <span style={{ fontSize: '0.75rem', color: colors.textMuted, display: 'block' }}>Email Support</span>
+            <div className="footer-hq-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className="footer-hq-item" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <Mail className="footer-hq-icon" size={18} color={colors.primary} style={{ marginTop: '3px', flexShrink: 0 }} />
+                <div className="footer-hq-meta">
+                  <span className="footer-hq-label" style={{ fontSize: '0.75rem', color: colors.textMuted, display: 'block' }}>Email Support</span>
                   <a
                     href={`mailto:${envConfig.companyEmail}`}
+                    className="footer-hq-value"
                     style={{ color: colors.textPrimary, fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none' }}
                   >
                     {envConfig.companyEmail}
@@ -174,11 +187,11 @@ export const Footer: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <MapPin size={18} color={colors.primary} style={{ marginTop: '3px' }} />
-                <div>
-                  <span style={{ fontSize: '0.75rem', color: colors.textMuted, display: 'block' }}>Location</span>
-                  <span style={{ color: colors.textPrimary, fontWeight: 600, fontSize: '0.88rem' }}>
+              <div className="footer-hq-item" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <MapPin className="footer-hq-icon" size={18} color={colors.primary} style={{ marginTop: '3px', flexShrink: 0 }} />
+                <div className="footer-hq-meta">
+                  <span className="footer-hq-label" style={{ fontSize: '0.75rem', color: colors.textMuted, display: 'block' }}>Location</span>
+                  <span className="footer-hq-value" style={{ color: colors.textPrimary, fontWeight: 600, fontSize: '0.88rem' }}>
                     {envConfig.companyLocation}
                   </span>
                 </div>
@@ -188,7 +201,8 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar & Copyright */}
-        <div className="footer-bottom"
+        <div
+          className="footer-bottom"
           style={{
             paddingTop: '16px',
             borderTop: `1px solid ${colors.borderColor}`,
@@ -199,7 +213,7 @@ export const Footer: React.FC = () => {
             gap: '12px',
           }}
         >
-          <p style={{ fontSize: '0.85rem', color: colors.textMuted, margin: 0 }}>
+          <p className="footer-copyright" style={{ fontSize: '0.85rem', color: colors.textMuted, margin: 0 }}>
             © 2026 PEDIT Lab. All rights reserved. Built with care for software & innovation.
           </p>
         </div>
