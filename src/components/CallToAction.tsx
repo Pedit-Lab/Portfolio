@@ -1,9 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Send, Mail, BriefcaseBusiness, GraduationCap, Pause, Play } from 'lucide-react';
 import { AnimatedBackground } from './AnimatedBackground';
-import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const copy = {
   availability: 'Now booking new projects',
@@ -22,7 +20,6 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [toast, setToast] = useState(false);
   const [artPaused, setArtPaused] = useState(false);
-  const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
   useEffect(() => () => clearTimeout(timer.current), []);
   async function copyEmail() {
     try {
@@ -38,13 +35,13 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
       <div className="container-custom">
         <div className="project-card shared-section-card" data-user-paused={artPaused} data-moving={artPaused ? 'false' : 'true'}>
           <div className="project-copy">
-            <div ref={headerRef} className="project-content section-header-parallax">
+            <div className="project-content">
               <span className="project-availability section-eyebrow"><i />{copy.availability}</span>
-              <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
+              <h2 className="flow-heading section-title">
                 <span className="flow-heading-line section-heading-part section-heading-part--first">{copy.heading[0]}</span>{' '}
                 <span className="flow-heading-line section-heading-part section-heading-part--second">{copy.heading[1]}</span>
-              </motion.h2>
-              <motion.p style={{ x: descriptionX }}>{copy.description}</motion.p>
+              </h2>
+              <p>{copy.description}</p>
             </div>
             <div className="project-actions" role="group" aria-label="Contact and pricing options" onPointerMove={event => {
               const target = (event.target as HTMLElement).closest<HTMLElement>('.project-action');
