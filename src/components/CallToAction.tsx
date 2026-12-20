@@ -7,7 +7,7 @@ import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
 const copy = {
   availability: 'Now booking new projects',
-  heading: ['Ready to build', 'your next project?'] as const,
+  heading: ['Ready to build your', 'next project?'] as const,
   description: 'Tell us what you need. We will review your idea, suggest the best approach, and send a clear quote within one business day.',
   contact: 'Contact us today',
   email: 'hello@peditlab.com',
@@ -36,27 +36,30 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
     <section id="cta" className="premium-section cta-section">
       <AnimatedBackground />
       <div className="container-custom">
-        <div className="project-card shared-section-card" data-user-paused={artPaused}>
-          <div ref={headerRef} className="project-content section-header-parallax">
-            <span className="project-availability section-eyebrow"><i />{copy.availability}</span>
-            <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
-              <span className="flow-heading-line section-heading-part section-heading-part--first">{copy.heading[0]}</span>{' '}
-              <span className="flow-heading-line section-heading-part section-heading-part--second">{copy.heading[1]}</span>
-            </motion.h2>
-            <motion.p style={{ x: descriptionX }}>{copy.description}</motion.p>
-          </div>
-          <div className="project-showcase" onPointerMove={event => {
-            const target = (event.target as HTMLElement).closest<HTMLElement>('.project-action');
-            if (!target) return;
-            const rect = target.getBoundingClientRect();
-            target.style.setProperty('--mx', event.clientX-rect.left+'px');
-            target.style.setProperty('--my', event.clientY-rect.top+'px');
-          }}>
-            <div className="project-actions project-actions--contact" role="group" aria-label="Contact options">
-              <a className="project-action project-primary" href="#contact" onClick={event=>{event.preventDefault();onOpenQuote();}}>{copy.contact}<Send aria-hidden="true" size={19}/></a>
-              <a className="project-action" href={'mailto:'+copy.email} onClick={copyEmail}><Mail aria-hidden="true" size={19}/>{copy.email}</a>
+        <div className="project-card shared-section-card" data-user-paused={artPaused} data-moving={artPaused ? 'false' : 'true'}>
+          <div className="project-copy">
+            <div ref={headerRef} className="project-content section-header-parallax">
+              <span className="project-availability section-eyebrow"><i />{copy.availability}</span>
+              <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
+                <span className="flow-heading-line section-heading-part section-heading-part--first">{copy.heading[0]}</span>{' '}
+                <span className="flow-heading-line section-heading-part section-heading-part--second">{copy.heading[1]}</span>
+              </motion.h2>
+              <motion.p style={{ x: descriptionX }}>{copy.description}</motion.p>
             </div>
-            <div className="project-art" role="group" aria-label="Project illustration animation controls">
+            <div className="project-actions" role="group" aria-label="Contact and pricing options" onPointerMove={event => {
+              const target = (event.target as HTMLElement).closest<HTMLElement>('.project-action');
+              if (!target) return;
+              const rect = target.getBoundingClientRect();
+              target.style.setProperty('--mx', event.clientX-rect.left+'px');
+              target.style.setProperty('--my', event.clientY-rect.top+'px');
+            }}>
+              <a className="project-action project-primary" href="#contact" onClick={event=>{event.preventDefault();onOpenQuote();}}>{copy.contact}<Send aria-hidden="true" size={19}/></a>
+              <a className="project-action" href="#service-pricing" onClick={event => { if (!document.getElementById("service-pricing")) { event.preventDefault(); navigate("/pricing"); } }}><BriefcaseBusiness aria-hidden="true" size={19}/>{copy.service}</a>
+              <a className="project-action" href={'mailto:'+copy.email} onClick={copyEmail}><Mail aria-hidden="true" size={19}/>{copy.email}</a>
+              <a className="project-action" href="#student-pricing" onClick={event => { if (!document.getElementById("student-pricing")) { event.preventDefault(); navigate("/pricing?audience=student"); } }}><GraduationCap aria-hidden="true" size={20}/>{copy.student}</a>
+            </div>
+          </div>
+          <div className="project-art" role="group" aria-label="Project illustration animation controls">
               <svg viewBox="0 0 440 330" focusable="false" aria-hidden="true">
                 <ellipse className="project-shadow" cx="220" cy="275" rx="100" ry="23" fill="var(--color-bg-primary)" opacity=".6" />
                 <path d="M70 215 220 130 370 215 220 300Z" fill="var(--color-primary)" fillOpacity=".07" stroke="var(--color-primary)" strokeOpacity=".15" strokeDasharray="3 5" />
@@ -91,11 +94,7 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
               >
                 {artPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
               </button>
-            </div>
-            <div className="project-actions project-actions--pricing" role="group" aria-label="Pricing options">
-              <a className="project-action" href="#service-pricing" onClick={event => { if (!document.getElementById("service-pricing")) { event.preventDefault(); navigate("/pricing"); } }}><BriefcaseBusiness aria-hidden="true" size={19}/>{copy.service}</a>
-              <a className="project-action" href="#student-pricing" onClick={event => { if (!document.getElementById("student-pricing")) { event.preventDefault(); navigate("/pricing?audience=student"); } }}><GraduationCap aria-hidden="true" size={20}/>{copy.student}</a>
-            </div>
+              <span className="project-art-caption">Active Project Architecture Simulation</span>
           </div>
           <div className="project-toast" role="status" aria-live="polite">{toast ? copy.copied : ''}</div>
         </div>
