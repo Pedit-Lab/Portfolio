@@ -916,6 +916,55 @@ a[href*="netlify.com"][target="_blank"]:has(img) {
 }
 @media(prefers-reduced-motion:reduce){.why-triangle,.why-reason-slide,.why-reason-icon svg{animation:none!important;transition:none!important}}
 
+/* Project concept details use the same compact spec-card language as service details. */
+.project-concept-modal{width:min(980px,100%)}
+.project-concept-modal .detail-modal-hero{height:170px}
+.project-concept-modal .detail-modal-hero-shade{
+  background:linear-gradient(90deg,#06101ffa 0%,#06101fe8 52%,#06101f9c 84%,#06101f68 100%),linear-gradient(0deg,#06101fe8 0%,#06101f24 76%)
+}
+.project-concept-modal .detail-modal-heading{bottom:20px;gap:15px}
+.project-concept-heading-copy{min-width:0}
+.project-concept-badges{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:7px}
+.project-concept-badges span{display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border:1px solid #ffffff45;border-radius:999px;background:#071526bd;font-size:.68rem;font-weight:700;line-height:1.2}
+.project-concept-badges .project-concept-category{color:#8cecff}
+.project-concept-badges .project-concept-tag{color:#e2e8f0;background:#ffffff16}
+.project-concept-modal .detail-modal-content{padding-top:17px;padding-bottom:18px}
+.project-concept-lead{margin:0 0 9px;font-size:.94rem;font-weight:500;line-height:1.55}
+.project-concept-note{display:flex;align-items:flex-start;gap:8px;margin:0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--color-primary) 24%,var(--color-border-color));border-radius:9px;background:color-mix(in srgb,var(--color-primary) 6%,var(--color-bg-tertiary));color:var(--color-text-secondary);font-size:.76rem;line-height:1.45}
+.project-concept-note svg{flex:0 0 auto;margin-top:1px;color:var(--color-primary)}
+.project-concept-specs{margin-top:13px}
+.project-concept-specs h4,.project-concept-features h4{margin:0 0 9px;font-size:.7rem;font-weight:750;letter-spacing:.9px;text-transform:uppercase;color:var(--color-text-muted)}
+.project-concept-specs .detail-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:0}
+.project-concept-specs .detail-kpi-card{min-height:68px;padding:10px 12px}
+.project-concept-specs .detail-kpi-card span{font-size:.62rem}
+.project-concept-specs .detail-kpi-card strong{font-size:.8rem}
+.project-concept-features{margin-top:18px}
+.project-concept-features .detail-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.project-concept-features .detail-feature{align-items:center;min-height:42px;padding:9px 11px}
+.project-concept-features .detail-feature span{font-size:.74rem}
+.project-concept-actions{padding-top:11px;padding-bottom:11px}
+.project-concept-actions>button{min-height:42px}
+@media(max-width:767px){
+  .project-concept-modal .detail-modal-hero{height:160px}
+  .project-concept-modal .detail-modal-heading{bottom:16px;gap:10px}
+  .project-concept-badges{gap:5px;margin-bottom:5px}
+  .project-concept-badges span{min-height:22px;padding:3px 8px;font-size:.62rem}
+  .project-concept-modal .detail-modal-content{padding:14px 14px 16px}
+  .project-concept-lead{font-size:.87rem}
+  .project-concept-note{font-size:.72rem}
+  .project-concept-specs{margin-top:12px}
+  .project-concept-specs .detail-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .project-concept-specs .detail-kpi-card{min-height:64px;padding:8px 9px}
+  .project-concept-specs .detail-kpi-card strong{font-size:.76rem}
+  .project-concept-features{margin-top:16px}
+  .project-concept-features .detail-feature-grid{grid-template-columns:minmax(0,1fr);gap:7px}
+  .project-concept-features .detail-feature{min-height:0;padding:8px 9px}
+  .project-concept-features .detail-feature span{font-size:.7rem}
+  .project-concept-actions{flex-direction:row;align-items:center;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+  .project-concept-actions>button{width:auto;min-width:0;padding:9px 11px;font-size:.76rem}
+  .project-concept-actions>button:last-child{white-space:nowrap}
+}
+
 /* Pause the hero's decorative loops offscreen and in hidden tabs. */
 .page-hidden .hs-ambient-float,
 section[data-in-view="false"] .hs-ambient-float,
@@ -2245,6 +2294,70 @@ main.premium-section.pricing-page-main,
 
 @media(min-width:1024px) and (min-height:761px){
   .portfolio-main>#why-us{
+    min-height:max(calc(100svh - 16px),884px);
+    padding-bottom:40px!important;
+    margin-block-end:16px;
+  }
+}
+
+/* #products desktop fit: preserve the centered container and existing anchor. */
+@media(min-width:1024px){
+  #products>.container-custom{flex:1 1 auto;min-height:0}
+  #products .section-intro.section-intro-centered{margin-block-end:14px!important}
+  #products .projects-filter-wrap{margin-bottom:13px}
+  #products .projects-filter-bar{flex-wrap:nowrap;gap:4px;padding:5px}
+  #products .projects-filter-tab{padding:5px 13px;font-size:.78rem}
+  #products .projects-explorer-grid{flex:1 1 0;min-height:0;align-items:stretch}
+  #products .projects-rail{min-height:0;overflow:hidden;padding:12px;gap:8px}
+  #products .projects-rail-header{padding:0 2px 6px}
+  #products .projects-rail-arrows{gap:5px}
+  #products .projects-rail-arrows button{width:28px;height:28px}
+  #products .projects-rail-list{flex:1 1 0;min-height:0;max-height:none;gap:7px;overflow:hidden;padding-right:0}
+  #products .projects-rail-item{min-height:0;padding:8px 10px;gap:5px;border-radius:11px}
+  #products .projects-rail-item-main{gap:9px}
+  #products .projects-rail-item-icon{width:34px;height:34px;flex-basis:34px;border-radius:9px}
+  #products .projects-rail-item-title{flex-wrap:nowrap;gap:6px;margin-bottom:2px}
+  #products .projects-rail-item-title strong{font-size:.84rem}
+  #products .projects-rail-item-title span{font-size:.7rem}
+  #products .projects-rail-item-text p{font-size:.69rem;line-height:1.3}
+  #products .projects-rail-progress{height:3px}
+  #products .projects-rail-callout{padding:12px;gap:7px}
+  #products .projects-rail-callout p{font-size:.74rem;line-height:1.45}
+  #products .projects-stage,#products .projects-stage-inner{min-height:0}
+  #products .projects-browser-backdrop{padding:8px 16px 0}
+  #products .projects-browser-chrome{height:28px}
+  #products .projects-browser-viewport{max-height:clamp(150px,18svh,170px)}
+  #products .projects-stage-body{min-height:0;padding:12px 18px 14px;gap:6px}
+  #products .projects-stage-heading{gap:10px}
+  #products .projects-stage-heading>.concept-title-icon{width:38px;height:38px;flex-basis:38px}
+  #products .projects-stage-titles h3{font-size:clamp(1.05rem,1.35vw,1.3rem)!important;margin-bottom:2px!important}
+  #products .projects-stage-tagline{font-size:.76rem!important}
+  #products .projects-stage-desc{font-size:.81rem!important;line-height:1.42!important}
+  #products .projects-stage-meta-grid{gap:12px;padding-top:0}
+  #products .projects-stage-features{gap:5px;padding-right:10px}
+  #products .projects-stage-feature{gap:7px}
+  #products .projects-stage-feature span{font-size:.74rem;line-height:1.35}
+  #products .projects-stage-specs{gap:6px}
+  #products .projects-stage-spec-chip{padding:6px 9px}
+  #products .projects-stage-spec-chip strong{font-size:.68rem}
+  #products .projects-stage-cta{min-height:42px;padding:9px 16px!important}
+}
+
+@media(min-width:1024px) and (max-height:760px){
+  .portfolio-main>#products{
+    min-height:calc(100svh - 12px);
+    padding-bottom:32px!important;
+    margin-block-end:12px;
+  }
+  #products .projects-browser-viewport{max-height:clamp(120px,18svh,135px)}
+}
+
+@media(min-width:1024px) and (max-height:700px){
+  #products .projects-stage-body{padding:10px 18px 11px;gap:4px}
+}
+
+@media(min-width:1024px) and (min-height:761px){
+  .portfolio-main>#products{
     min-height:max(calc(100svh - 16px),884px);
     padding-bottom:40px!important;
     margin-block-end:16px;

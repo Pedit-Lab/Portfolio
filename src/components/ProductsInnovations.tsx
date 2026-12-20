@@ -107,6 +107,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           'Document search with source references',
           'Structured information extraction',
           'Human review and approval workflow',
+          'Workspace permissions and audit history',
         ],
         specs: {
           Approach: 'RAG Architecture',
@@ -129,6 +130,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           'Automated build and release pipeline',
           'Service health and log monitoring',
           'Environment management and recovery planning',
+          'Deployment approvals and rollback tracking',
         ],
         specs: {
           Hosting: 'AWS Containers',
@@ -151,6 +153,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           'Soil moisture and environmental readings',
           'Threshold alerts and live device status',
           'Remote irrigation control with manual override',
+          'Historical readings and trend summaries',
         ],
         specs: {
           Device: 'ESP32 Prototype',
@@ -174,6 +177,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           'End-to-end booking user flow & wireframes',
           'Accessible mobile-first patient screens',
           'Reusable component tokens & visual system',
+          'Appointment confirmations and reminder flow',
         ],
         specs: {
           Tool: 'Figma & Tokens',

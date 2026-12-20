@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, CheckCircle2, ArrowRight, Info } from 'lucide-react';
 import type { InnovationProduct } from './ProductsInnovations';
 
 interface ProductDetailModalProps {
@@ -18,13 +18,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
       role="presentation"
     >
       <div
-        className="glass-modal detail-modal"
+        className="glass-modal detail-modal project-concept-modal"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-detail-title"
       >
-        {/* Close Button */}
         <button
           onClick={onClose}
           className="detail-modal-close"
@@ -33,54 +32,56 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
           <X size={20} />
         </button>
 
-        {/* Product Image & Banner */}
         <div className="detail-modal-hero">
           <img src={product.image} alt="" aria-hidden="true" />
           <div className="detail-modal-hero-shade" />
           <div className="detail-modal-heading">
             <div className={`detail-modal-icon concept-title-icon concept-icon-${product.id}`}>{product.icon}</div>
-            <div>
-              <span>{product.category}, Concept</span>
+            <div className="project-concept-heading-copy">
+              <div className="project-concept-badges">
+                <span className="project-concept-category">{product.category}</span>
+                <span className="project-concept-tag">Concept</span>
+              </div>
               <h3 id="product-detail-title">{product.name}</h3>
             </div>
           </div>
         </div>
 
         <div className="detail-modal-content">
-          <p className="detail-modal-lead">
-            {product.description} This is an idea, not an available product. The following specifications and performance figures are proposed targets, not validated results.
+          <p className="detail-modal-lead project-concept-lead">{product.description}</p>
+          <p className="project-concept-note">
+            <Info size={15} aria-hidden="true" />
+            <span>Illustrative concept: specifications and performance figures shown below are proposed targets, not validated results.</span>
           </p>
-          <div className="detail-modal-columns">
-            <section>
-              <h4>Proposed Technical Direction</h4>
-              <div className="detail-spec-list">
-                {Object.entries(product.specs).map(([key, val]) => (
-                  <div key={key}>
-                    <span>{key}</span>
-                    <strong>{val}</strong>
-                  </div>
-                ))}
-              </div>
-            </section>
-            <section>
-              <h4>Planned Features & Targets</h4>
-              <div className="detail-feature-grid">
-                {product.features.map((feat) => (
-                  <div className="detail-feature" key={feat}>
-                    <CheckCircle2 size={17} />
-                    <span>{feat}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-          <div className="detail-modal-actions">
-            <button onClick={onClose} className="btn-secondary">Close</button>
-            <button onClick={onOpenQuote} className="btn-primary">
-              <span>Discuss This Idea</span>
-              <ArrowRight size={16} />
-            </button>
-          </div>
+          <section className="project-concept-specs">
+            <h4>Proposed Technical Direction</h4>
+            <div className="detail-kpi-grid">
+              {Object.entries(product.specs).map(([key, val]) => (
+                <div className="detail-kpi-card" key={key}>
+                  <span>{key}</span>
+                  <strong>{val}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="project-concept-features">
+            <h4>Planned Features &amp; Targets</h4>
+            <div className="detail-feature-grid">
+              {product.features.map((feat) => (
+                <div className="detail-feature" key={feat}>
+                  <CheckCircle2 size={17} aria-hidden="true" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+        <div className="detail-modal-actions project-concept-actions">
+          <button onClick={onClose} className="btn-secondary">Close</button>
+          <button onClick={onOpenQuote} className="btn-primary">
+            <span>Discuss This Idea</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </div>
