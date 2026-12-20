@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AnimatedBackground } from './AnimatedBackground';
 import { HeroSculpture } from './HeroSculpture';
-import { ArrowRight, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-react';
+import { ArrowRight, ChevronDown, Cpu, Cloud, Zap, Sparkles, Terminal, Brain } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useQuickNavigation } from '../hooks/useQuickNavigation';
 
@@ -85,6 +85,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
 
     const syncTimer = () => {
       clearTimer();
+      sectionRef.current?.classList.toggle('hero-offscreen', !inView || document.hidden);
       if (!inView || document.hidden) return;
       timerId = window.setInterval(() => {
         setHasRotated(true);
@@ -435,6 +436,15 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="mobile-only hero-mobile-scroll-cue"
+          aria-label="Scroll to About section"
+          onClick={() => navigateToSection('about')}
+        >
+          <ChevronDown size={20} aria-hidden="true" />
+        </button>
       </div>
 
       <style>{`

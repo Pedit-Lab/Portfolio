@@ -1,0 +1,246 @@
+/* Dedicated Mobile UI & GPU Animation Layer (<= 767px)
+   Desktop & tablet (>= 768px) remain 100% isolated in index.css. */
+
+@media (max-width: 767px) {
+  :root {
+    --mobile-nav-offset: 74px;
+    --mobile-page-height: 100svh;
+    --mobile-section-height: calc(100svh - var(--mobile-nav-offset));
+    --mobile-bottom-safe-gap: 72px;
+  }
+
+  /* #hero: 1-section = 1-page framing (no hard height clipping) */
+  #hero {
+    min-height: var(--mobile-page-height) !important;
+    padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
+    padding-bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+
+  #hero > .container-custom {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(8px, 1.8svh, 16px);
+  }
+
+  #hero .hero-grid {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: stretch !important;
+    gap: clamp(10px, 2svh, 18px) !important;
+    min-height: 0;
+  }
+
+  #hero .hero-copy {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Eyebrow pill */
+  #hero .hero-copy > div:first-child {
+    align-self: flex-start;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated-1)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, var(--border-subtle)) !important;
+    margin-bottom: clamp(10px, 1.6svh, 14px) !important;
+  }
+
+  .light #hero .hero-copy > div:first-child {
+    background: color-mix(in srgb, var(--accent-primary) 9%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--accent-primary) 30%, rgba(15, 23, 42, 0.12)) !important;
+  }
+
+  #hero .hero-copy > div:first-child > span {
+    font-size: 0.62rem !important;
+    letter-spacing: 1.25px !important;
+    line-height: 1.2;
+  }
+
+  /* 3-line rotating headline */
+  #hero .hero-copy h1 {
+    font-size: clamp(1.9rem, 7.8vw, 2.48rem) !important;
+    line-height: 1.07 !important;
+    letter-spacing: -1.4px !important;
+    margin-bottom: clamp(8px, 1.4svh, 12px) !important;
+    min-height: calc(3 * 1.07em);
+  }
+
+  /* Subtitle */
+  #hero .hero-copy > p {
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    margin-bottom: clamp(12px, 2svh, 18px) !important;
+  }
+
+  /* Side-by-side >= 44px touch CTAs */
+  #hero .hero-copy > div:has(> .btn-primary) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+    margin-bottom: 0 !important;
+  }
+
+  #hero .hero-copy > div:has(> .btn-primary) > a,
+  #hero .hero-copy > div:has(> .btn-primary) > button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 10px !important;
+    font-size: 0.8125rem !important;
+    gap: 6px !important;
+    white-space: nowrap;
+  }
+
+  #hero .hero-highlights {
+    display: none !important;
+  }
+
+  /* Centered, elevated HeroSculpture showcase stage */
+  #hero .hero-art {
+    position: relative !important;
+    z-index: 1;
+    inset: auto !important;
+    width: min(100%, 310px) !important;
+    height: clamp(188px, 28svh, 256px) !important;
+    max-width: 310px;
+    margin: 0 auto !important;
+  }
+
+  #hero .hero-art > .glass-card {
+    height: 100%;
+    border-radius: 20px !important;
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 72%) !important;
+  }
+
+  .light #hero .hero-art > .glass-card {
+    background: radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.14), rgba(251, 253, 255, 0.35) 74%) !important;
+  }
+
+  #hero .hero-art-stage {
+    height: 100% !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+  }
+
+  #hero .hero-art-stage > .hero-sculpture-svg {
+    width: 100% !important;
+    height: 100% !important;
+    left: 0 !important;
+    top: 0 !important;
+    animation: hero-mobile-stage-drift 5.8s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  #hero .hero-art-stage > .hero-telemetry-bar {
+    display: none !important;
+  }
+
+  #hero .hero-logo-badge-anchor {
+    top: 2px !important;
+    right: 0 !important;
+    transform: rotate(2deg) scale(0.76);
+    transform-origin: right top;
+  }
+
+  .hero-depth-hand {
+    width: min(760px, 118vw);
+  }
+
+  /* Mobile-only scroll cue: 44x44px centered circular button, >= 12px clear of FloatingControls */
+  .hero-mobile-scroll-cue {
+    align-self: center;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle));
+    background: color-mix(in srgb, var(--bg-elevated-1) 88%, transparent);
+    color: var(--accent-primary);
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    flex-shrink: 0;
+    animation:
+      hero-mobile-cue-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--hero-reveal-offset) + 920ms) both,
+      hero-mobile-cue-pulse 2.4s ease-in-out calc(var(--hero-reveal-offset) + 1400ms) infinite;
+    will-change: transform, opacity;
+  }
+
+  .light .hero-mobile-scroll-cue {
+    background: rgba(251, 253, 255, 0.92);
+    border-color: rgba(2, 132, 199, 0.28);
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.18);
+  }
+
+  .hero-mobile-scroll-cue:active {
+    transform: scale(0.94);
+  }
+
+  /* Fast-reveal sync for mobile-only cue */
+  .hero-fast-reveal .hero-mobile-scroll-cue {
+    animation:
+      hero-mobile-cue-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both,
+      hero-mobile-cue-pulse 2.4s ease-in-out 260ms infinite;
+  }
+
+  /* Mobile-only GPU keyframes (transform & opacity only) */
+  @keyframes hero-mobile-stage-drift {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -6px, 0);
+    }
+  }
+
+  @keyframes hero-mobile-cue-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes hero-mobile-cue-pulse {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, 4px, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hero .hero-art-stage > .hero-sculpture-svg,
+    .hero-mobile-scroll-cue,
+    .hero-fast-reveal .hero-mobile-scroll-cue {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  #hero.hero-offscreen .hero-art-stage > .hero-sculpture-svg,
+  #hero.hero-offscreen .hero-mobile-scroll-cue {
+    animation-play-state: paused !important;
+  }
+}

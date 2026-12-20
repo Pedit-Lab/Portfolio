@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './styles/mobile.css'
 import App from './App.tsx'
 
 // Always open the portfolio at Home after a full load or refresh. Browsers may

@@ -1826,25 +1826,7 @@ main.premium-section.pricing-page-main,
   .portfolio-main .section-title .flow-heading-line{max-width:100%;margin-inline:0;white-space:normal}
   .portfolio-main .section-intro>p,.about-intro p{font-size:var(--section-description-size)!important;line-height:1.45!important}
 
-  /* #hero */
-  #hero{padding:72px 0 20px!important;min-height:auto!important;display:block}
-  #hero>.container-custom{position:relative;z-index:2}
-  #hero .hero-grid{position:relative;display:block!important;min-height:0}
-  #hero .hero-copy{position:relative;z-index:3}
-  .hero-copy>div:first-child{margin-bottom:8px!important}
-  .hero-copy>div:first-child>span{font-size:.58rem!important;letter-spacing:1.1px!important}
-  .hero-copy h1{font-size:clamp(1.95rem,8vw,2.45rem)!important;line-height:1.08!important;letter-spacing:-1.4px!important;margin-bottom:10px!important;min-height:calc(3 * 1.08em)}
-  .hero-copy>p{font-size:.875rem!important;line-height:1.5!important;margin-bottom:14px!important}
-  .hero-copy>div:has(>.btn-primary){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin-bottom:14px!important}
-  .hero-copy>div:has(>.btn-primary)>a,.hero-copy>div:has(>.btn-primary)>button{width:100%;min-height:44px;padding:10px 10px!important;font-size:.8125rem!important;gap:6px!important;white-space:nowrap}
-  .hero-highlights{display:none!important}
-  #hero .hero-art{position:relative!important;z-index:1;inset:auto!important;width:min(100%,300px)!important;height:210px!important;max-width:300px;margin:4px auto 0!important}
-  #hero .hero-art>.glass-card{height:100%}
-  #hero .hero-art-stage{height:210px!important;max-height:210px!important;aspect-ratio:auto!important}
-  #hero .hero-art-stage>.hero-sculpture-svg{width:100%!important;height:100%!important;left:0!important;top:0!important}
-  #hero .hero-art-stage>.hero-telemetry-bar{display:none!important}
-  .hero-logo-badge-anchor{top:2px!important;right:0!important;transform:rotate(2deg) scale(.76);transform-origin:right top}
-  .hero-depth-hand{width:min(760px,118vw)}
+  /* #hero mobile rules live in src/styles/mobile.css */
 
   /* #about */
   .about-art,.about-arc-svg,.about-arc-caption{display:none!important}
