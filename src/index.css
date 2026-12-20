@@ -1826,23 +1826,7 @@ main.premium-section.pricing-page-main,
   .portfolio-main .section-title .flow-heading-line{max-width:100%;margin-inline:0;white-space:normal}
   .portfolio-main .section-intro>p,.about-intro p{font-size:var(--section-description-size)!important;line-height:1.45!important}
 
-  /* #hero mobile rules live in src/styles/mobile.css */
-
-  /* #about */
-  .about-art,.about-arc-svg,.about-arc-caption{display:none!important}
-  .about-grid{row-gap:12px}
-  .about-body{margin-bottom:10px}
-  .about-body>p{font-size:.875rem!important;line-height:1.5!important;margin-bottom:10px!important}
-  .about-arc-showcase{margin-top:0;padding:8px!important;gap:0;border-radius:14px!important}
-  .about-arc-track{min-height:0;padding:0;gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
-  .about-arc-node{margin-top:0!important;padding:4px 2px;gap:4px;min-height:44px}
-  .about-arc-node-icon{width:38px;height:38px;flex-basis:38px;border-radius:10px}
-  .about-arc-node-label{font-size:.66rem;line-height:1.15;overflow-wrap:normal;hyphens:none;white-space:nowrap}
-  .about-pillar-slide{padding:12px 4px 10px!important}
-  .about-pillar-heading{gap:10px;margin-bottom:6px}
-  .about-pillar-icon{width:38px;height:38px;flex-basis:38px;border-radius:10px}
-  .about-pillar-heading h4{font-size:.94rem!important}
-  .about-pillar-slide>p{font-size:.84rem!important;line-height:1.45!important}
+  /* #hero and #about mobile rules live in src/styles/mobile.css */
 
   /* #student-support */
   .student-support-visual{display:none!important}

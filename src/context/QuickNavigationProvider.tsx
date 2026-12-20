@@ -86,13 +86,7 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
       const header = document.querySelector<HTMLElement>('.premium-header');
       if (window.innerWidth <= 767) {
         if (sectionId === 'hero') return 0;
-        const cssOffset = Number.parseFloat(
-          window.getComputedStyle(document.documentElement).getPropertyValue('--section-scroll-offset')
-        );
-        const mobileOffset = header
-          ? Math.ceil(header.getBoundingClientRect().bottom)
-          : (Number.isFinite(cssOffset) && cssOffset > 0 ? Math.ceil(cssOffset) : 74);
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - mobileOffset;
+        const targetTop = target.getBoundingClientRect().top + window.scrollY;
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         return Math.max(0, Math.min(targetTop, maxScroll));
       }

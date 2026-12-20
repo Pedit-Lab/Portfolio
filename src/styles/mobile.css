@@ -3,7 +3,7 @@
 
 @media (max-width: 767px) {
   :root {
-    --mobile-nav-offset: 74px;
+    --mobile-nav-offset: 70px;
     --mobile-page-height: 100svh;
     --mobile-section-height: calc(100svh - var(--mobile-nav-offset));
     --mobile-bottom-safe-gap: 72px;
@@ -13,7 +13,7 @@
   #hero {
     min-height: var(--mobile-page-height) !important;
     padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
-    padding-bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    padding-bottom: max(74px, calc(62px + 12px + env(safe-area-inset-bottom))) !important;
     display: flex !important;
     flex-direction: column;
     justify-content: space-between;
@@ -36,9 +36,9 @@
     flex: 1 1 auto;
     display: flex !important;
     flex-direction: column;
-    justify-content: space-evenly;
+    justify-content: flex-start;
     align-items: stretch !important;
-    gap: clamp(10px, 2svh, 18px) !important;
+    gap: clamp(14px, 2.6svh, 24px) !important;
     min-height: 0;
   }
 
@@ -108,96 +108,95 @@
     display: none !important;
   }
 
-  /* Centered, elevated HeroSculpture showcase stage */
+  /* Centered, elevated HeroSculpture showcase stage + bottom telemetry bar */
   #hero .hero-art {
     position: relative !important;
     z-index: 1;
     inset: auto !important;
-    width: min(100%, 310px) !important;
-    height: clamp(188px, 28svh, 256px) !important;
-    max-width: 310px;
+    width: min(100%, 344px) !important;
+    height: auto !important;
+    max-width: 344px;
     margin: 0 auto !important;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   #hero .hero-art > .glass-card {
-    height: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    height: auto;
     border-radius: 20px !important;
-    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 72%) !important;
+    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 72%) !important;
   }
 
   .light #hero .hero-art > .glass-card {
-    background: radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.14), rgba(251, 253, 255, 0.35) 74%) !important;
+    background: radial-gradient(circle at 50% 38%, rgba(14, 165, 233, 0.14), rgba(251, 253, 255, 0.35) 74%) !important;
   }
 
   #hero .hero-art-stage {
-    height: 100% !important;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(18px, 3.2svh, 30px);
+    height: auto !important;
     max-height: none !important;
     aspect-ratio: auto !important;
   }
 
   #hero .hero-art-stage > .hero-sculpture-svg {
-    width: 100% !important;
-    height: 100% !important;
-    left: 0 !important;
-    top: 0 !important;
+    position: relative !important;
+    width: min(100%, 340px) !important;
+    height: clamp(195px, 29svh, 275px) !important;
+    margin-block: auto;
+    left: auto !important;
+    top: auto !important;
     animation: hero-mobile-stage-drift 5.8s ease-in-out infinite;
     will-change: transform;
   }
 
   #hero .hero-art-stage > .hero-telemetry-bar {
-    display: none !important;
+    display: flex !important;
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100%;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    gap: 8px !important;
+  }
+
+  #hero .hero-art-stage > .hero-telemetry-bar h5 {
+    font-size: 0.78rem !important;
+    line-height: 1.2;
+  }
+
+  #hero .hero-art-stage > .hero-telemetry-bar p {
+    font-size: 0.66rem !important;
+    line-height: 1.3;
+  }
+
+  #hero .hero-art-stage > .hero-telemetry-bar > span {
+    font-size: 0.66rem !important;
+    padding: 4px 8px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   #hero .hero-logo-badge-anchor {
     top: 2px !important;
     right: 0 !important;
-    transform: rotate(2deg) scale(0.76);
+    transform: rotate(2deg) scale(0.82);
     transform-origin: right top;
   }
 
   .hero-depth-hand {
     width: min(760px, 118vw);
-  }
-
-  /* Mobile-only scroll cue: 44x44px centered circular button, >= 12px clear of FloatingControls */
-  .hero-mobile-scroll-cue {
-    align-self: center;
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle));
-    background: color-mix(in srgb, var(--bg-elevated-1) 88%, transparent);
-    color: var(--accent-primary);
-    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    flex-shrink: 0;
-    animation:
-      hero-mobile-cue-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--hero-reveal-offset) + 920ms) both,
-      hero-mobile-cue-pulse 2.4s ease-in-out calc(var(--hero-reveal-offset) + 1400ms) infinite;
-    will-change: transform, opacity;
-  }
-
-  .light .hero-mobile-scroll-cue {
-    background: rgba(251, 253, 255, 0.92);
-    border-color: rgba(2, 132, 199, 0.28);
-    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.18);
-  }
-
-  .hero-mobile-scroll-cue:active {
-    transform: scale(0.94);
-  }
-
-  /* Fast-reveal sync for mobile-only cue */
-  .hero-fast-reveal .hero-mobile-scroll-cue {
-    animation:
-      hero-mobile-cue-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both,
-      hero-mobile-cue-pulse 2.4s ease-in-out 260ms infinite;
   }
 
   /* Mobile-only GPU keyframes (transform & opacity only) */
@@ -210,10 +209,267 @@
     }
   }
 
-  @keyframes hero-mobile-cue-enter {
+  @media (prefers-reduced-motion: reduce) {
+    #hero .hero-art-stage > .hero-sculpture-svg {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  #hero.hero-offscreen .hero-art-stage > .hero-sculpture-svg {
+    animation-play-state: paused !important;
+  }
+
+  /* Shared 1-section = 1-page mobile height for all sections below #hero */
+  .portfolio-main > .premium-section:not(#hero) {
+    min-height: var(--mobile-page-height) !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
+    padding-bottom: max(var(--mobile-bottom-safe-gap, 72px), 76px) !important;
+    overflow-x: clip;
+  }
+
+  /* #about: 1-section = 1-page mobile framing with centered capability showcase */
+  #about.about-section {
+    padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
+  }
+
+  #about > .container-custom {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #about .about-art {
+    display: block !important;
+    position: relative;
+    overflow: hidden;
+    width: calc(100% - 24px);
+    max-width: 344px;
+    height: clamp(92px, 14svh, 132px);
+    aspect-ratio: auto !important;
+    margin: 0 auto;
+    border-radius: 14px;
+    flex-shrink: 0;
+  }
+
+  #about .about-art > img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 22% !important;
+  }
+
+  @media (max-height: 720px) {
+    #about .about-art {
+      display: none !important;
+    }
+  }
+
+  #about .about-intro {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding-inline: 12px;
+    gap: 5px;
+    row-gap: 5px;
+    margin-block-end: clamp(10px, 1.6svh, 14px) !important;
+    animation: about-mobile-fade-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  #about .about-intro h2.section-title {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    transform: none !important;
+  }
+
+  #about .about-intro .flow-heading-line {
+    margin-inline: 0;
+  }
+
+  #about .about-intro p {
+    max-width: 34ch;
+    margin-inline: auto;
+    transform: none !important;
+  }
+
+  #about .about-grid {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: clamp(10px, 1.8svh, 14px);
+    row-gap: clamp(10px, 1.8svh, 14px);
+  }
+
+  #about .about-copy {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #about .about-body {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 0;
+    width: 100%;
+  }
+
+  #about .about-body > p {
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    text-align: center;
+    padding-inline: 8px;
+    max-width: 38ch;
+    margin-inline: auto !important;
+    margin-bottom: clamp(10px, 1.8svh, 16px) !important;
+  }
+
+  /* Centered capability arc card + separated bottom pillar card */
+  #about .about-arc-showcase {
+    flex: 0 0 auto !important;
+    width: calc(100% - 24px) !important;
+    max-width: 344px !important;
+    margin: 0 auto !important;
+    padding: 14px 10px 12px !important;
+    gap: 10px;
+    border-radius: 16px !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    background: color-mix(in srgb, var(--bg-elevated-1) 94%, transparent) !important;
+    box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.45);
+    animation: about-mobile-fade-up 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+
+  #about .about-arc-track {
+    position: relative;
+    min-height: 0;
+    padding: 0 2px;
+    gap: 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #about .about-arc-svg {
+    display: block !important;
+    position: absolute;
+    inset: -2px 0 auto;
+    width: 100%;
+    height: 46px;
+    pointer-events: none;
+  }
+
+  #about .about-arc-node {
+    margin-top: calc(var(--arc-y, 0px) * 0.55) !important;
+    padding: 2px 1px;
+    gap: 4px;
+    min-height: 44px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #about .about-arc-node-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 10px;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  }
+
+  #about .about-arc-node.is-active .about-arc-node-icon {
+    transform: translate3d(0, -2px, 0) scale(1.06);
+  }
+
+  #about .about-arc-node-label {
+    display: none !important;
+  }
+
+  #about .about-arc-caption {
+    display: flex !important;
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 10px;
+  }
+
+  #about .about-arc-caption-text {
+    font-size: 0.78rem;
+  }
+
+  #about .about-pillars {
+    position: relative;
+    width: calc(100% - 24px);
+    max-width: 344px;
+    margin: 0 auto !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--border-subtle);
+    background: color-mix(in srgb, var(--bg-elevated-1) 92%, transparent);
+    box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    animation: about-mobile-fade-up 360ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+
+  .light #about .about-arc-showcase {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.12);
+  }
+
+  .light #about .about-pillars {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(15, 23, 42, 0.1);
+    border-top-color: rgba(2, 132, 199, 0.16);
+    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.14);
+  }
+
+  #about .about-pillar-slide {
+    padding: 14px 14px 12px !important;
+    text-align: center;
+  }
+
+  #about .about-pillar-heading {
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  #about .about-pillar-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 10px;
+  }
+
+  #about .about-pillar-heading h4 {
+    font-size: 0.94rem !important;
+    text-align: left;
+  }
+
+  #about .about-pillar-slide > p {
+    font-size: 0.84rem !important;
+    line-height: 1.45 !important;
+    text-align: center;
+    margin-inline: auto;
+    max-width: 32ch;
+  }
+
+  @keyframes about-mobile-fade-up {
     from {
       opacity: 0;
-      transform: translate3d(0, 10px, 0);
+      transform: translate3d(0, 12px, 0);
     }
     to {
       opacity: 1;
@@ -221,26 +477,15 @@
     }
   }
 
-  @keyframes hero-mobile-cue-pulse {
-    0%, 100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(0, 4px, 0);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    #hero .hero-art-stage > .hero-sculpture-svg,
-    .hero-mobile-scroll-cue,
-    .hero-fast-reveal .hero-mobile-scroll-cue {
+    #about .about-intro,
+    #about .about-arc-showcase,
+    #about .about-pillars {
       animation: none !important;
       transition: none !important;
     }
-  }
-
-  #hero.hero-offscreen .hero-art-stage > .hero-sculpture-svg,
-  #hero.hero-offscreen .hero-mobile-scroll-cue {
-    animation-play-state: paused !important;
+    #about .about-arc-node-icon {
+      transition: none !important;
+    }
   }
 }
