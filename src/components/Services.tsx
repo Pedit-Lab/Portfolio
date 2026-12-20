@@ -2,7 +2,7 @@ import { AnimatedBackground } from './AnimatedBackground';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PentagonShowcase } from './PentagonShowcase';
-import { Cloud, Globe, Cpu, Brain, ArrowUpRight, ChevronDown, ChevronUp, Layers, Palette } from 'lucide-react';
+import { Cloud, Globe, Cpu, Brain, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Layers, Palette } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 import type { PricingServiceId } from '../data/pricing';
@@ -40,6 +40,11 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
 
   const toggleTechStack = (serviceId: string) => {
     setExpandedTechId((current) => current === serviceId ? null : serviceId);
+  };
+
+  const scrollTechStrip = (button: HTMLButtonElement, direction: -1 | 1) => {
+    const strip = button.parentElement?.querySelector<HTMLElement>('.service-card-tech-preview');
+    strip?.scrollBy({ left: direction * 130, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -432,11 +437,30 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   </p>
 
                   <div className="service-card-tech">
+                    <button
+                      type="button"
+                      className="mobile-only service-tech-scroll-btn"
+                      aria-label="Scroll technologies left"
+                      onClick={(e) => scrollTechStrip(e.currentTarget, -1)}
+                    >
+                      <ChevronLeft size={13} aria-hidden="true" />
+                    </button>
                     <div className="service-card-tech-preview" aria-label="Technology preview">
                       {service.technologies.slice(0, 4).map((tech) => (
                         <span key={tech}>{tech}</span>
                       ))}
+                      {service.technologies.slice(4).map((tech) => (
+                        <span key={tech} className="mobile-only">{tech}</span>
+                      ))}
                     </div>
+                    <button
+                      type="button"
+                      className="mobile-only service-tech-scroll-btn"
+                      aria-label="Scroll technologies right"
+                      onClick={(e) => scrollTechStrip(e.currentTarget, 1)}
+                    >
+                      <ChevronRight size={13} aria-hidden="true" />
+                    </button>
                     {service.technologies.length > 4 && (
                       <button
                         type="button"

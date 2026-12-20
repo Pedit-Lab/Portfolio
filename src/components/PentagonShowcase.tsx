@@ -98,6 +98,8 @@ export function PentagonShowcase<T extends PentagonItem>({
   }, [isMobile]);
 
   const goToCard = (index: number) => {
+    const targetItem = items[index];
+    if (targetItem) setActive(targetItem.id);
     const element = track.current;
     const card = element?.children[index] as HTMLElement | undefined;
     if (card) element?.scrollTo({ left: card.offsetLeft, behavior: 'instant' });
@@ -116,11 +118,15 @@ export function PentagonShowcase<T extends PentagonItem>({
 
   const handleTimerComplete = () => {
     const nextIndex = (activeIndex + 1) % items.length;
-    setActive(items[nextIndex].id);
+    if (isMobile) {
+      goToCard(nextIndex);
+    } else {
+      setActive(items[nextIndex].id);
+    }
   };
 
   const hasTimer = Boolean(autoAdvanceSeconds && autoAdvanceSeconds > 0);
-  const timerRunning = hasTimer && inView && entered && !paused && !tabHidden && !reducedMotion && !isMobile;
+  const timerRunning = hasTimer && inView && entered && !paused && !tabHidden && !reducedMotion;
 
   return (
     <div
@@ -200,17 +206,29 @@ export function PentagonShowcase<T extends PentagonItem>({
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <div className="showcase-indicators">
-            {items.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-label={`Card ${index + 1} of ${items.length}: ${label(item)}`}
-                aria-controls={`${prefix}-${item.id}-panel`}
-                aria-current={index === activeIndex ? 'true' : undefined}
-                onClick={() => goToCard(index)}
-              />
-            ))}
+          <div className="showcase-controls-center">
+            <div className="showcase-indicators">
+              {items.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={`Card ${index + 1} of ${items.length}: ${label(item)}`}
+                  aria-controls={`${prefix}-${item.id}-panel`}
+                  aria-current={index === activeIndex ? 'true' : undefined}
+                  onClick={() => goToCard(index)}
+                />
+              ))}
+            </div>
+            {hasTimer && (
+              <span className="showcase-mobile-timer" aria-hidden="true">
+                <span
+                  key={active}
+                  className="showcase-mobile-timer-fill"
+                  style={{ '--timer-duration': `${autoAdvanceSeconds}s` } as CSSProperties}
+                  onAnimationEnd={handleTimerComplete}
+                />
+              </span>
+            )}
           </div>
           <button
             type="button"
