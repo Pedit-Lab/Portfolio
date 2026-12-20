@@ -1,11 +1,10 @@
-import { animate } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { QuickNavigationContext } from './QuickNavigationContext';
 
-const MIN_NAVIGATION_DURATION = 0.9;
-const MAX_NAVIGATION_DURATION = 1.65;
-const NAVIGATION_EASE = [0.65, 0, 0.35, 1] as const;
+const MIN_NAVIGATION_DURATION_MS = 850;
+const MAX_NAVIGATION_DURATION_MS = 1500;
+const easeInOutQuart = (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
 
 export function QuickNavigationProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -15,7 +14,7 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     direction: 'up' | 'down';
     durationMs: number;
   } | null>(null);
-  const animationRef = useRef<ReturnType<typeof animate> | null>(null);
+  const animationCancelRef = useRef<(() => void) | null>(null);
   const pendingTargetRef = useRef<string | null>(null);
   const scheduledTargetRef = useRef<string | null>(null);
   const firstFrameRef = useRef<number | null>(null);
@@ -32,8 +31,8 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const stopAnimation = useCallback(() => {
-    animationRef.current?.stop();
-    animationRef.current = null;
+    animationCancelRef.current?.();
+    animationCancelRef.current = null;
     removeUserInputListenersRef.current?.();
     removeUserInputListenersRef.current = null;
     setOverlayRun(null);
@@ -54,24 +53,20 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
     }
   }, [cancelForUserInput]);
 
-  const cancelForScrollbarDrag = useCallback((event: PointerEvent) => {
-    const root = document.documentElement;
-    const verticalScrollbarVisible = window.innerWidth > root.clientWidth;
-    const horizontalScrollbarVisible = window.innerHeight > root.clientHeight;
-    if (
-      (verticalScrollbarVisible && event.clientX >= root.clientWidth)
-      || (horizontalScrollbarVisible && event.clientY >= root.clientHeight)
-    ) cancelForUserInput();
+  const cancelForScrollbarDrag = useCallback(() => {
+    cancelForUserInput();
   }, [cancelForUserInput]);
 
   const listenForUserInput = useCallback(() => {
     if (removeUserInputListenersRef.current) return;
     window.addEventListener('wheel', cancelForUserInput, { passive: true });
+    window.addEventListener('touchstart', cancelForUserInput, { passive: true });
     window.addEventListener('touchmove', cancelForUserInput, { passive: true });
     window.addEventListener('keydown', cancelForScrollKey);
     window.addEventListener('pointerdown', cancelForScrollbarDrag, { passive: true });
     removeUserInputListenersRef.current = () => {
       window.removeEventListener('wheel', cancelForUserInput);
+      window.removeEventListener('touchstart', cancelForUserInput);
       window.removeEventListener('touchmove', cancelForUserInput);
       window.removeEventListener('keydown', cancelForScrollKey);
       window.removeEventListener('pointerdown', cancelForScrollbarDrag);
@@ -85,7 +80,7 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const getDestination = () => {
+    const computeDestination = () => {
       if (!target) return 0;
 
       const header = document.querySelector<HTMLElement>('.premium-header');
@@ -94,10 +89,10 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
         ? Math.ceil(headerTop)
         : header ? header.offsetTop : 0;
       const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       return Math.max(0, Math.min(targetTop, maxScroll));
     };
-    const destination = getDestination();
+    const destination = computeDestination();
     const start = window.scrollY;
     const distance = destination - start;
 
@@ -112,37 +107,53 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const duration = Math.min(
-      MAX_NAVIGATION_DURATION,
-      MIN_NAVIGATION_DURATION + Math.sqrt(Math.abs(distance)) / 110,
+    const durationMs = Math.min(
+      MAX_NAVIGATION_DURATION_MS,
+      Math.max(MIN_NAVIGATION_DURATION_MS, Math.round(Math.abs(distance) * 0.15 + 750)),
     );
 
     if (showOverlay && Math.abs(distance) > 16) {
       setOverlayRun({
         id: ++nextOverlayIdRef.current,
         direction: distance > 0 ? 'down' : 'up',
-        durationMs: duration * 1000,
+        durationMs,
       });
     }
 
-    animationRef.current = animate(0, 1, {
-      duration,
-      ease: NAVIGATION_EASE,
-      onUpdate: progress => {
-        window.scrollTo({
-          top: start + (getDestination() - start) * progress,
-          left: 0,
-          behavior: 'instant',
-        });
-      },
-      onComplete: () => {
-        window.scrollTo({ top: getDestination(), left: 0, behavior: 'instant' });
-        animationRef.current = null;
+    const rootStyle = document.documentElement.style;
+    const prevScrollBehavior = rootStyle.scrollBehavior;
+    rootStyle.scrollBehavior = 'auto';
+
+    let cancelled = false;
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const cancel = () => {
+      if (cancelled) return;
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rootStyle.scrollBehavior = prevScrollBehavior;
+    };
+    animationCancelRef.current = cancel;
+
+    const step = (now: number) => {
+      if (cancelled) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = easeInOutQuart(progress);
+      window.scrollTo(0, start + distance * eased);
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        window.scrollTo(0, destination);
+        rootStyle.scrollBehavior = prevScrollBehavior;
+        animationCancelRef.current = null;
         removeUserInputListenersRef.current?.();
         removeUserInputListenersRef.current = null;
         setOverlayRun(null);
-      },
-    });
+      }
+    };
+    rafId = window.requestAnimationFrame(step);
   }, [stopAnimation]);
 
   const scheduleStart = useCallback((sectionId: string, clearPending: boolean, showOverlay = true) => {
@@ -173,13 +184,16 @@ export function QuickNavigationProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    pendingTargetRef.current = sectionId;
+    pendingTargetRef.current = null;
     listenForUserInput();
     const nextHash = `#${sectionId}`;
     if (location.search !== '' || location.hash !== nextHash) {
-      navigate({ pathname: '/', search: '', hash: nextHash }, { replace: true });
+      navigate(
+        { pathname: '/', search: '', hash: nextHash },
+        { replace: true, state: { __peditNavHandled: nextHash } },
+      );
     }
-    scheduleStart(sectionId, true);
+    scheduleStart(sectionId, false);
   }, [cancelScheduledStart, listenForUserInput, location.hash, location.pathname, location.search, navigate, scheduleStart, stopAnimation]);
 
   const scrollToSection = useCallback((sectionId: string) => {

@@ -66,6 +66,9 @@ export default function PortfolioPage({ fastReveal = false }: PortfolioPageProps
   useEffect(() => {
     if (startPendingNavigation()) return;
 
+    const navState = location.state as { __peditNavHandled?: string } | null;
+    if (navState?.__peditNavHandled && navState.__peditNavHandled === location.hash) return;
+
     const restoredPopKey = window.history.state?.__peditScrollRestoredKey;
     if (navigationType === 'POP' && restoredPopKey === location.key) return;
 
@@ -75,7 +78,7 @@ export default function PortfolioPage({ fastReveal = false }: PortfolioPageProps
     } else if (navigationType !== 'POP') {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
-  }, [location.hash, location.key, location.pathname, navigationType, scrollToSection, startPendingNavigation]);
+  }, [location.hash, location.key, location.pathname, location.state, navigationType, scrollToSection, startPendingNavigation]);
 
   const goToContact = () => {
     setService(null);

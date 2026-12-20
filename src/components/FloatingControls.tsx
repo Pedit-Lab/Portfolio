@@ -34,6 +34,8 @@ export function FloatingControls() {
     let pricingView: Element | null = null;
     let pricingBar: HTMLElement | null = null;
     let frame = 0;
+    let lastBottomPx = '';
+    let lastPanelSpacePx = '';
 
     const update = () => {
       frame = 0;
@@ -71,8 +73,16 @@ export function FloatingControls() {
       }
 
       bottom = Math.max(top + row.height, bottom);
-      dock.style.setProperty('--floating-bottom', `${window.innerHeight - bottom}px`);
-      dock.style.setProperty('--floating-panel-space', `${Math.max(0, bottom - row.height - top - CLEARANCE_PX)}px`);
+      const nextBottomPx = `${window.innerHeight - bottom}px`;
+      const nextPanelSpacePx = `${Math.max(0, bottom - row.height - top - CLEARANCE_PX)}px`;
+      if (nextBottomPx !== lastBottomPx) {
+        lastBottomPx = nextBottomPx;
+        dock.style.setProperty('--floating-bottom', nextBottomPx);
+      }
+      if (nextPanelSpacePx !== lastPanelSpacePx) {
+        lastPanelSpacePx = nextPanelSpacePx;
+        dock.style.setProperty('--floating-panel-space', nextPanelSpacePx);
+      }
 
       // The pricing step's entrance moves its action bar without resizing it.
       if (pricingViewMoving) {

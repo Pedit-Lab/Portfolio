@@ -58,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
       setScrolled(window.scrollY > 20);
     };
     handleScroll();
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('pageshow', handlePageShow);
     window.addEventListener('pedit:scroll-restored', handlePageShow);
     return () => {
@@ -91,8 +91,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
     };
 
     const showNavigation = () => {
-      setNavHidden(false);
-      scheduleAutoHide();
+      setNavHidden(prev => (prev ? false : prev));
+      if (window.scrollY > TOP_PIN_THRESHOLD_PX) {
+        scheduleAutoHide();
+      } else {
+        window.clearTimeout(idleTimer);
+      }
     };
 
     scheduleAutoHide();
