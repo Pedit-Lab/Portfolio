@@ -1,8 +1,8 @@
 import { AnimatedBackground } from './AnimatedBackground';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PentagonShowcase } from './PentagonShowcase';
-import { Cloud, Globe, Cpu, Brain, ArrowUpRight, Layers, Palette } from 'lucide-react';
+import { Cloud, Globe, Cpu, Brain, ArrowUpRight, ChevronDown, ChevronUp, Layers, Palette } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 import type { PricingServiceId } from '../data/pricing';
@@ -36,11 +36,29 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
   const { colors } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
-  const [expandedTechIds, setExpandedTechIds] = useState<Record<string, boolean>>({});
+  const [expandedTechId, setExpandedTechId] = useState<string | null>(null);
 
   const toggleTechStack = (serviceId: string) => {
-    setExpandedTechIds((prev) => ({ ...prev, [serviceId]: !prev[serviceId] }));
+    setExpandedTechId((current) => current === serviceId ? null : serviceId);
   };
+
+  useEffect(() => {
+    const showcase = sectionRef.current?.querySelector('.pentagon-showcase--horizontal-service');
+    if (!showcase) return;
+
+    const observer = new MutationObserver((records) => {
+      if (records.some((record) => record.attributeName === 'data-selected')) {
+        setExpandedTechId(null);
+      }
+    });
+    observer.observe(showcase, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-selected'],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const servicesList: ServiceDetail[] = [
     {
@@ -371,7 +389,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               </div>
 
               {/* Right Split Panel: Other Details */}
-              <div className="service-card-body">
+              <div className={`service-card-body${expandedTechId === service.id ? ' service-card-body--capabilities-open' : ''}`}>
                 <div className="service-card-top-meta">
                   <span
                     className="service-category-badge"
@@ -400,48 +418,72 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   </div>
                 </div>
 
-                <p
-                  className="service-card-desc"
-                  style={{
-                    fontSize: '0.92rem',
-                    color: colors.textSecondary,
-                    lineHeight: 1.65,
-                    marginBottom: '20px',
-                  }}
-                >
-                  {service.description}
-                </p>
+                <div className={`service-card-content${expandedTechId === service.id ? ' service-card-content--expanded' : ''}`}>
+                  <p
+                    className="service-card-desc"
+                    style={{
+                      fontSize: '0.92rem',
+                      color: colors.textSecondary,
+                      lineHeight: 1.65,
+                      marginBottom: '20px',
+                    }}
+                  >
+                    {service.description}
+                  </p>
 
-                {/* Tech Stack Pills */}
-                <div className="service-card-tech" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
-                  {(expandedTechIds[service.id] ? service.technologies : service.technologies.slice(0, 4)).map((tech, idx) => (
-                    <span
-                      key={idx}
-                      style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 600,
-                        color: colors.textMuted,
-                        background: 'var(--bg-elevated-2)',
-                        border: `1px solid ${colors.borderColor}`,
-                        padding: '4px 9px',
-                        borderRadius: '7px',
-                      }}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                  {service.technologies.length > 4 && (
-                    <button
-                      type="button"
-                      className="service-tech-toggle"
-                      aria-expanded={Boolean(expandedTechIds[service.id])}
-                      onClick={() => toggleTechStack(service.id)}
-                    >
-                      {expandedTechIds[service.id]
-                        ? 'Show less'
-                        : `+${service.technologies.length - 4} more`}
-                    </button>
-                  )}
+                  <div className="service-card-tech">
+                    <div className="service-card-tech-preview" aria-label="Technology preview">
+                      {service.technologies.slice(0, 4).map((tech) => (
+                        <span key={tech}>{tech}</span>
+                      ))}
+                    </div>
+                    {service.technologies.length > 4 && (
+                      <button
+                        type="button"
+                        className="service-tech-toggle"
+                        aria-expanded={expandedTechId === service.id}
+                        aria-controls={`service-capabilities-${service.id}`}
+                        onClick={() => toggleTechStack(service.id)}
+                      >
+                        <span>+{service.technologies.length - 4} more</span>
+                        <ChevronDown size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    id={`service-capabilities-${service.id}`}
+                    className="service-card-capabilities"
+                    aria-label={`${service.category} full capabilities and stack`}
+                    hidden={expandedTechId !== service.id}
+                  >
+                    <div className="service-card-capabilities-heading">
+                      <div>
+                        <span className="service-card-capabilities-category">{service.category}</span>
+                        <div className="service-card-capabilities-title">
+                          <strong>Full Capabilities &amp; Stack</strong>
+                          <span>{service.technologies.length} items</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="service-tech-toggle service-tech-toggle--less"
+                        aria-expanded={expandedTechId === service.id}
+                        onClick={() => toggleTechStack(service.id)}
+                      >
+                        <ChevronUp size={14} aria-hidden="true" />
+                        <span>Show less</span>
+                      </button>
+                    </div>
+                    <div className="service-card-capabilities-grid" role="list">
+                      {service.technologies.map((tech) => (
+                        <div className="service-card-capability" key={tech} role="listitem">
+                          <span aria-hidden="true" />
+                          <span>{tech}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Balanced 2x2 Engineering Specifications Grid */}

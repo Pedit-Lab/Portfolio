@@ -6,9 +6,7 @@ import {
   Tag,
   PackageCheck,
   Cpu,
-  Layers,
   Sparkles,
-  ShieldCheck,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ServiceDetail } from './Services';
@@ -56,133 +54,83 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ service,
           <div className="detail-modal-heading">
             <div className={`detail-modal-icon service-icon-motion service-icon-${service.id}`}>{service.icon}</div>
             <div>
-              <span>{service.category}, Service</span>
+              <span className="detail-modal-category">{service.category}</span>
               <h3 id="service-detail-title">{service.title}</h3>
             </div>
           </div>
         </div>
 
         <div className="detail-modal-content">
-          <p className="detail-modal-lead">{service.description}</p>
-          {service.detailedOverview && (
-            <p className="detail-modal-overview">{service.detailedOverview}</p>
-          )}
+          <section className="detail-modal-block detail-modal-overview-block">
+            <h4><span className="detail-modal-block-number">01</span>Overview</h4>
+            <p className="detail-modal-lead">{service.description}</p>
+            {service.detailedOverview && (
+              <p className="detail-modal-overview">{service.detailedOverview}</p>
+            )}
+          </section>
 
-          {service.specifications && service.specifications.length > 0 && (
+          <section className="detail-modal-block detail-modal-specs-block">
+            <h4><span className="detail-modal-block-number">02</span>Key Specifications</h4>
             <div className="detail-kpi-grid">
-              {service.specifications.map((spec) => (
+              {service.specifications.slice(0, 4).map((spec) => (
                 <div className="detail-kpi-card" key={spec.label}>
                   <span>{spec.label}</span>
                   <strong>{spec.value}</strong>
                 </div>
               ))}
             </div>
-          )}
+          </section>
 
-          <div className="detail-modal-columns">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-              <section>
-                <h4>
-                  <Sparkles size={16} color="#00F0FF" />
-                  <span>Core Engineering Highlights</span>
-                </h4>
-                <div className="detail-feature-grid">
-                  {service.keyFeatures.map((feat) => (
-                    <div className="detail-feature" key={feat}>
-                      <CheckCircle2 size={17} />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
+          <section className="detail-modal-block detail-modal-capabilities-block">
+            <h4><span className="detail-modal-block-number">03</span>Capabilities &amp; Tech Stack</h4>
 
-              {service.deliverables && service.deliverables.length > 0 && (
-                <section>
-                  <h4>
-                    <PackageCheck size={16} color="#00F0FF" />
-                    <span>Production Deliverables</span>
-                  </h4>
-                  <div className="detail-deliverables-grid">
-                    {service.deliverables.map((item) => (
-                      <div className="detail-deliverable-item" key={item}>
-                        <ShieldCheck size={16} />
-                        <span>{item}</span>
-                      </div>
-                    ))}
+            <div className="detail-capability-group">
+              <h5><Sparkles size={15} aria-hidden="true" />Core Capabilities</h5>
+              <div className="detail-feature-grid">
+                {service.keyFeatures.map((feature) => (
+                  <div className="detail-feature" key={feature}>
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <span>{feature}</span>
                   </div>
-                </section>
-              )}
+                ))}
+              </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-              <section>
-                <h4>
-                  <Cpu size={16} color="#00F0FF" />
-                  <span>Leveraged Platform Stack</span>
-                </h4>
-                <div className="detail-tech-list">
-                  {service.technologies.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-              </section>
-
-              {service.specifications && service.specifications.length > 0 && (
-                <section>
-                  <h4>
-                    <Layers size={16} color="#00F0FF" />
-                    <span>Engineering Standards</span>
-                  </h4>
-                  <div className="detail-spec-list">
-                    {service.specifications.map((spec) => (
-                      <div key={spec.label}>
-                        <span>{spec.label}</span>
-                        <strong>{spec.value}</strong>
-                      </div>
-                    ))}
+            <div className="detail-capability-group">
+              <h5><Cpu size={15} aria-hidden="true" />Technology Stack</h5>
+              <div className="detail-tech-list" role="list">
+                {service.technologies.map((technology) => (
+                  <div key={technology} role="listitem">
+                    <span className="detail-tech-dot" aria-hidden="true" />
+                    <span>{technology}</span>
                   </div>
-                </section>
-              )}
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="detail-modal-actions" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button onClick={onClose} className="btn-secondary">Close</button>
-            <button
-              onClick={handlePricing}
-              className="btn-pricing"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '14px 24px',
-                borderRadius: '10px',
-                fontWeight: 750,
-                fontSize: '0.94rem',
-                background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(32, 100, 239, 0.28))',
-                border: '1px solid rgba(0, 240, 255, 0.6)',
-                color: '#00F0FF',
-                cursor: 'pointer',
-                transition: 'all 0.25s ease',
-                boxShadow: '0 0 15px rgba(0, 240, 255, 0.2)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(0, 240, 255, 0.32), rgba(32, 100, 239, 0.45))';
-                e.currentTarget.style.boxShadow = '0 0 25px rgba(0, 240, 255, 0.45)';
-                e.currentTarget.style.transform = 'translateY(-2px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(32, 100, 239, 0.28))';
-                e.currentTarget.style.boxShadow = '0 0 15px rgba(0, 240, 255, 0.2)';
-                e.currentTarget.style.transform = 'translateY(0)';
-              }}
-            >
-              <Tag size={17} />
+            <div className="detail-capability-group">
+              <h5><PackageCheck size={15} aria-hidden="true" />Production Deliverables</h5>
+              <div className="detail-deliverables-grid">
+                {service.deliverables.map((deliverable) => (
+                  <div className="detail-deliverable-item" key={deliverable}>
+                    <span>{deliverable}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div className="detail-modal-actions">
+          <button onClick={onClose} className="btn-secondary">Close</button>
+          <div className="detail-modal-action-group">
+            <button onClick={handlePricing} className="btn-pricing">
+              <Tag size={17} aria-hidden="true" />
               <span>Pricing</span>
             </button>
             <button onClick={onOpenQuote} className="btn-primary">
               <span>Request Architecture Consultation</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
