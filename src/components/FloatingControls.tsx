@@ -17,6 +17,7 @@ const motionStyle = {
 export function FloatingControls() {
   const dockRef = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
+  const [inFooter, setInFooter] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [hasOpenModal, setHasOpenModal] = useState(false);
   const { pathname, search } = useLocation();
@@ -29,8 +30,8 @@ export function FloatingControls() {
     const header = document.querySelector<HTMLElement>('.premium-header');
     const main = document.querySelector('main');
     const pricingContent = pathname === '/pricing' ? main?.querySelector('.container-custom') : null;
+    const footerElement = document.querySelector<HTMLElement>('.premium-footer');
     const footer = document.querySelector<HTMLElement>('.footer-bottom');
-    const footerColumns = document.querySelector<HTMLElement>('.premium-footer .footer-columns');
     let pricingView: Element | null = null;
     let pricingBar: HTMLElement | null = null;
     let frame = 0;
@@ -40,6 +41,8 @@ export function FloatingControls() {
     const update = () => {
       frame = 0;
       setShowTop(window.scrollY > SHOW_AFTER_PX);
+      const footerRect = footerElement?.getBoundingClientRect();
+      setInFooter(Boolean(footerRect && footerRect.top < window.innerHeight - 40));
       const style = getComputedStyle(dock);
       const edge = Number.parseFloat(style.getPropertyValue('--floating-edge'));
       const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
@@ -55,8 +58,7 @@ export function FloatingControls() {
         element?.getAnimations().some(animation => animation.pending || animation.playState === 'running')
       );
 
-      const mobileFooter = window.matchMedia('(max-width: 640px)').matches ? footerColumns : null;
-      const boxes = [pricingBar, footer, mobileFooter].flatMap(element => element ? [{
+      const boxes = [pricingBar, footer].flatMap(element => element ? [{
         box: element.getBoundingClientRect(),
         clearance: CLEARANCE_PX + (pricingViewMoving && element === pricingBar
           ? PRICING_TRANSITION_CLEARANCE_PX : 0),
@@ -150,8 +152,8 @@ export function FloatingControls() {
         type="button"
         className="floating-scroll-top"
         aria-label="Scroll to top of page"
-        aria-hidden={!showTop}
-        disabled={!showTop}
+        aria-hidden={!showTop || inFooter}
+        disabled={!showTop || inFooter}
         onClick={() => scrollToTop()}
       >
         <ArrowUp size={22} aria-hidden="true" />

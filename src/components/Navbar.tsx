@@ -258,7 +258,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
               transition: 'all 0.3s ease',
             }}
           >
-            {mode === 'dark' ? <Sun size={20} color={colors.primary} /> : <Moon size={20} color={colors.primary} />}
+            {mode === 'dark' ? <Sun size={17} color={colors.primary} /> : <Moon size={17} color={colors.primary} />}
           </button>
 
           {/* Quick Quote CTA Button */}

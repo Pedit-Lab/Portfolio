@@ -76,7 +76,7 @@ export function FrequentlyAskedQuestions() {
             {questions.map((item, index) => {
               const isOpen = openIndex === index;
               return (
-                <article className={`faq-item${isOpen ? ' is-open' : ''}${index >= 4 ? ' faq-item--extra' : ''}`} key={item.question}>
+                <article className={`faq-item${isOpen ? ' is-open' : ''}${index >= 6 ? ' faq-item--extra' : ''}`} key={item.question}>
                   <h3 className="faq-item-heading">
                     <button
                       id={`faq-question-${index}`}

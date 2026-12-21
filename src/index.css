@@ -169,7 +169,7 @@ main.premium-section{padding:20px 0!important;isolation:isolate}
 @keyframes hero-nav-enter{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes hero-nav-underline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .premium-header .btn-primary{padding:12px 19px!important;white-space:nowrap;font-size:.79rem!important}
-.premium-header button[aria-label="Toggle Light/Dark Mode"]{background:transparent!important;border-radius:50%!important;width:38px!important;height:38px!important}
+.premium-header button[aria-label="Toggle Light/Dark Mode"]{background:transparent!important;border-radius:50%!important;width:34px!important;height:34px!important}
 .mobile-menu-backdrop{position:fixed;inset:0;z-index:49;background:rgba(4,10,20,0.52);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .light .mobile-menu-backdrop{background:rgba(15,23,42,0.34)}
 .mobile-menu{border-radius:0 0 16px 16px;max-height:calc(100dvh - 88px);overflow-y:auto;padding:14px 16px 16px!important;gap:10px!important}
@@ -1805,7 +1805,7 @@ main.premium-section.pricing-page-main,
   .premium-header>.container-custom>a>div:last-child>div>span:first-child{font-size:1.02rem!important}
   .premium-header>.container-custom>a p{font-size:.52rem!important}
   .premium-header>.container-custom>div:last-child{gap:6px!important}
-  .premium-header button[aria-label="Toggle Light/Dark Mode"]{width:44px!important;height:44px!important}
+  .premium-header button[aria-label="Toggle Light/Dark Mode"]{width:34px!important;height:34px!important}
 
   /* Compact spacing & typography scale */
   .portfolio-main{--section-space:24px;--section-gap:14px;--section-header-gap:6px;--section-header-title-gap:8px;--section-header-bottom:14px}

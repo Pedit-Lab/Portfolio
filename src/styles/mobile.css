@@ -38,7 +38,7 @@
     flex-direction: column;
     justify-content: flex-start;
     align-items: stretch !important;
-    gap: clamp(14px, 2.6svh, 24px) !important;
+    gap: clamp(10px, 1.8svh, 18px) !important;
     min-height: 0;
   }
 
@@ -113,9 +113,9 @@
     position: relative !important;
     z-index: 1;
     inset: auto !important;
-    width: min(100%, 344px) !important;
+    width: 100% !important;
     height: auto !important;
-    max-width: 344px;
+    max-width: 390px;
     margin: 0 auto !important;
     flex: 1 1 auto;
     display: flex;
@@ -141,8 +141,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: clamp(18px, 3.2svh, 30px);
+    justify-content: flex-end;
+    gap: clamp(6px, 1.2svh, 12px);
     height: auto !important;
     max-height: none !important;
     aspect-ratio: auto !important;
@@ -150,9 +150,11 @@
 
   #hero .hero-art-stage > .hero-sculpture-svg {
     position: relative !important;
-    width: min(100%, 340px) !important;
-    height: clamp(195px, 29svh, 275px) !important;
-    margin-block: auto;
+    flex: 1 1 auto;
+    width: min(106%, 380px) !important;
+    height: clamp(250px, 36svh, 350px) !important;
+    min-height: clamp(240px, 34svh, 320px);
+    margin-block: 0;
     left: auto !important;
     top: auto !important;
     animation: hero-mobile-stage-drift 5.8s ease-in-out infinite;
@@ -344,10 +346,10 @@
   /* Centered capability arc card + separated bottom pillar card */
   #about .about-arc-showcase {
     flex: 0 0 auto !important;
-    width: calc(100% - 24px) !important;
-    max-width: 344px !important;
+    width: 100% !important;
+    max-width: 100% !important;
     margin: 0 auto !important;
-    padding: 14px 10px 12px !important;
+    padding: 14px 14px 12px !important;
     gap: 10px;
     border-radius: 16px !important;
     border-bottom: 1px solid var(--border-subtle) !important;
@@ -358,8 +360,9 @@
 
   #about .about-arc-track {
     position: relative;
+    width: 100%;
     min-height: 0;
-    padding: 0 2px;
+    padding: 0 4px;
     gap: 4px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -663,9 +666,9 @@
     display: none;
   }
 
-  /* Centered summarized service card filling remaining height */
+  /* Centered summarized service card hugging content without internal gaps */
   #services .pentagon-showcase--horizontal-service .service-card {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     display: flex !important;
     flex-direction: column !important;
     width: calc(100% - 24px);
@@ -704,49 +707,49 @@
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-body {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    padding: 10px 13px 12px !important;
+    padding: 12px 14px 13px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-top-meta {
-    margin-bottom: 5px !important;
+    margin-bottom: 6px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-category-badge {
-    font-size: 0.64rem !important;
-    padding: 3px 8px !important;
+    font-size: clamp(0.62rem, 2.5vw, 0.68rem) !important;
+    padding: 3px 9px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-index {
-    font-size: 0.64rem !important;
+    font-size: clamp(0.62rem, 2.5vw, 0.68rem) !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-heading-row {
-    margin-bottom: 5px !important;
+    margin-bottom: 6px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-icon {
-    flex: 0 0 34px !important;
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 9px !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-title-line {
-    gap: 9px !important;
+    gap: 10px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-title-line h3 {
-    font-size: 0.94rem !important;
+    font-size: clamp(0.92rem, 3.9vw, 1.02rem) !important;
     line-height: 1.2 !important;
   }
 
-  /* Concise description with smaller readable font */
+  /* Concise description with fluid readable font */
   #services .pentagon-showcase--horizontal-service .service-card-desc {
-    font-size: 0.76rem !important;
-    line-height: 1.4 !important;
+    font-size: clamp(0.75rem, 3.1vw, 0.81rem) !important;
+    line-height: 1.42 !important;
     margin-bottom: 8px !important;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -759,7 +762,7 @@
     flex-direction: row !important;
     align-items: center !important;
     flex-wrap: nowrap !important;
-    gap: 4px !important;
+    gap: 6px !important;
     margin-bottom: 8px !important;
     min-width: 0;
   }
@@ -768,9 +771,9 @@
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    flex: 0 0 20px;
-    width: 20px;
-    height: 20px;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
     padding: 0;
     border-radius: 6px;
     border: 1px solid color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle));
@@ -782,7 +785,7 @@
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center;
-    gap: 4px !important;
+    gap: 5px !important;
     flex: 1 1 auto;
     width: auto !important;
     min-width: 0;
@@ -802,9 +805,9 @@
     white-space: nowrap !important;
     overflow: visible !important;
     text-overflow: unset !important;
-    min-height: 19px;
-    padding: 2px 6px;
-    font-size: 0.56rem;
+    min-height: 21px;
+    padding: 3px 8px;
+    font-size: clamp(0.58rem, 2.35vw, 0.64rem);
     line-height: 1.2;
   }
 
@@ -817,38 +820,44 @@
     display: none !important;
   }
 
-  /* Compact 2x2 spec grid to show more service details without truncation */
+  /* Compact 2x2 spec grid with consistent typography and tight spacing */
   #services .pentagon-showcase--horizontal-service .service-card-specs {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin: auto 0 10px !important;
+    gap: 7px;
+    margin: 0 0 10px !important;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-spec-item {
-    padding: 5px 7px;
-    border-radius: 8px;
-    gap: 1px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 7px 9px;
+    border-radius: 10px;
+    gap: 3px;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-spec-item span {
-    font-size: 0.54rem;
-    letter-spacing: 0.5px;
+    font-size: clamp(0.52rem, 2.1vw, 0.58rem);
+    letter-spacing: 0.6px;
+    line-height: 1.15;
+    opacity: 0.85;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-spec-item strong {
-    font-size: 0.65rem;
-    line-height: 1.2;
+    font-size: clamp(0.64rem, 2.7vw, 0.72rem);
+    line-height: 1.25;
+    font-weight: 600;
     white-space: normal;
     overflow: visible;
     text-overflow: unset;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-cta {
-    min-height: 38px;
+    min-height: 40px;
     padding: 8px 12px !important;
     border-radius: 10px !important;
-    font-size: 0.78rem !important;
+    font-size: clamp(0.76rem, 3.1vw, 0.82rem) !important;
     border-color: color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle)) !important;
     background: color-mix(in srgb, var(--accent-primary) 7%, transparent) !important;
   }
@@ -1131,42 +1140,325 @@
 
   #why-us .why-slider-column { grid-row: 2; }
 
+  #why-us .why-triangle {
+    display: block !important;
+    right: -18px;
+    bottom: -24px;
+    width: 150px;
+    opacity: 0.16;
+  }
+
+  #products .projects-filter-wrap {
+    margin-bottom: 10px;
+  }
+
+  #products .projects-filter-bar {
+    padding: 5px;
+    border-radius: 13px;
+    gap: 4px;
+  }
+
+  #products .projects-filter-tab {
+    padding: 6px 12px;
+    font-size: clamp(0.72rem, 3vw, 0.78rem);
+    min-height: 34px;
+    border-radius: 9px;
+  }
+
+  #products .projects-explorer-grid {
+    gap: 10px;
+  }
+
+  #products .projects-rail {
+    padding: 12px !important;
+    border-radius: 16px !important;
+    gap: 9px;
+  }
+
+  #products .projects-rail-header {
+    padding: 0 2px 7px;
+  }
+
+  #products .projects-rail-counter {
+    font-size: clamp(0.72rem, 3vw, 0.78rem);
+  }
+
+  #products .projects-rail-arrows button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
   #products .projects-rail-list {
     padding-inline-end: calc(100% - 142px) !important;
   }
 
-  /* Stack the four impact metrics as compact, readable mobile list rows. */
+  #products .projects-rail-item {
+    min-width: 146px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    gap: 7px;
+  }
+
+  #products .projects-rail-item-title strong {
+    font-size: clamp(0.82rem, 3.3vw, 0.88rem);
+  }
+
+  #products .projects-rail-item-title span {
+    font-size: clamp(0.66rem, 2.6vw, 0.72rem);
+  }
+
+  #products .projects-stage {
+    border-radius: 16px !important;
+  }
+
+  #products .projects-stage-body {
+    padding: 14px !important;
+    gap: 11px;
+  }
+
+  #products .projects-stage-heading {
+    gap: 11px;
+    align-items: center;
+  }
+
+  #products .projects-stage-heading > .concept-title-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+  }
+
+  #products .projects-stage-titles h3 {
+    font-size: clamp(0.96rem, 4vw, 1.06rem) !important;
+    line-height: 1.2 !important;
+    margin-bottom: 2px !important;
+  }
+
+  #products .projects-stage-tagline {
+    font-size: clamp(0.74rem, 3vw, 0.8rem) !important;
+    line-height: 1.35 !important;
+  }
+
+  #products .projects-stage-meta-grid {
+    gap: 10px;
+  }
+
+  #products .projects-stage-features {
+    padding-bottom: 10px;
+    gap: 6px;
+  }
+
+  #products .projects-stage-feature span {
+    font-size: clamp(0.75rem, 3.1vw, 0.81rem);
+    line-height: 1.4;
+  }
+
+  #products .projects-stage-specs {
+    gap: 7px;
+  }
+
+  #products .projects-stage-spec-chip {
+    justify-content: center;
+    padding: 7px 9px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+
+  #products .projects-stage-spec-chip small {
+    font-size: clamp(0.52rem, 2.1vw, 0.58rem);
+    letter-spacing: 0.6px;
+    line-height: 1.15;
+    opacity: 0.85;
+  }
+
+  #products .projects-stage-spec-chip strong {
+    font-size: clamp(0.64rem, 2.7vw, 0.72rem);
+    line-height: 1.25;
+    font-weight: 600;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  #products .projects-stage-cta {
+    min-height: 42px;
+    padding: 10px 14px !important;
+    border-radius: 11px !important;
+    font-size: clamp(0.78rem, 3.2vw, 0.84rem) !important;
+  }
+
+  /* 2x2 Bento KPI grid filling the mobile viewport height */
+  #impact > .container-custom {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #impact .section-intro {
+    margin-block-end: clamp(14px, 2.2svh, 20px) !important;
+  }
+
   #impact .metric-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 1fr;
+    gap: 12px !important;
   }
 
   #impact .metric-grid > .impact-card {
-    display: grid !important;
-    grid-template-columns: 36px minmax(0, 1fr);
-    grid-template-areas:
-      "icon value"
-      "icon label"
-      "icon detail";
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 0;
-    min-height: 70px;
-    padding: 8px 12px !important;
-    border-radius: 13px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    height: 100%;
+    min-height: clamp(160px, 24svh, 210px);
+    padding: 18px 16px !important;
+    border-radius: 16px !important;
   }
 
-  #impact .metric-grid > .impact-card::before { left: 12px; right: 12px; }
-  #impact .impact-card-icon { grid-area: icon; width: 34px !important; height: 34px !important; margin: 0 !important; }
-  #impact .metric-grid .metric-value { grid-area: value; margin: 0 !important; font-size: 1.45rem !important; line-height: 1 !important; letter-spacing: -0.8px !important; }
-  #impact .metric-grid h4 { grid-area: label; margin: 0 !important; font-size: 0.82rem !important; line-height: 1.2 !important; }
-  #impact .metric-grid p { grid-area: detail; margin: 0 !important; font-size: 0.72rem !important; line-height: 1.25 !important; }
+  #impact .metric-grid > .impact-card::before {
+    left: 14px;
+    right: 14px;
+  }
 
-  /* Keep the CTA illustration between its copy and the four mobile actions. */
+  #impact .impact-card-icon {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+    margin: 0 0 14px !important;
+  }
+
+  #impact .metric-grid .metric-value {
+    margin: 0 0 6px !important;
+    font-size: clamp(1.95rem, 8vw, 2.35rem) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -1px !important;
+  }
+
+  #impact .metric-grid h4 {
+    margin: 0 0 4px !important;
+    font-size: clamp(0.84rem, 3.4vw, 0.92rem) !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+  }
+
+  #impact .metric-grid p {
+    margin: 0 !important;
+    font-size: clamp(0.7rem, 2.8vw, 0.76rem) !important;
+    line-height: 1.38 !important;
+  }
+
+  /* #faq: full-height card-based accordion list filling mobile viewport */
+  #faq > .container-custom {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #faq .faq-layout {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  #faq .faq-intro {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 6px;
+    margin-block-end: clamp(12px, 2svh, 18px) !important;
+  }
+
+  #faq .faq-intro > h2 {
+    width: 100%;
+    text-align: center !important;
+    justify-content: center;
+  }
+
+  #faq .faq-intro > p {
+    max-width: 34ch;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  #faq .faq-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    border-block-start: 0 !important;
+  }
+
+  #faq .faq-item {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--bg-elevated-1) 92%, transparent);
+    overflow: hidden;
+  }
+
+  #faq .faq-item::before {
+    display: none;
+  }
+
+  #faq .faq-question {
+    min-block-size: clamp(48px, 6.2svh, 58px);
+    padding: 10px 14px;
+    gap: 12px;
+    font-size: clamp(0.82rem, 3.3vw, 0.9rem);
+    line-height: 1.32;
+    text-align: left;
+  }
+
+  #faq .faq-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  #faq .faq-answer p {
+    padding: 0 14px 14px;
+    font-size: clamp(0.78rem, 3.2vw, 0.84rem);
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  #faq .faq-show-all-btn {
+    margin-top: 12px;
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: clamp(0.8rem, 3.2vw, 0.86rem);
+  }
+
+  #faq .faq-contact-link {
+    margin-block-start: 10px;
+    min-height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.8rem, 3.2vw, 0.86rem);
+  }
+
+  .light #faq .faq-item {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 8px 20px -16px rgba(15, 23, 42, 0.14);
+  }
+
+  /* #cta: vertically centered, cohesive card with properly bounded illustration & actions */
   .portfolio-main > .premium-section#cta {
     min-height: var(--mobile-page-height) !important;
     padding-top: calc(var(--mobile-nav-offset) + 14px) !important;
-    padding-bottom: max(var(--mobile-bottom-safe-gap, 72px), 112px) !important;
+    padding-bottom: max(var(--mobile-bottom-safe-gap, 72px), 84px) !important;
     display: flex !important;
     flex-direction: column !important;
   }
@@ -1175,40 +1467,116 @@
     min-height: 0;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
+    justify-content: center !important;
   }
   #cta .project-card {
     flex: 1 1 auto;
     min-height: 0;
     margin: 0 !important;
-    justify-content: space-evenly;
-    gap: 8px !important;
-    padding: 12px !important;
+    justify-content: space-between;
+    gap: 14px !important;
+    padding: 20px 14px 18px !important;
+    border-radius: 18px !important;
   }
   #cta .project-copy { display: contents !important; }
-  #cta .project-content { order: 1; }
+  #cta .project-content {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  #cta .project-content .section-eyebrow {
+    margin-bottom: 10px !important;
+  }
+  #cta .project-content h2.section-title {
+    font-size: clamp(1.38rem, 5.8vw, 1.68rem) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 8px !important;
+  }
+  #cta .project-content > p {
+    font-size: clamp(0.8rem, 3.3vw, 0.86rem) !important;
+    line-height: 1.48 !important;
+    max-width: 34ch;
+    margin-inline: auto;
+    margin-bottom: 0 !important;
+  }
   #cta .project-art {
     display: block !important;
+    position: relative !important;
+    overflow: hidden !important;
     order: 2;
+    flex: 1 1 auto;
     width: 100%;
-    height: clamp(116px, 18svh, 145px);
+    min-height: clamp(180px, 28svh, 240px);
+    height: auto;
+    padding-bottom: 24px;
     aspect-ratio: auto !important;
-    border-radius: 13px;
+    border-radius: 14px;
   }
-  #cta .project-art-pause { width: 44px; height: 44px; }
+  #cta .project-art > svg:first-child {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #cta .project-live {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    font-size: 0.68rem;
+    padding: 3px 9px;
+  }
+  #cta .project-art-pause {
+    position: absolute !important;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0;
+    border-radius: 9px !important;
+    border: 1px solid var(--color-border-color);
+    background: var(--bg-elevated-2);
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+  }
+  #cta .project-art-pause svg {
+    width: 14px !important;
+    height: 14px !important;
+    display: block;
+  }
+  #cta .project-art-caption {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    z-index: 3;
+    font-size: clamp(0.64rem, 2.6vw, 0.7rem);
+    line-height: 1.25;
+    text-align: center;
+    color: var(--text-secondary);
+  }
   #cta .project-actions {
     order: 3;
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-areas: "contact email" "service student";
     gap: 8px !important;
     width: 100%;
   }
-  #cta .project-actions > .project-primary { grid-area: contact; }
-  #cta .project-actions > a[href^="mailto:"] { grid-area: email; }
-  #cta .project-actions > a[href="#service-pricing"] { grid-area: service; }
-  #cta .project-actions > a[href="#student-pricing"] { grid-area: student; }
-  #cta .project-action { min-width: 0; min-height: 46px !important; padding: 10px 8px !important; }
+  #cta .project-actions > .project-action--contact,
+  #cta .project-actions > .project-action--email {
+    grid-column: 1 / -1;
+  }
+  #cta .project-action {
+    min-width: 0;
+    min-height: 44px !important;
+    padding: 10px 10px !important;
+    border-radius: 11px !important;
+    font-size: clamp(0.76rem, 3.1vw, 0.84rem) !important;
+    gap: 7px !important;
+  }
   #cta .project-toast { order: 4; }
 
   /* Compact the Contact section into one mobile screen while retaining all fields. */
@@ -1224,11 +1592,14 @@
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
-    gap: 8px !important;
+    gap: 10px !important;
   }
   #contact .section-intro {
-    gap: 4px !important;
-    margin-block-end: 0 !important;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 5px !important;
+    margin-block-end: 2px !important;
   }
   #contact .section-intro > .section-eyebrow {
     padding: 3px 10px !important;
@@ -1236,46 +1607,97 @@
   }
   #contact .section-intro > .section-eyebrow span { font-size: 0.64rem !important; }
   .portfolio-main #contact h2.section-title {
-    font-size: 1.5rem !important;
+    width: 100%;
+    text-align: center !important;
+    justify-content: center;
+    font-size: clamp(1.38rem, 5.8vw, 1.62rem) !important;
     line-height: 1.12 !important;
     margin: 0 !important;
   }
   #contact .section-intro > p {
-    max-width: 36ch !important;
-    font-size: 0.82rem !important;
-    line-height: 1.3 !important;
+    max-width: 34ch !important;
+    font-size: clamp(0.78rem, 3.2vw, 0.84rem) !important;
+    line-height: 1.38 !important;
     margin: 0 !important;
+    text-align: center;
   }
-  #contact .contact-grid { gap: 8px !important; }
-  #contact .contact-info { padding: 8px !important; }
-  #contact .contact-info .contact-methods { gap: 6px !important; }
-  #contact .contact-info .contact-methods > .glass-card { padding: 7px 8px !important; gap: 7px !important; }
-  #contact .contact-info .glass-card > div:first-child { width: 28px !important; height: 28px !important; }
-  #contact .contact-info .glass-card > div:first-child svg { width: 17px; height: 17px; }
+  #contact .contact-grid { gap: 10px !important; }
+  #contact .contact-info {
+    padding: 10px !important;
+    border-radius: 16px !important;
+  }
+  #contact .contact-info .contact-methods { gap: 7px !important; }
+  #contact .contact-info .contact-methods > .glass-card {
+    padding: 9px 10px !important;
+    gap: 8px !important;
+    border-radius: 12px !important;
+  }
+  #contact .contact-info .glass-card > div:first-child { width: 30px !important; height: 30px !important; border-radius: 9px !important; }
+  #contact .contact-info .glass-card > div:first-child svg { width: 16px; height: 16px; }
+  #contact .contact-info .glass-card > div:last-child > span:first-child {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.6px;
+    opacity: 0.82;
+  }
   #contact .contact-info .glass-card > div:last-child > span:last-child {
-    font-size: 0.8rem !important;
-    line-height: 1.15;
+    font-size: clamp(0.72rem, 2.9vw, 0.8rem) !important;
+    line-height: 1.2;
     white-space: normal !important;
     overflow-wrap: anywhere;
   }
-  #contact .contact-info .contact-methods > .glass-card:nth-child(2) > div:last-child > span:first-child { font-size: 0.56rem !important; }
   #contact .contact-info .contact-methods > .glass-card:nth-child(3) > div:last-child > span:last-child {
-    font-size: 0.68rem !important;
+    font-size: clamp(0.68rem, 2.75vw, 0.74rem) !important;
     white-space: nowrap !important;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #contact .contact-grid > .glass-card:last-child { padding: 10px !important; }
-  #contact .contact-grid form { gap: 6px !important; }
-  #contact .contact-grid form h3 { font-size: 1.05rem !important; line-height: 1.15; margin: 0 0 2px !important; }
-  #contact .contact-grid form label { font-size: 0.73rem !important; line-height: 1.15; margin-bottom: 3px !important; }
-  #contact .contact-grid .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-  #contact .contact-grid form .input-field { min-height: 44px !important; padding: 7px 9px !important; font-size: 0.86rem !important; }
-  #contact .contact-grid form select.input-field { font-size: 0.76rem !important; }
-  #contact .contact-grid textarea.input-field { height: 58px !important; min-height: 58px !important; font-size: 0.82rem !important; }
-  #contact .contact-submit-row { gap: 6px !important; margin-top: 2px !important; }
-  #contact .contact-channel-trigger { min-width: 0 !important; min-height: 44px !important; padding-inline: 8px !important; font-size: 0.78rem !important; }
-  #contact .contact-grid .btn-primary { min-height: 44px !important; padding: 8px 10px !important; font-size: 0.82rem !important; }
+  #contact .contact-grid > .glass-card:last-child {
+    padding: 14px !important;
+    border-radius: 16px !important;
+  }
+  #contact .contact-grid form { gap: 9px !important; }
+  #contact .contact-grid form h3 {
+    font-size: clamp(1rem, 4.2vw, 1.12rem) !important;
+    line-height: 1.2;
+    margin: 0 0 2px !important;
+  }
+  #contact .contact-grid form label {
+    font-size: clamp(0.68rem, 2.7vw, 0.74rem) !important;
+    line-height: 1.2;
+    margin-bottom: 4px !important;
+    font-weight: 600;
+  }
+  #contact .contact-grid .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #contact .contact-grid form .input-field {
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    font-size: clamp(0.74rem, 3vw, 0.82rem) !important;
+    border-radius: 10px !important;
+  }
+  #contact .contact-grid form select.input-field {
+    font-size: clamp(0.68rem, 2.75vw, 0.75rem) !important;
+    padding-right: 22px !important;
+  }
+  #contact .contact-grid textarea.input-field {
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 9px 10px !important;
+    font-size: clamp(0.74rem, 3vw, 0.82rem) !important;
+  }
+  #contact .contact-submit-row { gap: 8px !important; margin-top: 2px !important; }
+  #contact .contact-channel-trigger {
+    min-width: 0 !important;
+    min-height: 42px !important;
+    padding-inline: 10px !important;
+    border-radius: 11px !important;
+    font-size: clamp(0.74rem, 3vw, 0.8rem) !important;
+  }
+  #contact .contact-grid .btn-primary {
+    min-height: 42px !important;
+    padding: 9px 12px !important;
+    border-radius: 11px !important;
+    font-size: clamp(0.76rem, 3.1vw, 0.84rem) !important;
+  }
 }
 
 /* Footer layout: keep the brand and links balanced, with contact details below. */
@@ -1492,8 +1914,9 @@
     margin-bottom: 18px !important;
   }
 
-  /* Hide duplicate Services Stack on mobile only */
-  .premium-footer .footer-services {
+  /* Hide duplicate Services Stack and Headquarters on mobile only */
+  .premium-footer .footer-services,
+  .premium-footer .footer-headquarters {
     display: none !important;
   }
 
@@ -1527,22 +1950,34 @@
   }
 
   .premium-footer .footer-social-link {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    min-height: 44px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
     border-radius: 12px !important;
     flex-shrink: 0;
   }
 
-  /* Tier 2: Plain Text Navigation Links (Zero Boxes) */
+  .premium-footer .footer-social-link img {
+    width: 19px !important;
+    height: 19px !important;
+    object-fit: contain !important;
+    display: block;
+  }
+
+  .premium-footer .footer-social-link svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* Tier 2: Compact Wrapped Navigation Links (Zero Boxes) */
   .premium-footer .footer-navigation,
   .premium-footer .footer-headquarters {
     width: 100%;
   }
 
   .premium-footer .footer-section-title {
-    font-size: 0.72rem !important;
+    font-size: 0.7rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
@@ -1554,10 +1989,11 @@
   .premium-footer .footer-navigation ul,
   .premium-footer .footer-nav-list {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
     align-items: center !important;
-    gap: 0 18px !important;
+    gap: 4px 16px !important;
     width: 100%;
   }
 
@@ -1573,13 +2009,13 @@
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    min-height: 44px !important;
-    padding: 6px 4px !important;
+    min-height: 36px !important;
+    padding: 6px 6px !important;
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    font-size: 0.86rem !important;
+    font-size: clamp(0.8rem, 3.2vw, 0.86rem) !important;
     font-weight: 500 !important;
     white-space: nowrap !important;
   }
