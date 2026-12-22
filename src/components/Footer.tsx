@@ -6,18 +6,20 @@ import { useQuickNavigation } from '../hooks/useQuickNavigation';
 import { envConfig } from '../config/env';
 import linkedinImg from '../assets/social/linkedin.png';
 import githubImg from '../assets/social/github.png';
+import facebookImg from '../assets/social/facebook.png';
 import tiktokImg from '../assets/social/tik-tok.png';
 import youtubeImg from '../assets/social/youtube.png';
 import gmailImg from '../assets/social/gmail.png';
 import mediumImg from '../assets/social/medium.png';
 
 const socialLinks = [
-  { name: 'LinkedIn', href: envConfig.socialLinks.linkedin, icon: <img src={linkedinImg} alt="LinkedIn" width={18} height={18} /> },
-  { name: 'GitHub', href: envConfig.socialLinks.github, icon: <img src={githubImg} alt="GitHub" width={18} height={18} /> },
-  { name: 'TikTok', href: envConfig.socialLinks.tiktok, icon: <img src={tiktokImg} alt="TikTok" width={18} height={18} /> },
-  { name: 'YouTube', href: envConfig.socialLinks.youtube, icon: <img src={youtubeImg} alt="YouTube" width={18} height={18} /> },
-  { name: 'Medium', href: envConfig.socialLinks.medium, icon: <img src={mediumImg} alt="Medium" width={18} height={18} /> },
-  { name: 'Gmail', href: `mailto:${envConfig.companyEmail}`, icon: <img src={gmailImg} alt="Gmail" width={18} height={18} /> },
+  { name: 'LinkedIn', href: envConfig.socialLinks.linkedin, icon: <img src={linkedinImg} alt="LinkedIn" width={15} height={15} /> },
+  { name: 'GitHub', href: envConfig.socialLinks.github, icon: <img src={githubImg} alt="GitHub" width={15} height={15} /> },
+  { name: 'Facebook', href: envConfig.socialLinks.facebook, icon: <img src={facebookImg} alt="Facebook" width={15} height={15} /> },
+  { name: 'TikTok', href: envConfig.socialLinks.tiktok, icon: <img src={tiktokImg} alt="TikTok" width={15} height={15} /> },
+  { name: 'YouTube', href: envConfig.socialLinks.youtube, icon: <img src={youtubeImg} alt="YouTube" width={15} height={15} /> },
+  { name: 'Medium', href: envConfig.socialLinks.medium, icon: <img src={mediumImg} alt="Medium" width={15} height={15} /> },
+  { name: 'Gmail', href: `mailto:${envConfig.companyEmail}`, icon: <img src={gmailImg} alt="Gmail" width={15} height={15} /> },
 ].filter(({ href }) => href);
 
 const navigationLinks = [
@@ -97,7 +99,7 @@ export const Footer: React.FC = () => {
             </p>
 
             {socialLinks.length > 0 && (
-              <div className="footer-social-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+              <div className="footer-social-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {socialLinks.map(({ name, href, icon }) => (
                   <a
                     key={name}
@@ -107,9 +109,9 @@ export const Footer: React.FC = () => {
                     aria-label={name}
                     className="footer-social-link"
                     style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '9px',
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '8px',
                       background: colors.bgTertiary,
                       border: `1px solid ${colors.borderColor}`,
                       display: 'flex',

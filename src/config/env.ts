@@ -29,7 +29,7 @@ export const envConfig: EnvironmentConfig = {
   whatsappNumber: import.meta.env?.VITE_WHATSAPP_NUMBER || '94770326202',
   socialLinks: {
     linkedin: socialUrl(import.meta.env.VITE_SOCIAL_LINKEDIN_URL),
-    facebook: socialUrl(import.meta.env.VITE_SOCIAL_FACEBOOK_URL),
+    facebook: socialUrl(import.meta.env.VITE_SOCIAL_FACEBOOK_URL) || 'https://web.facebook.com/peditlab',
     twitter: socialUrl(import.meta.env.VITE_SOCIAL_TWITTER_URL),
     github: socialUrl(import.meta.env.VITE_SOCIAL_GITHUB_URL),
     instagram: socialUrl(import.meta.env.VITE_SOCIAL_INSTAGRAM_URL),

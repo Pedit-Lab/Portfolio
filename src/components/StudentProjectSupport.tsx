@@ -151,7 +151,31 @@ export const StudentProjectSupport: React.FC = () => {
             />
             <motion.div className="student-visual-caption" {...reveal(0.12, 10, 0.32)}>
               <span><CheckCircle2 size={16} /> Student-friendly guidance</span>
-              <strong>Learn it. Build it. Present it.</strong>
+              <strong className={`student-caption-steps${hasEntered ? ' is-animated' : ''}`}>
+                {['Learn it.', 'Build it.', 'Present it.'].map((step, i) => (
+                  <motion.span
+                    key={step}
+                    className="student-caption-step"
+                    style={{ '--step-index': i } as React.CSSProperties}
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                    animate={
+                      hasEntered
+                        ? prefersReducedMotion
+                          ? { opacity: 1, transition: { duration: 0.25 } }
+                          : {
+                              opacity: 1,
+                              y: 0,
+                              transition: { duration: 0.42, delay: 0.22 + i * 0.14, ease: STUDENTS_EASE },
+                            }
+                        : prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: 12 }
+                    }
+                  >
+                    <span className="student-caption-step-inner">{step}</span>
+                  </motion.span>
+                ))}
+              </strong>
             </motion.div>
           </motion.div>
 

@@ -108,7 +108,7 @@ export function CallToAction({ onOpenQuote }: { onOpenQuote: () => void }) {
             </div>
           </div>
           <div className="project-art" role="group" aria-label="Project illustration animation controls">
-            <svg viewBox="0 0 440 330" focusable="false" aria-hidden="true">
+            <svg viewBox="0 40 440 345" focusable="false" aria-hidden="true">
               <ellipse className="project-shadow" cx="220" cy="275" rx="100" ry="23" fill="var(--color-bg-primary)" opacity=".6" />
               <path d="M70 215 220 130 370 215 220 300Z" fill="var(--color-primary)" fillOpacity=".07" stroke="var(--color-primary)" strokeOpacity=".15" strokeDasharray="3 5" />
               <g className="project-ring"><ellipse cx="220" cy="215" rx="155" ry="75" fill="none" stroke="var(--color-secondary)" strokeOpacity=".3" strokeDasharray="3 6" /></g>

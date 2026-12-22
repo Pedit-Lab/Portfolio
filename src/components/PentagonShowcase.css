@@ -295,6 +295,11 @@
     justify-self:end;
     transform:translateX(calc(-1 * clamp(16px,2vw,32px)));
   }
+  .pentagon-showcase--horizontal-service .service-tech-toggle{
+    align-self:center;
+    margin-top:4px;
+    padding:5px 14px;
+  }
 }
 .pentagon-showcase--horizontal-service .service-tech-toggle{
   display:inline-flex;
