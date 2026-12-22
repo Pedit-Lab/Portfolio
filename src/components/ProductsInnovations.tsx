@@ -255,6 +255,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
     const rail = projectsRailListRef.current;
     const activeItem = rail?.querySelector<HTMLElement>('.projects-rail-item.is-active');
     if (!rail || !activeItem) return;
+    if (window.matchMedia('(max-width: 767px)').matches) return;
 
     const firstItem = rail.querySelector<HTMLElement>('.projects-rail-item');
     const left = activeItem.offsetLeft - (firstItem?.offsetLeft ?? 0);

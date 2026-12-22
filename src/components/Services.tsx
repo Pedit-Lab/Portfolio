@@ -349,10 +349,10 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
           </motion.p>
         </div>
 
-        {/* Compact left pentagon (10s circular timer) + expanded horizontal split detail card */}
+        {/* Compact left pentagon (6s circular timer) + expanded horizontal split detail card */}
         <PentagonShowcase
           variant="horizontal-service"
-          autoAdvanceSeconds={10}
+          autoAdvanceSeconds={6}
           items={[...servicesList].sort(
             (a, b) =>
               ['service-2', 'service-4', 'service-1', 'service-3', 'service-5'].indexOf(a.id) -

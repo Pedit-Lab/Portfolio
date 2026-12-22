@@ -29,12 +29,12 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({ service,
 
   return (
     <div
-      className="detail-modal-backdrop"
+      className="detail-modal-backdrop service-detail-backdrop"
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="glass-modal detail-modal"
+        className="glass-modal detail-modal service-detail-modal"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

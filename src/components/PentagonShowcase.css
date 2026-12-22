@@ -58,13 +58,14 @@
 .pentagon-showcase--horizontal-service .service-card-cta{margin-top:0!important}
 /* Smooth choreographed internal swap for horizontal split card */
 .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]){animation:none}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-media>.service-art{animation:pentagon-media-in 380ms cubic-bezier(.22,1,.36,1) both}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-top-meta{animation:pentagon-copy-slide 280ms cubic-bezier(.22,1,.36,1) 20ms both}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-heading-row{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 60ms both}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-desc{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 100ms both}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-tech{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 130ms both}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-specs{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 160ms both}
-.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-cta{animation:pentagon-copy-slide 300ms cubic-bezier(.22,1,.36,1) 190ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card{animation:pentagon-service-panel-in 380ms cubic-bezier(.16,1,.3,1) both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-media>.service-art{animation:pentagon-media-in 560ms cubic-bezier(.16,1,.3,1) both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-top-meta{animation:pentagon-copy-slide 340ms cubic-bezier(.16,1,.3,1) 20ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-heading-row{animation:pentagon-copy-slide 360ms cubic-bezier(.16,1,.3,1) 50ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-desc{animation:pentagon-copy-slide 360ms cubic-bezier(.16,1,.3,1) 80ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-tech{animation:pentagon-copy-slide 360ms cubic-bezier(.16,1,.3,1) 105ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-specs{animation:pentagon-copy-slide 360ms cubic-bezier(.16,1,.3,1) 130ms both}
+.pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) .service-card-cta{animation:pentagon-copy-slide 360ms cubic-bezier(.16,1,.3,1) 155ms both}
 .pentagon-showcase .service-card>.service-art{width:calc(100% + 44px)!important;height:190px!important;flex:0 0 190px;max-height:none;margin:-22px -22px 18px!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;grid-column:auto;grid-row:auto}
 .pentagon-showcase .service-card>div,.pentagon-showcase .service-card>button{grid-column:auto}
 .pentagon-showcase .service-card>button{margin-top:auto!important}
@@ -84,9 +85,10 @@
 @keyframes pentagon-details-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pentagon-detail-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pentagon-timer-sweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes pentagon-num-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pentagon-media-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
-@keyframes pentagon-copy-slide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pentagon-num-in{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pentagon-service-panel-in{from{opacity:.72;transform:translateY(6px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pentagon-media-in{from{opacity:.35;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+@keyframes pentagon-copy-slide{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes pentagon-reduced-fade{from{opacity:0}to{opacity:1}}
 @media(min-width:1024px){
   .pentagon-showcase--horizontal-service{grid-template-columns:minmax(350px,420px) minmax(0,1fr);gap:clamp(20px,2.5vw,38px);align-items:stretch}
@@ -129,7 +131,8 @@
 }
 @media(max-width:600px){.pentagon-stage{width:min(100%,320px)}.pentagon-label{font-size:.72rem;gap:4px}.pentagon-label small{font-size:.5rem}.pentagon-center{font-size:1.2rem}.pentagon-center small{font-size:.5rem}.pentagon-showcase .service-card{padding:14px!important}.pentagon-showcase--horizontal-service .service-card{padding:0!important}.pentagon-showcase .service-card>.service-art{width:calc(100% + 28px)!important;height:115px!important;margin:-14px -14px 12px!important}.pentagon-showcase .concept-project .concept-preview{height:160px!important}.pentagon-showcase .concept-project .concept-details{padding:14px!important}.pentagon-showcase .concept-project>div:last-child{padding:0 14px 14px!important}}
 @media(prefers-reduced-motion:reduce){
-  .pentagon-node,.pentagon-face::before,.pentagon-face img{transition:none}
+  .pentagon-node,.pentagon-face::before,.pentagon-face img,.pentagon-showcase--horizontal-service .pentagon-panel .service-card{transition:none}
+  .pentagon-details{scroll-behavior:auto}
   .pentagon-stage,.pentagon-node,.pentagon-details{opacity:1;transform:none}
   .pentagon-timer-ring{animation:none!important;stroke-dashoffset:0!important}
   .pentagon-center-num{animation:none!important}
@@ -137,7 +140,8 @@
   .pentagon-showcase[data-entered="true"] .pentagon-node,
   .pentagon-showcase[data-entered="true"] .pentagon-details,
   .pentagon-panel:not([hidden]),
-  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) :is(.service-card-media>.service-art,.service-card-top-meta,.service-card-heading-row,.service-card-desc,.service-card-tech,.service-card-specs,.service-card-cta){animation:pentagon-reduced-fade 250ms ease-out both!important}
+  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]),
+  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) :is(.service-card,.service-card-media>.service-art,.service-card-top-meta,.service-card-heading-row,.service-card-desc,.service-card-tech,.service-card-specs,.service-card-cta){animation:pentagon-reduced-fade 250ms ease-out both!important}
 }
 
 .showcase-controls{display:none}
@@ -185,6 +189,7 @@
     gap:12px;
     min-inline-size:0;
     overflow-x:auto;
+    scroll-behavior:smooth;
     scroll-snap-type:x mandatory;
     overscroll-behavior-x:contain;
     touch-action:pan-x pan-y pinch-zoom;
@@ -193,6 +198,21 @@
   }
   .pentagon-panel{min-inline-size:0;scroll-snap-align:start;scroll-snap-stop:always}
   .pentagon-panel:not([hidden]){animation:none}
+  .pentagon-showcase--horizontal-service .pentagon-panel .service-card{
+    transition:transform 320ms cubic-bezier(.16,1,.3,1),opacity 320ms ease;
+  }
+  .pentagon-showcase--horizontal-service .pentagon-panel[data-selected="false"] .service-card{
+    opacity:.72;
+    transform:scale(.97);
+  }
+  .pentagon-showcase--horizontal-service .pentagon-panel[data-selected="true"] .service-card{
+    opacity:1;
+    transform:scale(1);
+    animation:none!important;
+  }
+  .pentagon-showcase--horizontal-service .pentagon-panel:not([hidden]) :is(.service-card-media>.service-art,.service-card-top-meta,.service-card-heading-row,.service-card-desc,.service-card-tech,.service-card-specs,.service-card-cta){
+    animation:none!important;
+  }
   .pentagon-showcase .service-card{padding:14px!important}
   .pentagon-showcase .service-card>.service-art{
     width:100%!important;

@@ -42,6 +42,7 @@ export function PentagonShowcase<T extends PentagonItem>({
   const prefix = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const programmaticScrollRef = useRef<{ left: number; timer: number } | null>(null);
   const activeIndex = items.findIndex(item => item.id === active);
 
   useEffect(() => {
@@ -81,6 +82,10 @@ export function PentagonShowcase<T extends PentagonItem>({
     window.addEventListener('pedit:scroll-restored', handlePageShow);
 
     return () => {
+      if (programmaticScrollRef.current) {
+        window.clearTimeout(programmaticScrollRef.current.timer);
+        programmaticScrollRef.current = null;
+      }
       observer.disconnect();
       motionQuery.removeEventListener('change', onMotionChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -102,12 +107,39 @@ export function PentagonShowcase<T extends PentagonItem>({
     if (targetItem) setActive(targetItem.id);
     const element = track.current;
     const card = element?.children[index] as HTMLElement | undefined;
-    if (card) element?.scrollTo({ left: card.offsetLeft, behavior: 'instant' });
+    if (!element || !card) return;
+
+    if (programmaticScrollRef.current) {
+      window.clearTimeout(programmaticScrollRef.current.timer);
+      programmaticScrollRef.current = null;
+    }
+
+    if (!reducedMotion) {
+      const targetLeft = card.offsetLeft;
+      const timer = window.setTimeout(() => {
+        programmaticScrollRef.current = null;
+      }, 650);
+      programmaticScrollRef.current = { left: targetLeft, timer };
+      element.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    } else {
+      element.scrollTo({ left: card.offsetLeft, behavior: 'instant' });
+    }
   };
 
   const updateActiveCard = () => {
     const element = track.current;
     if (!element || !isMobile) return;
+
+    const pending = programmaticScrollRef.current;
+    if (pending) {
+      if (Math.abs(element.scrollLeft - pending.left) <= 2) {
+        window.clearTimeout(pending.timer);
+        programmaticScrollRef.current = null;
+      } else {
+        return;
+      }
+    }
+
     const cards = Array.from(element.children) as HTMLElement[];
     const closest = cards.reduce((best, card) =>
       Math.abs(card.offsetLeft - element.scrollLeft) < Math.abs(best.offsetLeft - element.scrollLeft)
