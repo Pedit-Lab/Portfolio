@@ -26,7 +26,7 @@
 .pentagon-node.is-active .pentagon-face::before{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-secondary) 22%,transparent),color-mix(in srgb,var(--media-base) 72%,transparent))}
 .pentagon-node.is-active .pentagon-face img{opacity:.9;filter:saturate(1.05) contrast(1.08)}
 .pentagon-node.is-active .pentagon-label,.pentagon-node.is-active .pentagon-label small{color:var(--text-on-media)}
-.pentagon-node:focus-visible{filter:drop-shadow(0 0 5px var(--accent-primary)) drop-shadow(0 0 2px var(--accent-primary))}
+.pentagon-node:focus-visible{outline:3px solid var(--accent-primary);outline-offset:2px;filter:drop-shadow(0 0 5px var(--accent-primary)) drop-shadow(0 0 2px var(--accent-primary))}
 .pentagon-node:focus-visible .pentagon-face{background:var(--accent-primary)}
 .pentagon-details{opacity:0;transform:translateY(14px)}
 .pentagon-showcase[data-entered="true"] .pentagon-details{animation:pentagon-details-enter 360ms cubic-bezier(.22,1,.36,1) 340ms both}
@@ -302,6 +302,7 @@
   }
 }
 .pentagon-showcase--horizontal-service .service-tech-toggle{
+  position:relative;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -318,6 +319,11 @@
   white-space:nowrap;
   cursor:pointer;
   transition:background-color .2s ease,border-color .2s ease,transform .2s ease,opacity .2s ease;
+}
+.pentagon-showcase--horizontal-service .service-tech-toggle::after{
+  content:'';
+  position:absolute;
+  inset:-7px 0;
 }
 .pentagon-showcase--horizontal-service .service-tech-toggle:hover{
   transform:translateY(-1px);

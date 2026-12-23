@@ -109,7 +109,7 @@ export const lightModeColors: ColorScheme = {
   secondary: '#6366F1',         // Indigo Accent
   secondaryHover: '#4F46E5',
   accentCyan: '#0EA5E9',
-  accentTeal: '#14B8A6',
+  accentTeal: '#0F766E',
   accentPurple: '#5B62C9',
   accentAmber: '#D97706',
   accentEmerald: '#059669',

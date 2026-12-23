@@ -161,6 +161,13 @@
     will-change: transform;
   }
 
+  @media (max-height: 740px) {
+    #hero .hero-art-stage > .hero-sculpture-svg {
+      height: clamp(190px, 28svh, 240px) !important;
+      min-height: 190px !important;
+    }
+  }
+
   #hero .hero-art-stage > .hero-telemetry-bar {
     display: flex !important;
     position: relative !important;
@@ -559,6 +566,7 @@
   }
 
   #services .showcase-controls > button {
+    position: relative;
     min-inline-size: 32px;
     min-block-size: 32px;
     border-radius: 9px;
@@ -567,6 +575,12 @@
     color: var(--accent-primary);
     box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+
+  #services .showcase-controls > button::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
   }
 
   #services .showcase-controls > button svg {
@@ -598,12 +612,19 @@
   }
 
   #services .showcase-indicators {
-    gap: 2px;
+    gap: 0;
   }
 
   #services .showcase-indicators button {
-    min-inline-size: 20px;
+    position: relative;
+    min-inline-size: 28px;
     min-block-size: 18px;
+  }
+
+  #services .showcase-indicators button::after {
+    content: '';
+    position: absolute;
+    inset: -13px -8px;
   }
 
   #services .showcase-indicators button::before {
@@ -764,6 +785,7 @@
   }
 
   #services .pentagon-showcase--horizontal-service .service-tech-scroll-btn {
+    position: relative;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -775,6 +797,12 @@
     border: 1px solid color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle));
     background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated-2));
     color: var(--accent-primary);
+  }
+
+  #services .pentagon-showcase--horizontal-service .service-tech-scroll-btn::after {
+    content: '';
+    position: absolute;
+    inset: -11px;
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-tech-preview {
@@ -811,8 +839,8 @@
   }
 
   .light #services .pentagon-showcase--horizontal-service .service-card-tech-preview > span {
-    color: #0284c7;
-    border-color: rgba(2, 132, 199, 0.28);
+    color: #0369a1;
+    border-color: rgba(3, 105, 161, 0.28);
     background: rgba(56, 189, 248, 0.12);
   }
 
@@ -859,8 +887,8 @@
   }
 
   #services .pentagon-showcase--horizontal-service .service-card-cta {
-    min-height: 36px;
-    padding: 7px 11px !important;
+    min-height: 44px;
+    padding: 8px 11px !important;
     border-radius: 10px !important;
     font-size: clamp(0.72rem, 2.9vw, 0.78rem) !important;
     border-color: color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle)) !important;

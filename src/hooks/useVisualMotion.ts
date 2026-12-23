@@ -7,12 +7,16 @@ export function useVisualMotion() {
     let observer: IntersectionObserver | undefined;
     const animations = new Set<Animation>();
 
-    // Track Hero visibility separately so scroll reveals can still replay on re-entry.
-    const hero = document.getElementById('hero');
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      (entry.target as HTMLElement).dataset.inView = String(entry.isIntersecting);
+    // Track Hero, About, and Services visibility so CSS ambient loops pause offscreen.
+    const observedSections = ['hero', 'about', 'services']
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        (entry.target as HTMLElement).dataset.inView = String(entry.isIntersecting);
+      });
     }, { threshold: 0.01 });
-    if (hero) visibilityObserver.observe(hero);
+    observedSections.forEach((section) => visibilityObserver.observe(section));
     const syncTabVisibility = () => document.documentElement.classList.toggle('page-hidden', document.hidden);
     syncTabVisibility();
     document.addEventListener('visibilitychange', syncTabVisibility);
@@ -59,10 +63,10 @@ export function useVisualMotion() {
     };
     const handlePageShow = () => {
       syncTabVisibility();
-      if (hero) {
-        const rect = hero.getBoundingClientRect();
-        hero.dataset.inView = String(rect.bottom > 0 && rect.top < window.innerHeight);
-      }
+      observedSections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        section.dataset.inView = String(rect.bottom > 0 && rect.top < window.innerHeight);
+      });
       start();
     };
 
@@ -76,7 +80,7 @@ export function useVisualMotion() {
       window.removeEventListener('pageshow', handlePageShow);
       window.removeEventListener('pedit:scroll-restored', handlePageShow);
       visibilityObserver.disconnect();
-      if (hero) delete hero.dataset.inView;
+      observedSections.forEach((section) => { delete section.dataset.inView; });
       document.removeEventListener('visibilitychange', syncTabVisibility);
       document.documentElement.classList.remove('page-hidden');
     };

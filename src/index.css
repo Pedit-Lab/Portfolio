@@ -6,7 +6,7 @@
   -webkit-font-smoothing:antialiased;
   color-scheme:dark;
   --hero-reveal-offset:950ms;
-  --section-eyebrow-size:.50rem;
+  --section-eyebrow-size:.6875rem;
   --section-heading-size:clamp(1.2rem,3.3vw,2.7rem);
   --section-description-size:1rem;
   --section-heading-color:var(--color-text-primary);
@@ -14,7 +14,7 @@
 }
 :root.dark{
   --section-heading-color:#ffffff;
-  --section-description-color:#6e7b7d;
+  --section-description-color:#94a3b8;
 }
 :root.light{
   color-scheme:light;
@@ -185,8 +185,8 @@ main.premium-section{padding:20px 0!important;isolation:isolate}
   color:var(--text-on-accent);
 }
 .light :is(.btn-primary,.skip-link){
-  --action-fill:var(--color-primary);
-  --action-hover:color-mix(in srgb,var(--color-primary) 82%,var(--text-primary));
+  --action-fill:var(--color-primary-hover);
+  --action-hover:color-mix(in srgb,var(--color-primary-hover) 82%,var(--text-primary));
 }
 .btn-primary{border:1px solid transparent;box-shadow:0 7px 24px color-mix(in srgb,var(--accent-secondary) 13%,transparent)}
 .btn-primary:hover{background:var(--action-hover);box-shadow:0 8px 30px color-mix(in srgb,var(--accent-secondary) 24%,transparent);transform:translateY(-2px)}
@@ -226,7 +226,8 @@ main.premium-section{padding:20px 0!important;isolation:isolate}
 @keyframes hero-nav-enter{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes hero-nav-underline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .premium-header .btn-primary{padding:12px 19px!important;white-space:nowrap;font-size:.79rem!important}
-.premium-header button[aria-label="Toggle Light/Dark Mode"]{background:transparent!important;border-radius:50%!important;width:34px!important;height:34px!important}
+.premium-header button[aria-label="Toggle Light/Dark Mode"]{position:relative;background:transparent!important;border-radius:50%!important;width:34px!important;height:34px!important}
+.premium-header button[aria-label="Toggle Light/Dark Mode"]::after{content:'';position:absolute;inset:-5px}
 .mobile-menu-backdrop{position:fixed;inset:0;z-index:49;background:rgba(4,10,20,0.52);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .light .mobile-menu-backdrop{background:rgba(15,23,42,0.34)}
 .mobile-menu{border-radius:0 0 16px 16px;max-height:calc(100dvh - 88px);overflow-y:auto;padding:14px 16px 16px!important;gap:10px!important}
@@ -543,16 +544,16 @@ main.premium-section{padding:20px 0!important;isolation:isolate}
 .service-tech-toggle:hover{background:color-mix(in srgb,var(--accent-primary) 18%,transparent);border-color:var(--accent-primary);transform:translateY(-1px)}
 .service-tech-toggle:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
 .light .service-tech-toggle{color:var(--color-primary-hover)}
-.service-icon-motion svg{transform-origin:center;will-change:transform,filter}
+.service-icon-motion svg{transform-origin:center;will-change:transform}
 .service-icon-service-2 svg{animation:service-icon-code 2.6s ease-in-out infinite}
 .service-icon-service-4 svg{animation:service-icon-brain 1.8s ease-in-out infinite}
 .service-icon-service-1 svg{animation:service-icon-cloud 2.4s ease-in-out infinite}
 .service-icon-service-3 svg{animation:service-icon-chip 2s ease-in-out infinite}
 .service-icon-service-5 svg{animation:service-icon-design 2.3s ease-in-out infinite}
-@keyframes service-icon-code{0%,100%{transform:rotateY(-12deg) scale(.96)}50%{transform:rotateY(12deg) scale(1.08);filter:drop-shadow(0 0 5px currentColor)}}
-@keyframes service-icon-brain{0%,100%{transform:scale(.94);filter:drop-shadow(0 0 0 transparent)}50%{transform:scale(1.12);filter:drop-shadow(0 0 7px currentColor)}}
-@keyframes service-icon-cloud{0%,100%{transform:translate3d(-2px,2px,0)}50%{transform:translate3d(3px,-4px,8px);filter:drop-shadow(0 0 5px currentColor)}}
-@keyframes service-icon-chip{0%,100%{transform:rotate(-3deg) scale(.96)}50%{transform:rotate(3deg) scale(1.1);filter:drop-shadow(0 0 7px currentColor)}}
+@keyframes service-icon-code{0%,100%{transform:rotateY(-12deg) scale(.96)}50%{transform:rotateY(12deg) scale(1.08)}}
+@keyframes service-icon-brain{0%,100%{transform:scale(.94)}50%{transform:scale(1.12)}}
+@keyframes service-icon-cloud{0%,100%{transform:translate3d(-2px,2px,0)}50%{transform:translate3d(3px,-4px,8px)}}
+@keyframes service-icon-chip{0%,100%{transform:rotate(-3deg) scale(.96)}50%{transform:rotate(3deg) scale(1.1)}}
 .service-card-heading-row{gap:14px!important;flex-wrap:wrap!important}
 @media(max-width:850px){
   .service-card-heading-row{flex-direction:column!important;align-items:flex-start!important;gap:12px!important;margin-bottom:16px!important}
@@ -1022,7 +1023,7 @@ a[href*="netlify.com"][target="_blank"]:has(img) {
   .project-concept-actions>button:last-child{white-space:nowrap}
 }
 
-/* Pause the hero's decorative loops offscreen and in hidden tabs. */
+/* Pause hero, about, and services decorative loops offscreen and in hidden tabs. */
 .page-hidden .hs-ambient-float,
 section[data-in-view="false"] .hs-ambient-float,
 .page-hidden .hero-logo-badge-float,
@@ -1030,7 +1031,11 @@ section[data-in-view="false"] .hero-logo-badge-float,
 .page-hidden .hero-status-dot::after,
 section[data-in-view="false"] .hero-status-dot::after,
 .page-hidden .hero-cta-talk svg path:first-of-type,
-section[data-in-view="false"] .hero-cta-talk svg path:first-of-type{animation-play-state:paused!important}
+section[data-in-view="false"] .hero-cta-talk svg path:first-of-type,
+.page-hidden .about-pillar-icon svg,
+section[data-in-view="false"] .about-pillar-icon svg,
+.page-hidden .service-icon-motion svg,
+section[data-in-view="false"] .service-icon-motion svg{animation-play-state:paused!important}
 
 /* Reconciled mobile section rules live in @media(max-width:767px) above. */
 /* Start Project card */
@@ -1669,6 +1674,18 @@ main.premium-section.pricing-page-main,
 }
 .light #faq.faq-section{
   background:var(--light-surface-slate)!important;
+}
+/* Light-Mode contrast refinements (WCAG AA 4.5:1 on light bands & white cards) */
+.light #hero .hero-eyebrow-enter>span,
+.light #hero .hero-telemetry-bar>span,
+.light #hero .hero-logo-badge-float span:last-child,
+.light #about .about-arc-node.is-active .about-arc-node-label,
+.light #services .service-category-badge,
+.light #services .service-tech-toggle{
+  color:var(--color-primary-hover)!important;
+}
+.light #about .about-kicker{
+  color:var(--color-secondary-hover);
 }
 .light .pricing-page-main{
   background-color:#f3f7fc;

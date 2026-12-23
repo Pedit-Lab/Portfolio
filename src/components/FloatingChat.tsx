@@ -251,7 +251,7 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
               width={256}
               height={191}
               decoding="async"
-              fetchPriority={fabAvatar === botSleep ? 'high' : 'low'}
+              fetchPriority="low"
               alt="pedit Chat Bot"
               className="robot-img"
             />

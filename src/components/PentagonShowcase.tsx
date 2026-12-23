@@ -218,7 +218,7 @@ export function PentagonShowcase<T extends PentagonItem>({
             onClick={() => setActive(item.id)}
           >
             <span className="pentagon-face">
-              <img src={item.thumbnail ?? item.image} alt="" loading="lazy" />
+              <img src={item.thumbnail ?? item.image} alt="" loading="lazy" width={1280} height={720} decoding="async" />
               <span className="pentagon-label">
                 <small>0{index + 1}</small>
                 {label(item)}
