@@ -139,12 +139,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
         <div className="hero-depth-intro" aria-hidden="true">
           <div className="hero-depth-portal" />
           <img
-            src="/visuals/hero-depth-hand.webp"
+            src="/visuals/hero-depth-hand-1200.webp"
+            srcSet="/visuals/hero-depth-hand-768.webp 768w, /visuals/hero-depth-hand-1200.webp 1200w"
+            sizes="(max-width: 767px) 118vw, min(860px, 82vw)"
             alt=""
             fetchPriority="high"
             decoding="async"
-            width={1536}
-            height={1024}
+            width={1200}
+            height={800}
             className="hero-depth-hand"
           />
           <div className="hero-depth-flash" />
@@ -416,7 +418,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
                   }}
                 >
                   <img
-                    src="/visuals/pedit-logo.webp"
+                    src="/visuals/pedit-logo-96.webp"
                     decoding="async"
                     alt="PEDIT Lab Logo"
                     width={36}

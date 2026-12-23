@@ -75,11 +75,11 @@ export const Footer: React.FC = () => {
           <div className="footer-brand">
             <div className="footer-brand-header" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
               <img
-                src="/visuals/pedit-logo.webp"
+                src="/visuals/pedit-logo-96.webp"
                 decoding="async"
                 loading="lazy"
-                width={192}
-                height={192}
+                width={96}
+                height={96}
                 alt="PEDIT Lab Logo"
                 style={{
                   width: '38px',

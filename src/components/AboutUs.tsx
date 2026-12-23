@@ -10,7 +10,7 @@ const ABOUT_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const AboutUs: React.FC = () => {
   const { colors } = useTheme();
   const prefersReducedMotion = useReducedMotion();
-  const aboutImg = '/visuals/about-office-employee.webp';
+  const aboutImg = '/visuals/about-office-employee-900.webp';
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
@@ -230,10 +230,12 @@ export const AboutUs: React.FC = () => {
           <motion.div className="about-art glass-card" {...reveal(0.18, 14, 0.42, 0.97)}>
             <img
               src={aboutImg}
+              srcSet="/visuals/about-office-employee-600.webp 600w, /visuals/about-office-employee-900.webp 900w"
+              sizes="(max-width: 767px) 344px, 513px"
               loading="lazy"
               decoding="async"
-              width={1122}
-              height={1402}
+              width={900}
+              height={1125}
               alt="Software professional working on a laptop in a modern office"
             />
           </motion.div>

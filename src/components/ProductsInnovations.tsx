@@ -117,7 +117,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           Review: 'Cited Source Checks',
         },
         image: '/concepts/ai.svg',
-        thumbnail: '/visuals/service-ai-photo.webp',
+        thumbnail: '/visuals/service-ai-photo-960.webp',
         icon: <Brain size={22} color={colors.accentPurple} />,
       },
       {
@@ -140,7 +140,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           Operations: 'Logs, Alerts & Backups',
         },
         image: '/concepts/cloud.svg',
-        thumbnail: '/visuals/service-cloud-photo.webp',
+        thumbnail: '/visuals/service-cloud-photo-960.webp',
         icon: <Cloud size={22} color={colors.primary} />,
       },
       {

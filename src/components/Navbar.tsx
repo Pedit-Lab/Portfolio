@@ -179,10 +179,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
             }}
           >
             <img
-              src="/visuals/pedit-logo.webp"
+              src="/visuals/pedit-logo-96.webp"
               decoding="async"
-              width={192}
-              height={192}
+              width={96}
+              height={96}
               alt="PEDIT Lab Logo"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />

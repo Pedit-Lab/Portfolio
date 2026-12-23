@@ -142,12 +142,14 @@ export const StudentProjectSupport: React.FC = () => {
         <div className="student-support-layout">
           <motion.div className="student-support-visual" {...reveal(0, 14, 0.42, 0.97)}>
             <img
-              src="/visuals/university-project-support.webp"
+              src="/visuals/university-project-support-900.webp"
+              srcSet="/visuals/university-project-support-600.webp 600w, /visuals/university-project-support-900.webp 900w"
+              sizes="(max-width: 767px) 0px, 432px"
               alt="University student developing a software and IoT project in an innovation lab"
               loading="lazy"
               decoding="async"
-              width="1122"
-              height="1402"
+              width="900"
+              height="1125"
             />
             <motion.div className="student-visual-caption" {...reveal(0.12, 10, 0.32)}>
               <span><CheckCircle2 size={16} /> Student-friendly guidance</span>

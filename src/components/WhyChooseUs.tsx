@@ -288,10 +288,10 @@ export const WhyChooseUs: React.FC = () => {
 
           <motion.div className="why-photo-panel" {...reveal(0.28, 14, 0.42, 0.97)}>
             <img
-              src="/visuals/why-choose-team.webp"
+              src="/visuals/why-choose-team-960.webp"
               alt="Software product team collaborating in a modern technology studio"
-              width="1280"
-              height="720"
+              width="960"
+              height="675"
               loading="lazy"
             />
             <div>

@@ -5,7 +5,7 @@ import { Globe, CheckCircle2, Users, Radio } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 import { AnimatedCounter } from './AnimatedCounter';
-import projectFlow from '../assets/proj-flow-cropped.png';
+import projectFlow from '../assets/proj-flow-cropped-opt.webp';
 
 export const GlobalImpactStats: React.FC = () => {
   const { colors } = useTheme();
