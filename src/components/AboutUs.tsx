@@ -1,7 +1,7 @@
 import { AnimatedBackground } from './AnimatedBackground';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Cpu, Layout, Cloud, Rocket, Users, Brain, Zap, ShieldCheck, Bot, Radio } from 'lucide-react';
+import { Cpu, Layout, Cloud, Rocket, Users, Brain, Zap, ShieldCheck, Bot, Radio, Pause, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
@@ -18,6 +18,8 @@ export const AboutUs: React.FC = () => {
   const [activePillar, setActivePillar] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const corePillars = useMemo(
     () => [
@@ -187,7 +189,20 @@ export const AboutUs: React.FC = () => {
 
   const currentPillar = corePillars[activePillar];
   const currentBadge = strengthBadges[activePillar];
-  const isTimerActive = playing && !hovered && hasEntered && !prefersReducedMotion;
+  const isTimerActive = playing && !hovered && !userPaused && hasEntered && !prefersReducedMotion;
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = strengthBadges.length;
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % count;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + count) % count;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = count - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    setActivePillar(strengthBadges[nextIndex].pillarIndex);
+    tabRefs.current[nextIndex]?.focus();
+  };
 
   return (
     <section
@@ -286,13 +301,18 @@ export const AboutUs: React.FC = () => {
                     return (
                       <motion.button
                         key={badge.label}
+                        ref={(el) => { tabRefs.current[index] = el; }}
+                        id={`about-tab-${index}`}
                         type="button"
                         role="tab"
                         aria-selected={isSynced}
+                        aria-controls={`about-tabpanel-${index}`}
+                        tabIndex={isSynced ? 0 : -1}
                         aria-label={badge.label}
                         title={badge.label}
                         className={`about-arc-node${isSynced ? ' is-active' : ''}`}
                         onClick={() => setActivePillar(badge.pillarIndex)}
+                        onKeyDown={(e) => handleTabKeyDown(e, index)}
                         style={
                           {
                             '--chip-color': badge.color,
@@ -355,6 +375,9 @@ export const AboutUs: React.FC = () => {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={currentPillar.id}
+                  id={`about-tabpanel-${activePillar}`}
+                  role="tabpanel"
+                  aria-labelledby={`about-tab-${activePillar}`}
                   className={`about-pillar-slide about-pillar-${activePillar + 1} is-active`}
                   initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 14 }}
                   animate={
@@ -370,11 +393,20 @@ export const AboutUs: React.FC = () => {
                 >
                   <div className="about-pillar-heading">
                     <span className="about-pillar-icon">{currentPillar.icon}</span>
-                    <h4>{currentPillar.title}</h4>
+                    <h3>{currentPillar.title}</h3>
                   </div>
                   <p>{currentPillar.desc}</p>
                 </motion.div>
               </AnimatePresence>
+              <button
+                type="button"
+                className="about-autoplay-toggle"
+                aria-label={userPaused ? 'Resume capability rotation' : 'Pause capability rotation'}
+                aria-pressed={userPaused}
+                onClick={() => setUserPaused((current) => !current)}
+              >
+                {userPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              </button>
               <span className="about-pillar-progress" aria-hidden="true">
                 <span
                   key={activePillar}

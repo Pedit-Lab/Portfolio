@@ -265,7 +265,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
                 maxWidth: '620px',
               }}
             >
-              We build clear, reliable software that simplifies work and helps businesses grow.
+              PEDIT Lab builds clear, reliable software that simplifies work and helps businesses grow.
             </p>
 
             {/* 540ms: CTA buttons fade up 12px, staggered 60ms apart */}
@@ -375,9 +375,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
                       }}
                     />
                     <div>
-                      <h5 style={{ fontSize: '0.85rem', fontWeight: 700, margin: 0, color: '#F8FAFC' }}>
+                      <p className="hero-telemetry-title" style={{ fontSize: '0.85rem', fontWeight: 700, margin: 0, color: '#F8FAFC' }}>
                         Software & Cloud Connected
-                      </h5>
+                      </p>
                       <p style={{ fontSize: '0.72rem', color: '#94A3B8', margin: 0 }}>
                         Applications / APIs / Data / Automation
                       </p>
@@ -393,7 +393,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenQuote, fastReveal = false }) =
                       borderRadius: '8px',
                     }}
                   >
-                    99.99% Uptime
+                    Cloud Ready
                   </span>
                 </div>
               </div>

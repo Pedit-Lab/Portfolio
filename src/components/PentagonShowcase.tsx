@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import './PentagonShowcase.css';
 
 interface PentagonItem { id: string; image: string; thumbnail?: string }
@@ -34,6 +34,7 @@ export function PentagonShowcase<T extends PentagonItem>({
   const [entered, setEntered] = useState(false);
   const [inView, setInView] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [tabHidden, setTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
@@ -158,7 +159,7 @@ export function PentagonShowcase<T extends PentagonItem>({
   };
 
   const hasTimer = Boolean(autoAdvanceSeconds && autoAdvanceSeconds > 0);
-  const timerRunning = hasTimer && inView && entered && !paused && !tabHidden && !reducedMotion;
+  const timerRunning = hasTimer && inView && entered && !paused && !userPaused && !tabHidden && !reducedMotion;
 
   return (
     <div
@@ -226,6 +227,17 @@ export function PentagonShowcase<T extends PentagonItem>({
             </span>
           </button>
         ))}
+        {hasTimer && !isMobile && (
+          <button
+            type="button"
+            className="showcase-autoplay-toggle showcase-autoplay-toggle--desktop"
+            aria-label={userPaused ? 'Resume auto-advance' : 'Pause auto-advance'}
+            aria-pressed={userPaused}
+            onClick={() => setUserPaused((current) => !current)}
+          >
+            {userPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+          </button>
+        )}
       </div>
       {isMobile && (
         <div className="showcase-controls" role="group" aria-label="Browse cards">
@@ -271,6 +283,17 @@ export function PentagonShowcase<T extends PentagonItem>({
           >
             <ChevronRight size={20} aria-hidden="true" />
           </button>
+          {hasTimer && (
+            <button
+              type="button"
+              className="showcase-autoplay-toggle"
+              aria-label={userPaused ? 'Resume auto-advance' : 'Pause auto-advance'}
+              aria-pressed={userPaused}
+              onClick={() => setUserPaused((current) => !current)}
+            >
+              {userPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+            </button>
+          )}
         </div>
       )}
       <div className="pentagon-details" id={`${prefix}-cards`} ref={track} onScroll={isMobile ? updateActiveCard : undefined}>

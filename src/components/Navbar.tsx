@@ -200,7 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav style={{ display: 'none', gap: '18px', alignItems: 'center' }} className="desktop-nav">
+        <nav aria-label="Primary" style={{ display: 'none', gap: '18px', alignItems: 'center' }} className="desktop-nav">
           {navLinks.map((link) => (
             <a
               key={link.name}
