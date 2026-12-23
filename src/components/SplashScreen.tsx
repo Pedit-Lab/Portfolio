@@ -66,7 +66,18 @@ export const SplashScreen = ({ onComplete, onPlaying }: { onComplete: () => void
   };
 
   const isDedicatedMobile = isMobile && !mobileVideoFailed;
-  const currentVideoSrc = isDedicatedMobile ? '/Intro-Mobile.mp4' : '/Intro.mp4';
+  const currentVideoSrc = isDedicatedMobile ? '/Intro-Mobile-opt.mp4' : '/Intro-opt.mp4';
+  const currentPosterSrc = isDedicatedMobile
+    ? '/visuals/intro-mobile-poster.jpg'
+    : '/visuals/intro-poster.jpg';
+
+  const handleVideoError = () => {
+    if (isDedicatedMobile) {
+      setMobileVideoFailed(true);
+    } else {
+      handleVideoEnd();
+    }
+  };
 
   return (
     <div
@@ -75,19 +86,21 @@ export const SplashScreen = ({ onComplete, onPlaying }: { onComplete: () => void
       {/* Ambient background glow */}
       <div className="splash-ambient-aura" />
 
-      {/* Video: Uses Intro-Mobile.mp4 if present, else adapts Intro.mp4 */}
+      {/* Video: Uses optimized mobile video if available, else falls back to desktop */}
       <video
-        key={currentVideoSrc}
-        src={currentVideoSrc}
+        key={isDedicatedMobile ? 'mobile' : 'desktop'}
+        poster={currentPosterSrc}
         autoPlay
         muted
         playsInline
         onEnded={handleVideoEnd}
         preload="auto"
         onPlaying={onPlaying}
-        onError={() => isDedicatedMobile ? setMobileVideoFailed(true) : handleVideoEnd()}
+        onError={handleVideoError}
         className={isDedicatedMobile ? 'splash-video-mobile-full' : 'splash-video'}
-      />
+      >
+        <source src={currentVideoSrc} type="video/mp4" onError={handleVideoError} />
+      </video>
 
       {/* Feather overlay for landscape video on mobile */}
       {!isDedicatedMobile && <div className="splash-feather-overlay" />}
