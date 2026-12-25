@@ -106,10 +106,10 @@ export const GlobalImpactStats: React.FC = () => {
               style={{ '--metric-accent': m.accent } as React.CSSProperties}
             >
               <div className="impact-card-icon">{m.icon}</div>
-              <h3 className="gradient-text metric-value">
+              <p className="gradient-text metric-value">
                 <AnimatedCounter value={m.value} delayMs={index * 90} />
-              </h3>
-              <h4>{m.label}</h4>
+              </p>
+              <h3>{m.label}</h3>
               <p>{m.subtext}</p>
             </div>
           ))}
@@ -120,6 +120,8 @@ export const GlobalImpactStats: React.FC = () => {
               className="impact-flow-image"
               src={mode === 'light' ? projectFlowLight : projectFlow}
               alt="End-to-end software development, UI, backend, and cloud deployment workflow"
+              width={mode === 'light' ? 1344 : 1600}
+              height={mode === 'light' ? 525 : 625}
               loading="lazy"
               decoding="async"
             />

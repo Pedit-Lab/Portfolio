@@ -356,7 +356,7 @@ export const ContactSection: React.FC = () => {
                     marginBottom: '8px',
                   }}
                 >
-                  Your Full Name *
+                  Your Full Name
                 </label>
                 <input
                   type="text" autoComplete="name"
@@ -380,7 +380,7 @@ export const ContactSection: React.FC = () => {
                       marginBottom: '8px',
                     }}
                   >
-                    Email Address *
+                    Email Address
                   </label>
                   <input
                     type="email" autoComplete="email"
@@ -426,7 +426,7 @@ export const ContactSection: React.FC = () => {
                       marginBottom: '8px',
                     }}
                   >
-                    Service Category *
+                    Service Category
                   </label>
                   <select
                     required
@@ -458,7 +458,7 @@ export const ContactSection: React.FC = () => {
                       marginBottom: '8px',
                     }}
                   >
-                    Estimated Budget *
+                    Estimated Budget
                   </label>
                   <select
                     required
@@ -489,7 +489,7 @@ export const ContactSection: React.FC = () => {
                     marginBottom: '8px',
                   }}
                 >
-                  Project Description & Requirements *
+                  Project Description & Requirements
                 </label>
                 <textarea
                   rows={3}

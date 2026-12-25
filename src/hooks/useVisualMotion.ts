@@ -7,8 +7,8 @@ export function useVisualMotion() {
     let observer: IntersectionObserver | undefined;
     const animations = new Set<Animation>();
 
-    // Track Hero, About, and Services visibility so CSS ambient loops pause offscreen.
-    const observedSections = ['hero', 'about', 'services']
+    // Track Home section visibility so CSS ambient loops pause offscreen.
+    const observedSections = ['hero', 'about', 'services', 'student-support', 'why-us', 'products', 'impact']
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
     const visibilityObserver = new IntersectionObserver((entries) => {

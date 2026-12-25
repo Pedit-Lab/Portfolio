@@ -1,7 +1,7 @@
 import { AnimatedBackground } from './AnimatedBackground';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Layers, TrendingUp, Cpu, CheckCircle, Sparkles } from 'lucide-react';
+import { Layers, TrendingUp, Cpu, CheckCircle, Sparkles, Pause, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 
@@ -14,6 +14,7 @@ export const WhyChooseUs: React.FC = () => {
   const [hasEntered, setHasEntered] = useState(false);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [tabHidden, setTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
@@ -37,7 +38,7 @@ export const WhyChooseUs: React.FC = () => {
         subtitle: 'Handles Rapid Growth',
         description:
           'Flexible architecture keeps your product fast and dependable as users and data grow.',
-        badge: 'Zero Bottlenecks',
+        badge: 'Built for Growth',
         accentColor: colors.accentPurple,
       },
       {
@@ -117,7 +118,7 @@ export const WhyChooseUs: React.FC = () => {
   });
 
   const reason = reasons[activeReason];
-  const isPlaying = inView && hasEntered && !hovered && !tabHidden && !prefersReducedMotion;
+  const isPlaying = inView && hasEntered && !hovered && !userPaused && !tabHidden && !prefersReducedMotion;
 
   return (
     <section
@@ -253,7 +254,7 @@ export const WhyChooseUs: React.FC = () => {
                   >
                     <CheckCircle size={16} color={reason.accentColor} />
                     <span style={{ fontSize: '0.82rem', fontWeight: 600, color: colors.textPrimary }}>
-                      100% Quality &amp; Performance SLA
+                      Documented QA &amp; Performance Checks
                     </span>
                   </div>
                 </motion.div>
@@ -261,28 +262,39 @@ export const WhyChooseUs: React.FC = () => {
             </div>
 
             <div className="why-slider-controls" aria-label="Why choose us slides">
-              {reasons.map((item, index) => {
-                const isActive = index === activeReason;
-                return (
-                  <button
-                    key={item.title}
-                    type="button"
-                    className={isActive ? 'is-active' : ''}
-                    onClick={() => setActiveReason(index)}
-                    aria-label={`Show ${item.title}`}
-                    aria-pressed={isActive}
-                  >
-                    {isActive && (
-                      <span
-                        key={activeReason}
-                        className="why-indicator-fill"
-                        style={{ background: item.accentColor }}
-                        onAnimationEnd={() => setActiveReason(current => (current + 1) % reasons.length)}
-                      />
-                    )}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                className="why-autoplay-toggle"
+                onClick={() => setUserPaused((current) => !current)}
+                aria-label={userPaused ? 'Play slide auto-advance' : 'Pause slide auto-advance'}
+                aria-pressed={userPaused}
+              >
+                {userPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              </button>
+              <div className="why-slider-dots">
+                {reasons.map((item, index) => {
+                  const isActive = index === activeReason;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      className={isActive ? 'is-active' : ''}
+                      onClick={() => setActiveReason(index)}
+                      aria-label={`Show ${item.title}`}
+                      aria-pressed={isActive}
+                    >
+                      {isActive && (
+                        <span
+                          key={activeReason}
+                          className="why-indicator-fill"
+                          style={{ background: item.accentColor }}
+                          onAnimationEnd={() => setActiveReason(current => (current + 1) % reasons.length)}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
 
@@ -293,6 +305,7 @@ export const WhyChooseUs: React.FC = () => {
               width="960"
               height="675"
               loading="lazy"
+              decoding="async"
             />
             <div>
               <strong>One connected delivery team</strong>

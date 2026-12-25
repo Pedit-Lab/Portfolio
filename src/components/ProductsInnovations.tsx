@@ -13,6 +13,8 @@ import {
   Wifi,
   Palette,
   Sparkles,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
@@ -63,12 +65,15 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const projectsRailListRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
   const [selectedProductId, setSelectedProductId] = useState<string>('software');
   const [hasEntered, setHasEntered] = useState(false);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [tabHidden, setTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
 
@@ -183,7 +188,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
         specs: {
           Tool: 'Figma & Tokens',
           Screens: 'Mobile & Web Flows',
-          Standard: 'WCAG AA Accessible',
+          Target: 'WCAG AA Accessible',
           Handoff: 'Interactive Prototype',
         },
         image: '/concepts/design.svg',
@@ -287,8 +292,48 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
         : { opacity: 0, y },
   });
 
+  const visibleTabs = useMemo(
+    () =>
+      CATEGORY_TABS.filter((tab) => {
+        if (tab.value === 'All') return true;
+        return products.some((p) => p.category === tab.value);
+      }),
+    [products]
+  );
+
+  const activeTabId = `projects-tab-${selectedCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = visibleTabs.length;
+    if (count === 0) return;
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % count;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + count) % count;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = count - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextTab = visibleTabs[nextIndex];
+    handleSelectCategory(nextTab.value);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  const handleOptionKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = filteredProducts.length;
+    if (count <= 1) return;
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (index + 1) % count;
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (index - 1 + count) % count;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = count - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    setSelectedProductId(filteredProducts[nextIndex].id);
+    optionRefs.current[nextIndex]?.focus();
+  };
+
   const canAutoPlay =
-    filteredProducts.length > 1 && inView && hasEntered && !hovered && !tabHidden && !prefersReducedMotion;
+    filteredProducts.length > 1 && inView && hasEntered && !hovered && !userPaused && !tabHidden && !prefersReducedMotion;
 
   return (
     <section
@@ -337,20 +382,25 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           {...reveal(0.18, 12, 0.34)}
         >
           <div className="projects-filter-bar" role="tablist" aria-label="Filter projects by category">
-            {CATEGORY_TABS.map(tab => {
+            {visibleTabs.map((tab, tabIndex) => {
               const count =
                 tab.value === 'All' ? products.length : products.filter(p => p.category === tab.value).length;
-              if (tab.value !== 'All' && count === 0) return null;
               const isSelected = selectedCategory === tab.value;
+              const tabId = `projects-tab-${tab.value.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
               return (
                 <button
                   key={tab.value}
+                  ref={(el) => { tabRefs.current[tabIndex] = el; }}
+                  id={tabId}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  aria-controls="projects-stage-panel"
+                  tabIndex={isSelected ? 0 : -1}
                   className={`projects-filter-tab${isSelected ? ' is-selected' : ''}`}
                   onClick={() => handleSelectCategory(tab.value)}
+                  onKeyDown={(event) => handleTabKeyDown(event, tabIndex)}
                 >
                   {isSelected && (
                     <motion.span
@@ -391,6 +441,16 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
               <div className="projects-rail-arrows">
                 <button
                   type="button"
+                  className="projects-autoplay-toggle"
+                  onClick={() => setUserPaused((current) => !current)}
+                  disabled={filteredProducts.length <= 1}
+                  aria-label={userPaused ? 'Play project auto-advance' : 'Pause project auto-advance'}
+                  aria-pressed={userPaused}
+                >
+                  {userPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleStep(-1)}
                   disabled={filteredProducts.length <= 1}
                   aria-label="Previous project"
@@ -409,17 +469,20 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
             </div>
 
             <div ref={projectsRailListRef} className="projects-rail-list" role="listbox" aria-label="Projects in selected category">
-              {filteredProducts.map(prod => {
+              {filteredProducts.map((prod, optionIndex) => {
                 const isActive = prod.id === activeProduct.id;
                 const shortTitle = prod.shortName ?? prod.name.split(' (')[0];
                 return (
                   <button
                     key={prod.id}
+                    ref={(el) => { optionRefs.current[optionIndex] = el; }}
                     type="button"
                     role="option"
                     aria-selected={isActive}
+                    tabIndex={isActive ? 0 : -1}
                     className={`projects-rail-item${isActive ? ' is-active' : ''}`}
                     onClick={() => setSelectedProductId(prod.id)}
+                    onKeyDown={(event) => handleOptionKeyDown(event, optionIndex)}
                   >
                     <div className="projects-rail-item-main">
                       <span className="projects-rail-item-icon">{prod.icon}</span>
@@ -472,7 +535,13 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
           </motion.div>
 
           {/* Right Column: Live App-Window Case-Study Stage */}
-          <motion.div className="projects-stage glass-card" {...reveal(0.3, 14, 0.4)}>
+          <motion.div
+            id="projects-stage-panel"
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            className="projects-stage glass-card"
+            {...reveal(0.3, 14, 0.4)}
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeProduct.id}
@@ -506,6 +575,7 @@ export const ProductsInnovations: React.FC<ProductsInnovationsProps> = ({ onOpen
                     <div className="projects-browser-viewport">
                       <img
                         loading="lazy"
+                        decoding="async"
                         width="1200"
                         height="760"
                         src={activeProduct.image}
