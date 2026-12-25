@@ -115,6 +115,10 @@
 .wz-service:hover { transform: translateY(-3px); border-color: var(--color-primary); }
 .wz-service.selected { border-color: var(--color-primary); box-shadow: var(--color-shadow-card); background: linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 14%, transparent), var(--color-bg-card) 70%); }
 .wz-service-image { width: 100%; height: 80px; object-fit: contain; margin: 0 auto 2px; transform-origin: center; display: block; }
+.wz-service-icon { display: flex; align-items: center; justify-content: center; }
+.wz-service-icon svg { width: 46px; height: 46px; stroke-linecap: round; stroke-linejoin: round; }
+:root.dark .wz-service-icon { color: #b8e3f9; }
+:root.light .wz-service-icon { color: #0ea5e9; opacity: 0.78; }
 .wz-service h3 {
   margin: 2px 0 6px;
   font-size: 0.95rem;
@@ -307,18 +311,36 @@
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
 }
 .wz-bar--step1 {
-  animation: wzBarEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  min-height: 56px;
+}
+.wz-bar--idle {
+  border-style: solid;
 }
 .wz-bar-selected { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .wz-bar-badge {
   width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
   background: var(--color-primary); color: var(--text-on-accent);
 }
+.wz-bar-badge--idle {
+  background: transparent;
+  border: 2px solid var(--color-border-color);
+  color: transparent;
+}
+.wz-bar-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+.wz-bar--idle .wz-bar-info strong {
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
 .wz-bar-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wz-bar-info small { font-size: 0.74rem; font-weight: 600; color: var(--color-text-secondary); }
 .wz-bar-info strong { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.35px; color: var(--color-text-primary); }
 .wz-bar-actions { display: flex; align-items: stretch; gap: 10px; margin-left: auto; flex-wrap: wrap; }
-.wz-bar-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+.wz-bar-actions button:disabled { opacity: 0.62; cursor: not-allowed; }
 .wz-checkout-submit-group { display: flex; align-items: stretch; gap: 8px; }
 .wz-channel-dropdown { position: relative; display: flex; align-items: stretch; }
 .wz-channel-trigger {
@@ -499,10 +521,42 @@
   border-color: color-mix(in srgb, var(--color-primary) 52%, rgba(255, 255, 255, 0.14));
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(73, 217, 245, 0.14);
 }
+:root.dark .wz-bar--idle {
+  border-color: rgba(148, 163, 184, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+:root.dark .wz-bar-badge--idle {
+  border-color: rgba(148, 163, 184, 0.62);
+}
 :root.light .wz-bar {
   background: rgba(255, 255, 255, 0.97);
   border-color: color-mix(in srgb, var(--color-primary) 44%, rgba(15, 23, 42, 0.14));
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(2, 132, 199, 0.1);
+}
+:root.light .wz-bar--idle {
+  border-color: rgba(15, 23, 42, 0.42);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+:root.light .wz-bar-badge--idle {
+  border-color: rgba(15, 23, 42, 0.46);
+}
+:root.dark .wz-bar--idle .wz-bar-info strong {
+  color: #cbd5e1;
+}
+:root.light .wz-bar--idle .wz-bar-info strong {
+  color: #334155;
+}
+:root.dark .wz-bar--idle .wz-bar-actions button:disabled {
+  background: rgba(56, 189, 248, 0.2);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.52);
+  opacity: 1;
+}
+:root.light .wz-bar--idle .wz-bar-actions button:disabled {
+  background: #e2e8f0;
+  color: #334155;
+  border: 1px solid rgba(15, 23, 42, 0.38);
+  opacity: 1;
 }
 :root.dark .wz-orders-modal { background: #0c1a2e; }
 :root.light .wz-orders-modal { background: #ffffff; }
@@ -535,6 +589,295 @@
     padding-block-start: calc(var(--section-scroll-offset, 88px) + var(--page-section-top-gap, 44px)) !important;
     padding-bottom: var(--page-section-bottom-gap, 64px) !important;
     padding-block-end: var(--page-section-bottom-gap, 64px) !important;
+  }
+
+  /* Step 1: 1-screen desktop stage with Footer cleanly below the fold */
+  #main.pricing-page-main.pricing-page-main--step1 {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--section-scroll-offset, 88px) + 18px) !important;
+    padding-block-start: calc(var(--section-scroll-offset, 88px) + 18px) !important;
+    padding-bottom: 20px !important;
+    padding-block-end: 20px !important;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 > .container-custom {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-top-nav {
+    margin-bottom: clamp(8px, 1.2vh, 12px);
+    flex-shrink: 0;
+  }
+  #main.pricing-page-main .wz-top-nav {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  #main.pricing-page-main .wz-header-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+  #main.pricing-page-main .wz-head {
+    flex: 1;
+    min-width: 0;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-header-row {
+    margin-bottom: clamp(16px, 2.4vh, 24px);
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-head h1 {
+    font-size: clamp(1.7rem, 2.2vw, 2.15rem);
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-head p {
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-view {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2.4vh, 26px);
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-services {
+    row-gap: clamp(14px, 2.2vh, 22px);
+    column-gap: 16px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service {
+    padding: clamp(16px, 2.2vh, 24px) 16px;
+    gap: 6px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-image {
+    height: clamp(46px, 6.5vh, 60px);
+    margin: 0 auto 4px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-icon svg {
+    width: clamp(38px, 5.4vh, 48px);
+    height: clamp(38px, 5.4vh, 48px);
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service h3 {
+    font-size: 0.96rem;
+    line-height: 1.24;
+    min-height: 2.35em;
+    margin: 0 0 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-tags {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 9px;
+    align-items: start;
+    align-content: center;
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--color-border-color) 55%, transparent);
+    width: 100%;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-tags li {
+    font-size: 0.76rem;
+    line-height: 1.3;
+    min-width: 0;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-tags li .tag-text {
+    overflow-wrap: break-word;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-tags li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-dot {
+    margin: 5.5px 7px 0 0;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-bar--step1 {
+    position: static;
+    margin-top: 0;
+    padding: 10px 20px;
+    min-height: 58px;
+    flex-shrink: 0;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-bar--step1 .wz-bar-actions .btn-primary {
+    padding: 10px 26px !important;
+  }
+}
+
+/* Keep .wz-bar clear of bottom-right FloatingChat (ASK ME) on 1024px-1399px across Steps 1-3 */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .wz-bar {
+    width: calc(100% - 64px);
+    margin-inline: auto;
+  }
+}
+
+/* Compact desktop height (e.g. 1280x720) so both Student & Business 7-card grids fit cleanly */
+@media (min-width: 1024px) and (max-height: 760px) {
+  #main.pricing-page-main.pricing-page-main--step1 {
+    padding-top: calc(var(--section-scroll-offset, 88px) + 12px) !important;
+    padding-block-start: calc(var(--section-scroll-offset, 88px) + 12px) !important;
+    padding-bottom: 14px !important;
+    padding-block-end: 14px !important;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-top-nav {
+    margin-bottom: 6px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-header-row {
+    margin-bottom: 14px;
+    gap: 16px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-stepper {
+    gap: 8px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-step {
+    padding: 3px 10px 3px 3px;
+    gap: 7px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-step-circle {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-step-label {
+    font-size: 0.78rem;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-step.active .wz-step-label {
+    font-size: 0.82rem;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-step-line {
+    min-width: 14px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-head h1 {
+    font-size: clamp(1.6rem, 2.1vw, 1.95rem);
+    margin-bottom: 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-head p {
+    font-size: 0.83rem;
+    line-height: 1.3;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-view {
+    gap: 16px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-services {
+    row-gap: 14px;
+    column-gap: 14px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service {
+    padding: 14px 14px;
+    gap: 4px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-image {
+    height: 46px;
+    margin-bottom: 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-icon svg {
+    width: 38px;
+    height: 38px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service h3 {
+    font-size: 0.9rem;
+    min-height: 2.2em;
+    margin: 0 0 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-tags {
+    column-gap: 10px;
+    row-gap: 7px;
+    margin-top: 2px;
+    padding-top: 8px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-service-tags li {
+    font-size: 0.72rem;
+    line-height: 1.26;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-dot {
+    margin: 5px 6px 0 0;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-bar--step1 {
+    margin-top: 0;
+    padding: 8px 16px;
+    min-height: 54px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1 .wz-bar--step1 .wz-bar-info strong {
+    font-size: 1rem;
+  }
+}
+
+/* Business 5-bullet cards on compact laptop heights (1366x768, 1280x720): keep 0px bar clip and exact fold */
+@media (min-width: 1024px) and (max-height: 800px) {
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) {
+    padding-top: calc(var(--section-scroll-offset, 88px) + 10px) !important;
+    padding-block-start: calc(var(--section-scroll-offset, 88px) + 10px) !important;
+    padding-bottom: 12px !important;
+    padding-block-end: 12px !important;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-top-nav {
+    margin-bottom: 6px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-header-row {
+    margin-bottom: 12px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-view {
+    gap: 14px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-services {
+    row-gap: 12px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service {
+    padding: 12px 12px;
+    gap: 3px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service-image {
+    height: 44px;
+    margin-bottom: 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service h3 {
+    font-size: 0.9rem;
+    min-height: 1.9em;
+    margin: 0 0 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service-tags {
+    column-gap: 10px;
+    row-gap: 5px;
+    margin-top: 2px;
+    padding-top: 7px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service-tags li {
+    font-size: 0.69rem;
+    line-height: 1.22;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-bar--step1 {
+    padding: 8px 16px;
+    min-height: 54px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 760px) {
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-services {
+    row-gap: 10px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service {
+    padding: 10px 10px;
+    gap: 2px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service-image {
+    height: 38px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service h3 {
+    font-size: 0.88rem;
+    min-height: 1.5em;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service-tags {
+    column-gap: 8px;
+    row-gap: 4px;
+    padding-top: 6px;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-service-tags li {
+    font-size: 0.68rem;
+    line-height: 1.18;
+  }
+  #main.pricing-page-main.pricing-page-main--step1:has(.wz-service-tags li:nth-child(5)) .wz-dot {
+    margin: 4px 5px 0 0;
   }
 }
 

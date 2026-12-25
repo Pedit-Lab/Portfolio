@@ -5,9 +5,11 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   ChevronDown,
   Clock,
+  Compass,
   Copy,
   ExternalLink,
   FileText,
@@ -64,6 +66,15 @@ const SERVICE_IMAGES: Record<string, string> = {
   'student-cloud': imgDbcloud,
   'student-documentation': imgDataai,
   'student-research': imgDataai,
+};
+
+const SERVICE_ICON_COMPONENTS: Record<
+  string,
+  React.ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>
+> = {
+  'student-planning': Compass,
+  'student-documentation': FileText,
+  'student-research': BookOpen,
 };
 
 const STEPS = [
@@ -551,33 +562,37 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
       
 
-      <main id="main" className="premium-section pricing-page-main" style={{ flex: 1 }}>
+      <main
+        id="main"
+        className={`premium-section pricing-page-main${step === 1 ? ' pricing-page-main--step1' : ''}`}
+        style={{ flex: 1 }}
+      >
         <AnimatedBackground />
         <div className="container-custom">
+          <div className="wz-top-nav">
+            <Link
+              className="wz-return-link"
+              to={isStudentPricing ? '/#student-support' : '/#services'}
+              replace
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              Back to {isStudentPricing ? 'Student Support' : 'Services'}
+            </Link>
+            <button
+              type="button"
+              className="wz-orders-trigger"
+              onClick={() => setOrdersOpen(true)}
+            >
+              <History size={14} aria-hidden="true" />
+              <span>My Orders</span>
+              {savedOrders.length > 0 && (
+                <span className="wz-orders-count">{savedOrders.length}</span>
+              )}
+            </button>
+          </div>
           <div className="wz-header-row">
             <div className="wz-head">
-              <div className="wz-top-nav">
-                <Link
-                  className="wz-return-link"
-                  to={isStudentPricing ? '/#student-support' : '/#services'}
-                  replace
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                >
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  Back to {isStudentPricing ? 'Student Support' : 'Services'}
-                </Link>
-                <button
-                  type="button"
-                  className="wz-orders-trigger"
-                  onClick={() => setOrdersOpen(true)}
-                >
-                  <History size={14} aria-hidden="true" />
-                  <span>My Orders</span>
-                  {savedOrders.length > 0 && (
-                    <span className="wz-orders-count">{savedOrders.length}</span>
-                  )}
-                </button>
-              </div>
               <h1>{isStudentPricing ? 'University project support' : 'Service packages'}</h1>
               <p>{isStudentPricing
                 ? 'Choose the academic support you need and build a student-friendly guidance package.'
@@ -592,6 +607,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
               <div className={`wz-services${pricingServices.length === 7 ? ' wz-services--seven' : ''}`}>
                 {pricingServices.map((s, index) => {
                   const selected = serviceId === s.id;
+                  const IconComponent = SERVICE_ICON_COMPONENTS[s.id];
                   return (
                     <button
                       key={s.id}
@@ -601,17 +617,23 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       aria-pressed={selected}
                     >
                       {selected && <span className="wz-check"><Check size={14} aria-hidden="true" /></span>}
-                      <img
-                        className="wz-service-image"
-                        src={SERVICE_IMAGES[s.id]}
-                        alt=""
-                        aria-hidden="true"
-                        width={677}
-                        height={369}
-                        loading={index < 2 ? 'eager' : 'lazy'}
-                        fetchPriority={index === 0 ? 'high' : 'auto'}
-                        decoding="async"
-                      />
+                      {IconComponent ? (
+                        <span className="wz-service-image wz-service-icon" aria-hidden="true">
+                          <IconComponent size={40} strokeWidth={1.65} aria-hidden={true} />
+                        </span>
+                      ) : (
+                        <img
+                          className="wz-service-image"
+                          src={SERVICE_IMAGES[s.id]}
+                          alt=""
+                          aria-hidden="true"
+                          width={677}
+                          height={369}
+                          loading={index < 2 ? 'eager' : 'lazy'}
+                          fetchPriority={index === 0 ? 'high' : 'auto'}
+                          decoding="async"
+                        />
+                      )}
                       <h3>{s.name}</h3>
                       <ul className="wz-service-tags">
                         {pricingCategories[s.id]?.slice(0, 5).map((cat, idx) => (
@@ -626,25 +648,32 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                 })}
               </div>
 
-              {service && (
-                <div className="wz-bar wz-bar--step1">
-                  <div className="wz-bar-selected">
-                    <span className="wz-bar-badge" aria-hidden="true">
-                      <Check size={14} />
-                    </span>
-                    <div className="wz-bar-info">
-                      <small>Selected service</small>
-                      <strong>{service.name}</strong>
-                    </div>
-                  </div>
-                  <div className="wz-bar-actions">
-                    <button className="btn-primary" onClick={() => changeStep(2)} style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      Continue
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </button>
+              <div className={`wz-bar wz-bar--step1${service ? '' : ' wz-bar--idle'}`}>
+                <div className="wz-bar-selected">
+                  <span
+                    className={`wz-bar-badge${service ? '' : ' wz-bar-badge--idle'}`}
+                    aria-hidden="true"
+                  >
+                    {service ? <Check size={14} /> : <span className="wz-bar-badge-dot" />}
+                  </span>
+                  <div className="wz-bar-info">
+                    <small>{service ? 'Selected service' : 'Step 1 of 3'}</small>
+                    <strong>{service ? service.name : 'Select a service to continue'}</strong>
                   </div>
                 </div>
-              )}
+                <div className="wz-bar-actions">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => service && changeStep(2)}
+                    disabled={!service}
+                    style={{ padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  >
+                    Continue
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
