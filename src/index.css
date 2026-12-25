@@ -2101,8 +2101,8 @@ main.premium-section.pricing-page-main,
   .premium-footer .footer-brand>div:first-child{margin-bottom:0!important}
   .premium-footer .footer-brand>div:first-child>span{white-space:nowrap}
   .premium-footer .footer-brand p{margin-bottom:0!important;font-size:.8125rem!important}
-  .premium-footer .footer-social-links{gap:6px!important;justify-content:flex-start}
-  .premium-footer .footer-social-links a{width:44px!important;height:44px!important}
+  .premium-footer .footer-social-links{gap:8px!important;justify-content:flex-start}
+  .premium-footer .footer-social-links a{width:34px!important;height:34px!important}
   .premium-footer .footer-services{display:none!important}
   .premium-footer .footer-navigation ul{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px!important}
   .premium-footer .footer-navigation a{display:flex;align-items:center;min-height:40px;font-size:.84rem!important}

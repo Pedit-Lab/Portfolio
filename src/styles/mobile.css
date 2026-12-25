@@ -2083,14 +2083,14 @@
   }
 
   .premium-footer .footer-social-links {
-    gap: 6px !important;
+    gap: 8px !important;
     justify-content: flex-start;
   }
 
   .premium-footer .footer-social-links a {
-    width: 40px !important;
-    height: 40px !important;
-    flex: 0 0 40px;
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px;
   }
 
   .premium-footer .footer-social-links img {
@@ -2278,29 +2278,30 @@
     display: flex !important;
     flex-wrap: nowrap !important;
     justify-content: center !important;
-    gap: 3px !important;
+    gap: 8px !important;
     width: 100%;
   }
 
   .premium-footer .footer-social-link {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    min-height: 44px !important;
-    border-radius: 11px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    flex: 0 0 34px !important;
+    border-radius: 9px !important;
     flex-shrink: 0;
   }
 
   .premium-footer .footer-social-link img {
-    width: 19px !important;
-    height: 19px !important;
+    width: 16px !important;
+    height: 16px !important;
     object-fit: contain !important;
     display: block;
   }
 
   .premium-footer .footer-social-link svg {
-    width: 18px !important;
-    height: 18px !important;
+    width: 15px !important;
+    height: 15px !important;
   }
 
   /* Tier 2: Compact Wrapped Navigation Links (Zero Boxes) */
