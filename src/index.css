@@ -2436,6 +2436,10 @@ main.premium-section.pricing-page-main,
     border-radius:12px;
     background:linear-gradient(135deg,#0b1528,#132643);
   }
+  .light #impact .impact-flow-frame{
+    background:#f4f6fc;
+    border-color:color-mix(in srgb,var(--color-primary) 16%,var(--color-border-color));
+  }
   #impact .impact-flow-image{
     top:50%;
     left:50%;

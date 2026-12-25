@@ -6,9 +6,10 @@ import { useTheme } from '../context/ThemeContext';
 import { useSectionHeaderParallax } from '../hooks/useSectionHeaderParallax';
 import { AnimatedCounter } from './AnimatedCounter';
 import projectFlow from '../assets/proj-flow-cropped-opt.webp';
+import projectFlowLight from '../assets/proj-flow-light-cropped-opt.webp';
 
 export const GlobalImpactStats: React.FC = () => {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { ref: headerRef, headingX, descriptionX } = useSectionHeaderParallax();
 
   const metrics = useMemo(
@@ -117,7 +118,7 @@ export const GlobalImpactStats: React.FC = () => {
           <div className="impact-flow-frame">
             <img
               className="impact-flow-image"
-              src={projectFlow}
+              src={mode === 'light' ? projectFlowLight : projectFlow}
               alt="End-to-end software development, UI, backend, and cloud deployment workflow"
               loading="lazy"
               decoding="async"
