@@ -24,7 +24,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
       if (event.key !== 'Tab') return;
       const modal = modalRef.current;
       if (!modal) return;
-      const focusable = [...modal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+      const focusable = Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (el) => el.offsetParent !== null
       );
       if (focusable.length === 0) return;

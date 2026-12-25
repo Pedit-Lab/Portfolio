@@ -46,6 +46,7 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
 
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { navigateToSection } = useQuickNavigation();
@@ -53,14 +54,27 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   useEffect(() => {
     if (!isOpen) return;
 
+    closeBtnRef.current?.focus();
+
     const dismissOutside = (event: MouseEvent) => {
       const path = event.composedPath();
       if (panelRef.current && path.includes(panelRef.current)) return;
       if (toggleRef.current && path.includes(toggleRef.current)) return;
       setIsOpen(false);
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setIsOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
     document.addEventListener('click', dismissOutside, true);
-    return () => document.removeEventListener('click', dismissOutside, true);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', dismissOutside, true);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, setIsOpen]);
 
   // Avatar blink animation
@@ -134,7 +148,12 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
   return (
     <div className="floating-chat-container" data-paused={pageHidden || undefined}>
       {isOpen && (
-        <div ref={panelRef} className="floating-chat-window">
+        <div
+          ref={panelRef}
+          className="floating-chat-window"
+          role="dialog"
+          aria-label="PEDIT Lab Assistant"
+        >
           {/* Header */}
           <div className="floating-chat-header">
             <div className="header-left">
@@ -151,7 +170,11 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
             </div>
 
             <button
-              onClick={() => setIsOpen(false)}
+              ref={closeBtnRef}
+              onClick={() => {
+                setIsOpen(false);
+                toggleRef.current?.focus();
+              }}
               className="close-btn"
               aria-label="Close chat"
             >
@@ -239,6 +262,7 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
         onMouseLeave={() => setIsHovered(false)}
         className={`robot-fab ${isOpen ? 'open' : ''}`}
         aria-label="Toggle pedit chat assistant"
+        aria-expanded={isOpen}
       >
         {isOpen ? (
           <div className="fab-close">

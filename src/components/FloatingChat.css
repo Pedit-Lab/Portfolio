@@ -148,16 +148,27 @@
 }
 
 .status-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   background-color: #10b981;
   border-radius: 50%;
-  animation: statusPulse 2.5s ease-in-out infinite;
+}
+
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid #10b981;
+  opacity: 0;
+  animation: statusPulse 2.5s ease-out infinite;
+  pointer-events: none;
 }
 
 @keyframes statusPulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-  50%       { opacity: 0.8; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+  0%   { opacity: 0.7; transform: scale(0.8); }
+  70%, 100% { opacity: 0; transform: scale(2.1); }
 }
 
 .status-text {
@@ -317,7 +328,7 @@
   gap: 8px;
 }
 
-.floating-chat-container[data-paused] :is(.robot-container, .header-avatar img, .status-dot, .spinner) {
+.floating-chat-container[data-paused] :is(.robot-container, .header-avatar img, .status-dot::after, .spinner) {
   animation-play-state: paused;
 }
 
@@ -387,7 +398,7 @@
 .chat-input {
   flex: 1;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.58);
   color: #f5f8ff;
   font-size: 13.5px;
   font-family: 'Plus Jakarta Sans', Arial, sans-serif;
@@ -553,7 +564,9 @@
   .chat-badge span:last-child { font-size: 8.5px; }
   .chat-badge::after { bottom: -4px; right: 6px; border-width: 5px 4px 0; }
   .chat-input { font-size: 16px; min-height: 44px; }
-  .chat-send-btn { width: 44px; height: 44px; }
+  .chat-send-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .close-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .chat-action-btn { min-height: 44px; padding: 8px 14px; font-size: 13px; }
 }
 
 .floating-controls--modal-hidden {
@@ -563,7 +576,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floating-scroll-top, .floating-chat-window, .robot-fab, .robot-container, .header-avatar img, .status-dot {
+  .floating-scroll-top, .floating-chat-window, .robot-fab, .robot-container, .header-avatar img, .status-dot::after {
     animation: none;
     transition: none;
     transform: none;
@@ -598,11 +611,15 @@
 }
 
 :root.light .status-dot {
-  background-color: #059669;
+  background-color: #047857;
+}
+
+:root.light .status-dot::after {
+  border-color: #047857;
 }
 
 :root.light .status-text {
-  color: #059669;
+  color: #047857;
 }
 
 :root.light .close-btn {
@@ -662,7 +679,7 @@
 
 :root.light .chat-input {
   background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.12);
+  border-color: rgba(15, 23, 42, 0.54);
   color: #102035;
 }
 
@@ -699,9 +716,9 @@
 }
 
 :root.light .chat-action-btn {
-  background: rgba(2, 132, 199, 0.1);
-  border-color: rgba(2, 132, 199, 0.28);
-  color: #0284c7;
+  background: rgba(3, 105, 161, 0.1);
+  border-color: rgba(3, 105, 161, 0.45);
+  color: #0369a1;
 }
 
 :root.light .chat-action-btn:hover {

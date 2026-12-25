@@ -321,9 +321,9 @@ export const ContactSection: React.FC = () => {
               >
                 <Clock size={24} color={colors.primary} />
                 <div>
-                  <h5 style={{ fontSize: '0.9rem', fontWeight: 700, color: colors.textPrimary, margin: 0 }}>
-                    24-Hour Engineer SLA
-                  </h5>
+                  <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: colors.textPrimary, margin: 0 }}>
+                    24-Hour Response Target
+                  </h4>
                   <p style={{ fontSize: '0.78rem', color: colors.textMuted, margin: 0 }}>
                     Project consultations are handled by our software, design, cloud, IoT, and AI specialists.
                   </p>
@@ -362,6 +362,7 @@ export const ContactSection: React.FC = () => {
                   type="text" autoComplete="name"
                   required
                   aria-invalid={Boolean(validationError && !formData.name.trim())}
+                  aria-describedby={validationError && !formData.name.trim() ? 'contact-validation-error' : undefined}
                   placeholder="e.g. Alex Morgan"
                   className="input-field"
                   id="contact-name" name="name" value={formData.name}
@@ -386,6 +387,7 @@ export const ContactSection: React.FC = () => {
                     type="email" autoComplete="email"
                     required
                     aria-invalid={Boolean(validationError && !/^\S+@\S+\.\S+$/.test(formData.email.trim()))}
+                    aria-describedby={validationError && !/^\S+@\S+\.\S+$/.test(formData.email.trim()) ? 'contact-validation-error' : undefined}
                     placeholder="alex@company.com"
                     className="input-field"
                     id="contact-email" name="email" value={formData.email}
@@ -431,6 +433,7 @@ export const ContactSection: React.FC = () => {
                   <select
                     required
                     aria-invalid={Boolean(validationError && !formData.service)}
+                    aria-describedby={validationError && !formData.service ? 'contact-validation-error' : undefined}
                     className="input-field"
                     style={{ cursor: 'pointer', color: formData.service ? colors.textPrimary : colors.textMuted }}
                     id="contact-service" name="service" value={formData.service}
@@ -463,6 +466,7 @@ export const ContactSection: React.FC = () => {
                   <select
                     required
                     aria-invalid={Boolean(validationError && !formData.budget)}
+                    aria-describedby={validationError && !formData.budget ? 'contact-validation-error' : undefined}
                     className="input-field"
                     style={{ cursor: 'pointer', color: formData.budget ? colors.textPrimary : colors.textMuted }}
                     id="contact-budget" name="budget" value={formData.budget}
@@ -495,6 +499,7 @@ export const ContactSection: React.FC = () => {
                   rows={3}
                   required
                   aria-invalid={Boolean(validationError && !formData.message.trim())}
+                  aria-describedby={validationError && !formData.message.trim() ? 'contact-validation-error' : undefined}
                   placeholder="Tell us about your requirements and goals"
                   className="input-field"
                   style={{ resize: 'vertical' }}
@@ -504,7 +509,7 @@ export const ContactSection: React.FC = () => {
               </div>
 
               {validationError && (
-                <p role="alert" className="contact-validation-msg">
+                <p id="contact-validation-error" role="alert" className="contact-validation-msg">
                   {validationError}
                 </p>
               )}

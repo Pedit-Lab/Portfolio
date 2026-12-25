@@ -71,7 +71,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, fastReveal = fals
   useEffect(() => {
     const precisePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     if (!precisePointer.matches) {
-      setNavHidden(false);
       return;
     }
 

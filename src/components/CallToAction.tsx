@@ -2,13 +2,14 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Send, Mail, BriefcaseBusiness, GraduationCap, Pause, Play } from 'lucide-react';
 import { AnimatedBackground } from './AnimatedBackground';
+import { envConfig } from '../config/env';
 
 const copy = {
   availability: 'Now booking new projects',
   heading: ['Ready to build your', 'next project?'] as const,
   description: 'Tell us what you need. We will review your idea, suggest the best approach, and send a clear quote within one business day.',
   contact: 'Contact us today',
-  email: 'hello@peditlab.com',
+  email: envConfig.companyEmail,
   service: 'Service pricing',
   student: 'Student pricing',
   live: 'Live',

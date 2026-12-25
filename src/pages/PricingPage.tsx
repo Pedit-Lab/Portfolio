@@ -121,6 +121,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const channelMenuRef = useRef<HTMLDivElement>(null);
   const [savedOrders, setSavedOrders] = useState<SavedOrderRecord[]>(() => loadSavedOrders());
   const [ordersOpen, setOrdersOpen] = useState(false);
+  const ordersModalRef = useRef<HTMLDivElement>(null);
+  const ordersCloseRef = useRef<HTMLButtonElement>(null);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const [showAllAddonsMobile, setShowAllAddonsMobile] = useState(false);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
@@ -157,11 +159,36 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
   useEffect(() => {
     if (!ordersOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    ordersCloseRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOrdersOpen(false);
+      if (e.key === 'Escape') {
+        setOrdersOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const modal = ordersModalRef.current;
+      if (!modal) return;
+      const focusable = Array.from(modal.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    };
   }, [ordersOpen]);
 
   const service = pricingServices.find((s) => s.id === serviceId) ?? null;
@@ -551,10 +578,10 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                   )}
                 </button>
               </div>
-              <h2>{isStudentPricing ? 'University project support' : 'Service packages'}</h2>
+              <h1>{isStudentPricing ? 'University project support' : 'Service packages'}</h1>
               <p>{isStudentPricing
                 ? 'Choose the academic support you need and build a student-friendly guidance package.'
-                : 'Create your package with adding services what you want'}</p>
+                : 'Build your package by selecting the services you need.'}</p>
             </div>
             {step <= 3 && renderStepper()}
           </div>
@@ -694,13 +721,13 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                             ))}
                           </ul>
 
-                          <button
+                          <span
                             className={isSelected ? 'btn-primary' : 'btn-secondary'}
-                            style={{ width: '100%', pointerEvents: 'none', padding: '11px', fontSize: '0.85rem' }}
-                            tabIndex={-1}
+                            style={{ width: '100%', pointerEvents: 'none', padding: '11px', fontSize: '0.85rem', textAlign: 'center' }}
+                            aria-hidden="true"
                           >
                             {isSelected ? 'Selected' : 'Select Plan'}
-                          </button>
+                          </span>
                         </div>
                       );
                     })}
@@ -823,6 +850,9 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       <input
                         id="co-name"
                         type="text"
+                        autoComplete="name"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? 'co-name-error' : undefined}
                         placeholder={isStudentPricing
                           ? 'e.g. Kamal Perera, University of Moratuwa'
                           : 'e.g. Kamal Perera, Acme Technologies'}
@@ -830,7 +860,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         className={`input-field ${errors.name ? 'invalid' : ''}`}
                       />
-                      {errors.name && <span className="wz-error">{errors.name}</span>}
+                      {errors.name && <span id="co-name-error" className="wz-error">{errors.name}</span>}
                     </div>
 
                     <div className="wz-field">
@@ -840,12 +870,15 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       <input
                         id="co-email"
                         type="email"
+                        autoComplete="email"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'co-email-error' : undefined}
                         placeholder="you@example.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className={`input-field ${errors.email ? 'invalid' : ''}`}
                       />
-                      {errors.email && <span className="wz-error">{errors.email}</span>}
+                      {errors.email && <span id="co-email-error" className="wz-error">{errors.email}</span>}
                     </div>
 
                     <div className="wz-field">
@@ -855,12 +888,15 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       <input
                         id="co-phone"
                         type="tel"
+                        autoComplete="tel"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'co-phone-error' : undefined}
                         placeholder="+94 7X XXX XXXX"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         className={`input-field ${errors.phone ? 'invalid' : ''}`}
                       />
-                      {errors.phone && <span className="wz-error">{errors.phone}</span>}
+                      {errors.phone && <span id="co-phone-error" className="wz-error">{errors.phone}</span>}
                     </div>
 
                     <div className="wz-field">
@@ -934,12 +970,15 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       <input
                         id="co-figma"
                         type="url"
+                        autoComplete="url"
+                        aria-invalid={Boolean(errors.figmaUrl)}
+                        aria-describedby={errors.figmaUrl ? 'co-figma-error' : undefined}
                         placeholder="https://www.figma.com/design/..."
                         value={formData.figmaUrl}
                         onChange={(e) => setFormData({ ...formData, figmaUrl: e.target.value })}
                         className={`input-field ${errors.figmaUrl ? 'invalid' : ''}`}
                       />
-                      {errors.figmaUrl && <span className="wz-error">{errors.figmaUrl}</span>}
+                      {errors.figmaUrl && <span id="co-figma-error" className="wz-error">{errors.figmaUrl}</span>}
                     </div>
                   </div>
                 </form>
@@ -1059,6 +1098,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
           role="presentation"
         >
           <div
+            ref={ordersModalRef}
             className="glass-modal wz-orders-modal"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
@@ -1074,6 +1114,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                 <p className="wz-orders-note">Orders are saved locally on this browser.</p>
               </div>
               <button
+                ref={ordersCloseRef}
                 type="button"
                 className="wz-orders-close"
                 aria-label="Close My Orders"

@@ -131,9 +131,9 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Quick Links */}
           <div className="footer-navigation">
-            <h4 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
+            <h2 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Navigation
-            </h4>
+            </h2>
             <ul className="footer-nav-list" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {navigationLinks.map(([item, href]) => (
                 <li key={item} className="footer-nav-item">
@@ -157,9 +157,9 @@ export const Footer: React.FC = () => {
 
           {/* Column 3: Engineering Services */}
           <div className="footer-services">
-            <h4 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
+            <h2 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Services Stack
-            </h4>
+            </h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <li style={{ color: colors.textSecondary, fontSize: '0.9rem' }}>Custom Software & Web Applications</li>
               <li style={{ color: colors.textSecondary, fontSize: '0.9rem' }}>UI/UX & Graphic Design</li>
@@ -171,9 +171,9 @@ export const Footer: React.FC = () => {
 
           {/* Column 4: Contact Info */}
           <div className="footer-headquarters">
-            <h4 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
+            <h2 className="footer-section-title" style={{ fontSize: '1rem', fontWeight: 800, color: colors.textPrimary, marginBottom: '12px' }}>
               Headquarters
-            </h4>
+            </h2>
             <div className="footer-hq-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div className="footer-hq-item" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                 <Mail className="footer-hq-icon" size={18} color={colors.primary} style={{ marginTop: '3px', flexShrink: 0 }} />

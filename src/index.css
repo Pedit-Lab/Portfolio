@@ -1731,19 +1731,56 @@ main.premium-section.pricing-page-main,
   color:#475569;
 }
 /* Scoped >= 3:1 interactive control border contrast (excludes #hero) */
+.light .premium-footer .footer-social-link{
+  border-color:rgba(15,23,42,0.54)!important;
+}
 .light #student-support .student-support-actions .btn-secondary,
-.light #products .projects-rail-arrows button{
+.light #products .projects-rail-arrows button,
+.light #cta .project-action:not(.project-primary),
+.light #contact .contact-grid form .input-field,
+.light .not-found-main .btn-secondary{
   border-color:rgba(15,23,42,0.46)!important;
 }
 .light #products .projects-rail-item.is-active{
   border-color:#0369a1!important;
 }
 :root:not(.light) #student-support .student-support-actions .btn-secondary,
-:root:not(.light) #products .projects-rail-arrows button{
+:root:not(.light) #products .projects-rail-arrows button,
+:root:not(.light) #cta .project-action:not(.project-primary),
+:root:not(.light) #contact .contact-grid form .input-field,
+:root:not(.light) .premium-footer .footer-social-link,
+:root:not(.light) .not-found-main .btn-secondary{
   border-color:rgba(148,163,184,0.62)!important;
 }
 :root:not(.light) #products .projects-rail-item.is-active{
   border-color:var(--accent-primary)!important;
+}
+/* Scoped Light-Mode AA text contrast for #cta, #contact, and Footer */
+.light #cta .project-content .project-availability{
+  color:#0369a1!important;
+  border-color:#0369a1!important;
+}
+.light #cta .project-content .project-availability i{
+  background:#0369a1!important;
+}
+.light #cta .project-primary{
+  background:#0369a1!important;
+  border-color:#0369a1!important;
+  color:#f8fafc!important;
+}
+.light #cta .project-live{
+  color:#047857!important;
+  border-color:#047857!important;
+}
+.light #contact .contact-info .glass-card>div:last-child>span:first-child,
+.light #contact .contact-sla-card p,
+.light .premium-footer .footer-hq-label,
+.light .premium-footer .footer-copyright{
+  color:#475569!important;
+}
+.light #faq .faq-show-all-btn,
+.light .premium-footer .footer-brand-header span>span{
+  color:#0369a1!important;
 }
 .light .pricing-page-main{
   background-color:#f3f7fc;

@@ -61,7 +61,7 @@ export function FrequentlyAskedQuestions() {
                 aria-hidden="true"
                 style={{ transform: 'translateY(2px)' }}
               />
-              <span style={{ color: colors.secondaryHover, textTransform: 'uppercase' }}> Go With Correct Plan</span>
+              <span style={{ color: colors.secondaryHover, textTransform: 'uppercase' }}>PLAN WITH CLARITY</span>
             </div>
             <motion.h2 className="flow-heading section-title" style={{ x: headingX }}>
               <span className="flow-heading-line section-heading-part section-heading-part--first">Frequently asked</span>{' '}
