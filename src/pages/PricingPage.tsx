@@ -13,9 +13,15 @@ import {
   Copy,
   ExternalLink,
   FileText,
+  GraduationCap,
   History,
+  Link2,
   Mail,
+  Phone,
+  Plus,
   Trash2,
+  UploadCloud,
+  User,
   X,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -50,6 +56,9 @@ import imgNetwork from '../assets/network.png';
 
 const imgSoftware = '/visuals/pricing-software.webp';
 const MAX_ADDON_QTY = 10;
+
+const formatPlanFeature = (text: string): string =>
+  text.replace(/\bai\b/gi, 'AI').replace(/\biot\b/gi, 'IoT');
 
 const SERVICE_IMAGES: Record<string, string> = {
   software: imgSoftware,
@@ -122,6 +131,8 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
   const [qtyMap, setQtyMap] = useState<Record<string, number>>({});
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', notes: '', figmaUrl: '' });
   const [projectDocuments, setProjectDocuments] = useState<File[]>([]);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderRef, setOrderRef] = useState('');
@@ -470,7 +481,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
   const renderOrderSummary = () =>
     service && plan && bill ? (
-      <div className="glass-card wz-panel" style={{ position: 'sticky', top: '24px' }}>
+      <div className="glass-card wz-panel wz-summary-card">
         <h3 className="wz-title">Order Summary</h3>
 
         <div className="wz-sum-service">
@@ -513,7 +524,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
   const renderCheckoutSummary = () =>
     service && plan && bill ? (
-      <div className="glass-card wz-panel">
+      <div className="glass-card wz-panel wz-checkout-summary-card">
         <h3 className="wz-title">Order Summary</h3>
 
         <div className="wz-sum-service">
@@ -524,35 +535,27 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
           </div>
         </div>
 
-        <table className="wz-table">
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left' }}>Item</th>
-              <th className="wz-col-delivery" style={{ textAlign: 'center' }}>Delivery</th>
-              <th style={{ textAlign: 'right' }}>Price</th>
-            </tr>
-          </thead>
-          <tbody>
+        <div className="wz-sum-grid" role="region" aria-label="Order line items">
+          <div className="wz-sum-grid-row wz-sum-grid-head">
+            <span>Item</span>
+            <span className="wz-col-delivery">Delivery</span>
+            <span>Price</span>
+          </div>
+          <div className="wz-sum-grid-body">
             {bill.lines.map((l, i) => (
-              <tr key={i}>
-                <td>{l.label}</td>
-                <td className="wz-col-delivery" style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>{formatDays(l.days)}</td>
-                <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatLKR(l.amount)}</td>
-              </tr>
+              <div key={i} className="wz-sum-grid-row wz-sum-grid-item">
+                <span>{l.label}</span>
+                <span className="wz-col-delivery">{formatDays(l.days)}</span>
+                <span>{formatLKR(l.amount)}</span>
+              </div>
             ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td style={{ textAlign: 'left', fontWeight: 700, color: colors.textPrimary }}>Estimated Total</td>
-              <td className="wz-col-delivery" style={{ textAlign: 'center', fontWeight: 700, color: colors.primary, whiteSpace: 'nowrap' }}>
-                {formatDays(bill.days)}
-              </td>
-              <td style={{ textAlign: 'right', fontSize: '1.4rem', fontWeight: 800, color: colors.textPrimary }}>
-                {formatLKR(bill.total)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+          </div>
+          <div className="wz-sum-grid-row wz-sum-grid-total">
+            <span>Estimated Total</span>
+            <span className="wz-col-delivery">{formatDays(bill.days)}</span>
+            <span>{formatLKR(bill.total)}</span>
+          </div>
+        </div>
       </div>
     ) : null;
 
@@ -564,7 +567,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
 
       <main
         id="main"
-        className={`premium-section pricing-page-main${step === 1 ? ' pricing-page-main--step1' : ''}`}
+        className={`premium-section pricing-page-main${step === 1 ? ' pricing-page-main--step1' : ''}${step === 2 ? ' pricing-page-main--step2' : ''}${step === 3 ? ' pricing-page-main--step3' : ''}`}
         style={{ flex: 1 }}
       >
         <AnimatedBackground />
@@ -731,8 +734,10 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleSelectPlan(p)}
                           className={`glass-card wz-pkg ${isSelected ? 'selected' : ''}`}
                         >
-                          {p.popular && <span className="wz-badge">Popular</span>}
-                          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 8px', color: colors.textPrimary }}>{p.name}</h3>
+                          <div className="wz-pkg-head">
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0, color: colors.textPrimary }}>{p.name}</h3>
+                            {p.popular && <span className="wz-badge">Popular</span>}
+                          </div>
                           <div className="wz-pkg-price" style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-1px', color: colors.textPrimary, marginBottom: '12px' }}>
                             {formatLKR(p.price)}
                           </div>
@@ -745,7 +750,7 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                             {p.features.map((f, i) => (
                               <li key={i}>
                                 <span className="wz-dot" />
-                                {f}
+                                {formatPlanFeature(f)}
                               </li>
                             ))}
                           </ul>
@@ -778,7 +783,15 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                         return (
                           <div key={addon.id} className={`wz-addon ${isExtra ? 'active' : ''}`}>
                             <div style={{ minWidth: 0 }}>
-                              <div className="wz-addon-name">{addon.name}</div>
+                              <div className="wz-addon-name">
+                                <span>{addon.name}</span>
+                                {included > 0 && (
+                                  <span className="wz-addon-included-badge">{included} included</span>
+                                )}
+                                {isExtra && (
+                                  <span className="wz-addon-extra-badge">+{extra} extra</span>
+                                )}
+                              </div>
                               <div className="wz-addon-meta">
                                 {formatLKR(addon.price)} per {addon.unit}, {formatAddonDays(addon.days)}
                               </div>
@@ -867,70 +880,123 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
           {step === 3 && service && plan && bill && (
             <div key="step3" className="wz-view">
               <div className="wz-checkout-layout">
-                <form id="checkout-form" onSubmit={handleSubmit} noValidate className="glass-card wz-panel">
-                  <h3 className="wz-title">Your Details</h3>
-                  <p className="wz-sub">Choose whether to send your order via Email or WhatsApp.</p>
+                <form id="checkout-form" onSubmit={handleSubmit} noValidate className="glass-card wz-panel wz-details-card">
+                  <div className="wz-details-head">
+                    <div>
+                      <h3 className="wz-title">Your Details</h3>
+                      <p className="wz-sub">Send your project request via Email or WhatsApp.</p>
+                    </div>
+                    <span className="wz-required-legend">
+                      <span className="wz-req">*</span> Required
+                    </span>
+                  </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div className="wz-form-grid">
                     <div className="wz-field">
                       <label className="wz-label" htmlFor="co-name">
-                        {isStudentPricing ? 'Name and University' : 'Name or Company'} <span className="wz-req">*</span>
+                        <span>
+                          {isStudentPricing ? 'Name and University' : 'Name / Company'} <span className="wz-req">*</span>
+                        </span>
                       </label>
-                      <input
-                        id="co-name"
-                        type="text"
-                        autoComplete="name"
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? 'co-name-error' : undefined}
-                        placeholder={isStudentPricing
-                          ? 'e.g. Kamal Perera, University of Moratuwa'
-                          : 'e.g. Kamal Perera, Acme Technologies'}
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className={`input-field ${errors.name ? 'invalid' : ''}`}
-                      />
-                      {errors.name && <span id="co-name-error" className="wz-error">{errors.name}</span>}
+                      <div className="wz-input-wrap">
+                        <span className="wz-input-icon" aria-hidden="true">
+                          {isStudentPricing ? <GraduationCap size={15} /> : <User size={15} />}
+                        </span>
+                        <input
+                          id="co-name"
+                          type="text"
+                          autoComplete="name"
+                          aria-invalid={Boolean(errors.name)}
+                          aria-describedby={errors.name ? 'co-name-error' : undefined}
+                          placeholder={isStudentPricing
+                            ? 'e.g. Kamal Perera, University of Moratuwa'
+                            : 'e.g. Kamal Perera, Acme Technologies'}
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className={`input-field wz-input-has-icon ${errors.name ? 'invalid' : ''}`}
+                        />
+                      </div>
+                      {errors.name && <span id="co-name-error" className="wz-error" role="alert">{errors.name}</span>}
                     </div>
 
                     <div className="wz-field">
                       <label className="wz-label" htmlFor="co-email">
-                        Email Address <span className="wz-req">*</span>
+                        <span>
+                          Email Address <span className="wz-req">*</span>
+                        </span>
                       </label>
-                      <input
-                        id="co-email"
-                        type="email"
-                        autoComplete="email"
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'co-email-error' : undefined}
-                        placeholder="you@example.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className={`input-field ${errors.email ? 'invalid' : ''}`}
-                      />
-                      {errors.email && <span id="co-email-error" className="wz-error">{errors.email}</span>}
+                      <div className="wz-input-wrap">
+                        <span className="wz-input-icon" aria-hidden="true">
+                          <Mail size={15} />
+                        </span>
+                        <input
+                          id="co-email"
+                          type="email"
+                          autoComplete="email"
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? 'co-email-error' : undefined}
+                          placeholder="you@example.com"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className={`input-field wz-input-has-icon ${errors.email ? 'invalid' : ''}`}
+                        />
+                      </div>
+                      {errors.email && <span id="co-email-error" className="wz-error" role="alert">{errors.email}</span>}
                     </div>
 
                     <div className="wz-field">
                       <label className="wz-label" htmlFor="co-phone">
-                        WhatsApp Number <span className="wz-req">*</span>
+                        <span>
+                          WhatsApp Number <span className="wz-req">*</span>
+                        </span>
                       </label>
-                      <input
-                        id="co-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        aria-invalid={Boolean(errors.phone)}
-                        aria-describedby={errors.phone ? 'co-phone-error' : undefined}
-                        placeholder="+94 7X XXX XXXX"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className={`input-field ${errors.phone ? 'invalid' : ''}`}
-                      />
-                      {errors.phone && <span id="co-phone-error" className="wz-error">{errors.phone}</span>}
+                      <div className="wz-input-wrap">
+                        <span className="wz-input-icon" aria-hidden="true">
+                          <Phone size={15} />
+                        </span>
+                        <input
+                          id="co-phone"
+                          type="tel"
+                          autoComplete="tel"
+                          aria-invalid={Boolean(errors.phone)}
+                          aria-describedby={errors.phone ? 'co-phone-error' : undefined}
+                          placeholder="+94 7X XXX XXXX"
+                          value={formData.phone}
+                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                          className={`input-field wz-input-has-icon ${errors.phone ? 'invalid' : ''}`}
+                        />
+                      </div>
+                      {errors.phone && <span id="co-phone-error" className="wz-error" role="alert">{errors.phone}</span>}
                     </div>
 
                     <div className="wz-field">
+                      <label className="wz-label" htmlFor="co-figma">
+                        <span>Figma or design link</span>
+                        <span className="wz-optional-tag">Optional</span>
+                      </label>
+                      <div className="wz-input-wrap">
+                        <span className="wz-input-icon" aria-hidden="true">
+                          <Link2 size={15} />
+                        </span>
+                        <input
+                          id="co-figma"
+                          type="url"
+                          autoComplete="url"
+                          aria-invalid={Boolean(errors.figmaUrl)}
+                          aria-describedby={errors.figmaUrl ? 'co-figma-error' : undefined}
+                          placeholder="https://www.figma.com/design/..."
+                          value={formData.figmaUrl}
+                          onChange={(e) => setFormData({ ...formData, figmaUrl: e.target.value })}
+                          className={`input-field wz-input-has-icon ${errors.figmaUrl ? 'invalid' : ''}`}
+                        />
+                      </div>
+                      {errors.figmaUrl && <span id="co-figma-error" className="wz-error" role="alert">{errors.figmaUrl}</span>}
+                    </div>
+
+                    <div className="wz-field wz-field--stretch">
                       <label className="wz-label" htmlFor="co-notes">
-                        Project brief / requirements <span style={{ opacity: 0.65, fontWeight: 400, marginLeft: 4 }}>(optional)</span>
+                        <span>Project brief / requirements</span>
+                        <span className="wz-optional-tag">Optional</span>
                       </label>
                       <textarea
                         id="co-notes"
@@ -943,79 +1009,99 @@ function PricingFlow({ isStudentPricing, initialServiceId }: {
                       />
                     </div>
 
-                    <div className="wz-field">
+                    <div className="wz-field wz-field--stretch">
                       <label className="wz-label" htmlFor="co-document">
-                        Supporting documents <span style={{ opacity: 0.65, fontWeight: 400, marginLeft: 4 }}>(optional)</span>
+                        <span>Supporting documents</span>
+                        <span className="wz-optional-tag">Optional</span>
                       </label>
                       <input
+                        ref={fileInputRef}
                         id="co-document"
                         type="file"
                         multiple
                         accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-                        className="input-field wz-file-input"
+                        className="sr-only"
                         onChange={(e) => {
                           handleAddDocuments(e.target.files);
                           e.target.value = '';
                         }}
                       />
-                      {projectDocuments.length > 0 && (
-                        <div className="wz-file-list" aria-live="polite">
-                          <div className="wz-file-list-head">
-                            <span>
-                              {projectDocuments.length} {projectDocuments.length === 1 ? 'document' : 'documents'} added ({formatFileSize(projectDocuments.reduce((sum, f) => sum + f.size, 0))})
+                      <div
+                        className={`wz-dropzone${isDraggingFiles ? ' is-dragging' : ''}${projectDocuments.length > 0 ? ' has-files' : ''}`}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (!isDraggingFiles) setIsDraggingFiles(true);
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                            setIsDraggingFiles(false);
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDraggingFiles(false);
+                          handleAddDocuments(e.dataTransfer.files);
+                        }}
+                      >
+                        {projectDocuments.length === 0 ? (
+                          <button
+                            type="button"
+                            className="wz-dropzone-empty"
+                            onClick={() => fileInputRef.current?.click()}
+                          >
+                            <span className="wz-dropzone-icon" aria-hidden="true">
+                              <UploadCloud size={18} />
                             </span>
+                            <span className="wz-dropzone-title">
+                              Drop files here or <span className="wz-dropzone-browse">browse</span>
+                            </span>
+                            <span className="wz-dropzone-hint">
+                              PDF, DOC, DOCX, TXT &middot; Checklist added to {sendChannel === 'email' ? 'email' : 'WhatsApp'}
+                            </span>
+                          </button>
+                        ) : (
+                          <div className="wz-dropzone-files" aria-live="polite">
+                            <ul className="wz-dropzone-list">
+                              {projectDocuments.map((file) => {
+                                const key = getFileKey(file);
+                                return (
+                                  <li key={key} className="wz-dropzone-pill">
+                                    <FileText size={14} aria-hidden="true" className="wz-file-item-icon" />
+                                    <span className="wz-file-item-name" title={file.name}>{file.name}</span>
+                                    <span className="wz-file-item-size">{formatFileSize(file.size)}</span>
+                                    <button
+                                      type="button"
+                                      className="wz-file-remove"
+                                      aria-label={`Remove ${file.name}`}
+                                      onClick={() => handleRemoveDocument(key)}
+                                    >
+                                      <X size={13} aria-hidden="true" />
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                            <button
+                              type="button"
+                              className="wz-dropzone-add"
+                              onClick={() => fileInputRef.current?.click()}
+                            >
+                              <Plus size={13} aria-hidden="true" />
+                              <span>Add file</span>
+                            </button>
                           </div>
-                          <ul>
-                            {projectDocuments.map((file) => {
-                              const key = getFileKey(file);
-                              return (
-                                <li key={key} className="wz-file-item">
-                                  <FileText size={15} aria-hidden="true" className="wz-file-item-icon" />
-                                  <span className="wz-file-item-name">{file.name}</span>
-                                  <span className="wz-file-item-size">{formatFileSize(file.size)}</span>
-                                  <button
-                                    type="button"
-                                    className="wz-file-remove"
-                                    aria-label={`Remove ${file.name}`}
-                                    onClick={() => handleRemoveDocument(key)}
-                                  >
-                                    <X size={14} aria-hidden="true" />
-                                  </button>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      )}
-                      <span className="wz-field-hint">
-                        PDF, DOC, DOCX, or TXT. <span className="mobile-hide">{sendChannel === 'email' ? 'Email opens' : 'WhatsApp opens'} with your full file checklist ready so you can attach these files directly before sending.</span>
-                      </span>
-                    </div>
-
-                    <div className="wz-field">
-                      <label className="wz-label" htmlFor="co-figma">
-                        Figma or design link <span style={{ opacity: 0.65, fontWeight: 400, marginLeft: 4 }}>(optional)</span>
-                      </label>
-                      <input
-                        id="co-figma"
-                        type="url"
-                        autoComplete="url"
-                        aria-invalid={Boolean(errors.figmaUrl)}
-                        aria-describedby={errors.figmaUrl ? 'co-figma-error' : undefined}
-                        placeholder="https://www.figma.com/design/..."
-                        value={formData.figmaUrl}
-                        onChange={(e) => setFormData({ ...formData, figmaUrl: e.target.value })}
-                        className={`input-field ${errors.figmaUrl ? 'invalid' : ''}`}
-                      />
-                      {errors.figmaUrl && <span id="co-figma-error" className="wz-error">{errors.figmaUrl}</span>}
+                        )}
+                      </div>
                     </div>
                   </div>
                 </form>
 
-                {renderCheckoutSummary()}
+                <aside className="wz-checkout-summary-side" aria-label="Order summary">
+                  {renderCheckoutSummary()}
+                </aside>
               </div>
 
-              <div className="wz-bar">
+              <div className="wz-bar wz-bar--step3">
                 <div className="wz-bar-info">
                   <small>Total ({formatDays(bill.days)})</small>
                   <strong>{formatLKR(bill.total)}</strong>
