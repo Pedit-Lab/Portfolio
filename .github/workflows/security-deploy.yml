@@ -1,0 +1,93 @@
+name: Security Gate & Cloudflare Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Gate 1: Secret Scanning
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Gate 2: SCA (Dependencies) + Lint + Build Check
+  sca-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_APP_NAME: ${{ vars.VITE_APP_NAME }}
+          VITE_COMPANY_EMAIL: ${{ vars.VITE_COMPANY_EMAIL }}
+          VITE_COMPANY_PHONE: ${{ vars.VITE_COMPANY_PHONE }}
+          VITE_WHATSAPP_NUMBER: ${{ vars.VITE_WHATSAPP_NUMBER }}
+          VITE_COMPANY_LOCATION: ${{ vars.VITE_COMPANY_LOCATION }}
+          VITE_EMAILJS_SERVICE_ID: ${{ vars.VITE_EMAILJS_SERVICE_ID }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ vars.VITE_EMAILJS_TEMPLATE_ID }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ vars.VITE_EMAILJS_PUBLIC_KEY }}
+          VITE_SOCIAL_LINKEDIN_URL: ${{ vars.VITE_SOCIAL_LINKEDIN_URL }}
+          VITE_SOCIAL_FACEBOOK_URL: ${{ vars.VITE_SOCIAL_FACEBOOK_URL }}
+          VITE_SOCIAL_TWITTER_URL: ${{ vars.VITE_SOCIAL_TWITTER_URL }}
+          VITE_SOCIAL_GITHUB_URL: ${{ vars.VITE_SOCIAL_GITHUB_URL }}
+          VITE_SOCIAL_INSTAGRAM_URL: ${{ vars.VITE_SOCIAL_INSTAGRAM_URL }}
+          VITE_SOCIAL_TIKTOK_URL: ${{ vars.VITE_SOCIAL_TIKTOK_URL }}
+          VITE_SOCIAL_YOUTUBE_URL: ${{ vars.VITE_SOCIAL_YOUTUBE_URL }}
+          VITE_SOCIAL_WHATSAPP_URL: ${{ vars.VITE_SOCIAL_WHATSAPP_URL }}
+          VITE_SOCIAL_MEDIUM_URL: ${{ vars.VITE_SOCIAL_MEDIUM_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  # Gate 3: SAST (Static Code Scan)
+  sast-semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config auto --error
+
+  # Gate 4: Deploy to Cloudflare Pages (only if all gates pass on main)
+  deploy-cloudflare:
+    needs: [secret-scan, sca-and-build, sast-semgrep]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Resolve Cloudflare Pages project name
+        id: project
+        shell: bash
+        env:
+          PROJECT_NAME: ${{ vars.CLOUDFLARE_PROJECT_NAME }}
+        run: echo "name=${PROJECT_NAME:-pedit-lab}" >> "$GITHUB_OUTPUT"
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ steps.project.outputs.name }} --branch=main

@@ -10,21 +10,70 @@ const botAwake = '/visuals/bot-awake.webp';
 const bot1 = '/visuals/bot1.webp';
 const bot2 = '/visuals/bot2.webp';
 
-// Sanitize HTML and parse markdown formatting
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Parse markdown formatting into safe React nodes without dangerouslySetInnerHTML
+const renderInlineFormatting = (text: string): React.ReactNode[] => {
+  const nodes: React.ReactNode[] = [];
+  const tokenRegex = /\*\*(.+?)\*\*|\*(.+?)\*/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
 
-const formatMessage = (text: string) => {
-  if (!text) return { __html: '' };
-  const html = escapeHtml(text)
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/^\s*[*-]\s+(.*)$/gm, '<div class="chat-bullet-line"><span class="chat-bullet-dot" aria-hidden="true"></span><span>$1</span></div>')
-    .replace(/\n/g, '<br />')
-    .replace(/<div class="chat-bullet-line">/g, '<div class="chat-bullet-line" style="display: flex; align-items: baseline; gap: 8px; margin: 3px 0; padding-left: 4px;">')
-    .replace(/<span class="chat-bullet-dot" aria-hidden="true"><\/span>/g, '<span class="chat-bullet-dot" aria-hidden="true" style="width: 5px; height: 5px; border-radius: 9999px; background: currentColor; opacity: 0.7; flex-shrink: 0; align-self: center;"></span>')
-    .replace(/<br \/><div/g, '<div');
-  return { __html: html };
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    if (match[1] !== undefined) {
+      nodes.push(<strong key={match.index}>{match[1]}</strong>);
+    } else if (match[2] !== undefined) {
+      nodes.push(<em key={match.index}>{match[2]}</em>);
+    }
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
+};
+
+const renderFormattedMessage = (text: string): React.ReactNode => {
+  if (!text) return null;
+  const lines = text.split(/\r?\n/);
+
+  return lines.map((line, index) => {
+    const bulletMatch = /^\s*[*-]\s+(.*)$/.exec(line);
+    if (bulletMatch) {
+      return (
+        <div
+          key={index}
+          className="chat-bullet-line"
+          style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '3px 0', paddingLeft: '4px' }}
+        >
+          <span
+            className="chat-bullet-dot"
+            aria-hidden="true"
+            style={{
+              width: '5px',
+              height: '5px',
+              borderRadius: '9999px',
+              background: 'currentColor',
+              opacity: 0.7,
+              flexShrink: 0,
+              alignSelf: 'center',
+            }}
+          />
+          <span>{renderInlineFormatting(bulletMatch[1])}</span>
+        </div>
+      );
+    }
+
+    return (
+      <React.Fragment key={index}>
+        {index > 0 && <br />}
+        {renderInlineFormatting(line)}
+      </React.Fragment>
+    );
+  });
 };
 
 export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: (open: boolean) => void }) => {
@@ -192,10 +241,9 @@ export const FloatingChat = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen
                   </div>
                 )}
                 <div className="message-content-wrapper">
-                  <div 
-                    className={`message-bubble ${msg.role}`} 
-                    dangerouslySetInnerHTML={formatMessage(msg.text)} 
-                  />
+                  <div className={`message-bubble ${msg.role}`}>
+                    {renderFormattedMessage(msg.text)}
+                  </div>
 
                   {msg.actions && msg.actions.length > 0 && (
                     <div className="message-actions">

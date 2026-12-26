@@ -1,0 +1,12 @@
+@'
+# PEDIT Lab Portfolio Security Rules
+- Never introduce dangerouslySetInnerHTML, innerHTML, document.write, eval, or new Function; render safe React nodes or allowlist-sanitized output.
+- Keep VITE_* strictly for public UI/config values; never fall back server functions (netlify/functions/*) to VITE_* API keys.
+- Validate external inputs and enforce safe error logging (no raw error objects, tokens, secrets, or PII in console.error/logs).
+- Verify any suggested npm/PyPI package exists, is actively maintained, and has no known CVEs before installing.
+- Do not use wildcard CORS (*), hardcoded secrets, or legacy hashes (MD5/SHA1).
+- Use explicit AuthN + AuthZ (ownership/role checks returning 403) and parameterized queries ($1) on any backend/DB routes added later.
+'@ | Out-File -FilePath .cursorrules -Encoding utf8
+
+New-Item -ItemType Directory -Force .github | Out-Null
+Copy-Item .cursorrules .github\copilot-instructions.md -Force
